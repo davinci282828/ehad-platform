@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMHC ATF — 4 Variants (Final)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #F6F1EB;
+            --cream: #FAF7F2;
+            --warm-white: #FFFFFF;
+            --sage: #4A6B52;
+            --sage-deep: #2D4A35;
+            --sage-light: rgba(74,107,82,0.08);
+            --sage-border: rgba(74,107,82,0.12);
+            --terracotta: #C4704B;
+            --terracotta-hover: #AD5F3E;
+            --amber: #D97C2A;
+            --amber-hover: #C26D1F;
+            --text-primary: #2A2A2A;
+            --text-body: #5C5C5C;
+            --text-light: #8A8A8A;
+            --border: #E5E0D8;
+            --lime: #8DC63F;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #E5E0D8; color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+
+        /* ── SWITCHER ── */
+        .switcher {
+            position: sticky; top: 0; z-index: 1000;
+            background: #1a1a1a;
+            padding: 10px 20px;
+            display: flex; align-items: center; justify-content: center;
+            gap: 6px; flex-wrap: wrap;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+        }
+        .sw-label { color: rgba(255,255,255,0.35); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 8px; }
+        .sw-btn {
+            padding: 9px 16px; border: 1px solid rgba(255,255,255,0.1);
+            background: transparent; color: rgba(255,255,255,0.55);
+            font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+            border-radius: 7px; cursor: pointer; transition: all 0.2s; line-height: 1.3;
+        }
+        .sw-btn small { display: block; font-size: 10px; font-weight: 400; opacity: 0.6; margin-top: 1px; }
+        .sw-btn.active { background: var(--terracotta); color: white; border-color: var(--terracotta); }
+        .sw-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
+
+        .variant { display: none; }
+        .variant.active { display: block; }
+
+        /* ── SHARED CHROME ── */
+        .frame { max-width: 1200px; margin: 0 auto 48px; background: var(--cream); box-shadow: 0 4px 48px rgba(0,0,0,0.07); overflow: hidden; border-radius: 0 0 12px 12px; }
+        .top-bar { background: var(--sage-deep); padding: 7px 40px; display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
+        .top-bar a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 12px; font-weight: 500; }
+        .top-bar .tb-phone { color: rgba(255,255,255,0.85); font-weight: 600; }
+
+        .nav { padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; background: var(--warm-white); border-bottom: 1px solid var(--border); }
+        .nav-logo { display: flex; align-items: center; gap: 10px; }
+        .nav-logo .icon { width: 38px; height: 38px; background: var(--sage-deep); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; color: var(--lime); font-size: 20px; }
+        .nav-logo .name { font-size: 14px; font-weight: 600; color: var(--sage-deep); line-height: 1.2; }
+        .nav-logo .name small { display: block; font-size: 11px; font-weight: 400; color: var(--text-light); }
+        .nav-links { display: flex; align-items: center; gap: 22px; }
+        .nav-links a { font-size: 14px; color: var(--text-body); text-decoration: none; font-weight: 500; }
+        .nav-links a:hover { color: var(--sage-deep); }
+        .nav-links .phone-link { display: inline-flex; align-items: center; gap: 5px; color: var(--sage-deep); font-weight: 600; }
+        .nav-links .phone-link svg { width: 14px; height: 14px; }
+        .nav-cta { background: var(--amber); color: white; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; transition: background 0.2s; }
+        .nav-cta:hover { background: var(--amber-hover); }
+
+        .trust-strip { background: var(--sage-light); padding: 10px 40px; display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; border-bottom: 1px solid var(--sage-border); }
+        .ti { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sage-deep); font-weight: 500; }
+        .ti .ck { width: 16px; height: 16px; min-width: 16px; background: var(--sage); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .ti .ck svg { width: 10px; height: 10px; }
+
+        .feat-bar { padding: 14px 40px; display: flex; align-items: center; justify-content: center; gap: 28px; border-top: 1px solid var(--border); background: var(--parchment); }
+        .feat-label { font-size: 12px; color: var(--text-light); font-weight: 500; }
+        .feat-logos { display: flex; align-items: center; gap: 24px; }
+        .feat-logos span { font-size: 14px; font-weight: 700; color: #CCC; letter-spacing: -0.02em; }
+
+        /* ── SHARED HERO STRUCTURE ── */
+        .hero { display: grid; grid-template-columns: 55% 45%; min-height: 480px; }
+        .hero-left { padding: 48px 44px 48px 40px; display: flex; flex-direction: column; justify-content: center; background: var(--cream); }
+
+        .hero-eyebrow { font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .hero-eyebrow::before { content: ''; width: 24px; height: 1.5px; background: var(--terracotta); display: inline-block; }
+
+        .hero-left h1 { font-family: 'DM Serif Display', serif; font-size: 38px; font-weight: 400; color: var(--sage-deep); line-height: 1.18; margin-bottom: 16px; }
+        .hero-left h1 em { font-style: italic; color: var(--terracotta); }
+        .hero-sub { font-size: 16px; color: var(--text-body); line-height: 1.65; margin-bottom: 28px; max-width: 460px; }
+
+        .ins-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+        .ins-label { font-size: 11px; color: var(--text-light); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ins-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .ins-b { padding: 3px 9px; background: var(--parchment); border: 1px solid var(--border); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--text-body); }
+        .ins-more { font-size: 11px; color: var(--sage); font-weight: 600; cursor: pointer; }
+
+        .hero-ctas { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .cta-primary { background: var(--amber); color: white; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; border: none; cursor: pointer; }
+        .cta-primary:hover { background: var(--amber-hover); }
+        .cta-primary svg { width: 16px; height: 16px; }
+        .cta-secondary { color: var(--sage-deep); font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 12px 20px; border: 1.5px solid var(--border); border-radius: 10px; transition: all 0.2s; }
+        .cta-secondary:hover { border-color: var(--sage); background: rgba(74,107,82,0.03); }
+        .cta-secondary svg { width: 14px; height: 14px; }
+
+        /* ── RIGHT COLUMN: COMPOSED VISUAL ── */
+        .hero-right {
+            background: var(--sage-deep);
+            position: relative; overflow: hidden;
+            padding: 40px 32px;
+            display: flex; flex-direction: column; justify-content: center; gap: 16px;
+        }
+        .hero-right::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(141,198,63,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(196,112,75,0.04) 0%, transparent 60%);
+        }
+
+        /* Proof cards */
+        .proof-card {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px 22px;
+        }
+        .proof-card.highlight {
+            background: rgba(255,255,255,0.95);
+            border: none;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+        }
+
+        /* Stats row inside right col */
+        .right-stats {
+            position: relative; z-index: 1;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .rs-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 18px 20px;
+            text-align: center;
+        }
+        .rs-n { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1; margin-bottom: 4px; }
+        .rs-l { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+        /* Light stat cards */
+        .rs-card .rs-n { color: rgba(255,255,255,0.9); }
+        .rs-card .rs-l { color: rgba(255,255,255,0.4); }
+
+        /* Highlight stat card */
+        .rs-card.hl { background: rgba(255,255,255,0.95); border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .rs-card.hl .rs-n { color: var(--sage-deep); }
+        .rs-card.hl .rs-l { color: var(--text-light); }
+
+        /* Review card in right col */
+        .right-review {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px; padding: 20px 22px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .rr-stars { color: #E2A832; font-size: 14px; margin-bottom: 6px; }
+        .rr-text { font-size: 14px; color: var(--text-primary); font-style: italic; line-height: 1.5; margin-bottom: 8px; }
+        .rr-attr { font-size: 11px; color: var(--text-light); font-weight: 500; }
+
+        /* Session badge */
+        .session-pill {
+            position: relative; z-index: 1;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 100px; padding: 8px 16px;
+            align-self: flex-start;
+        }
+        .session-pill .dot { width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+        .session-pill span { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 600; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+        /* Therapist mini card */
+        .therapist-mini {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px; padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 14px;
+        }
+        .tm-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--sage-light); border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 700; color: var(--sage);
+        }
+        .tm-info {}
+        .tm-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+        .tm-cred { font-size: 11px; color: var(--text-light); margin-bottom: 6px; }
+        .tm-tags { display: flex; gap: 4px; }
+        .tm-tag { padding: 2px 8px; font-size: 10px; font-weight: 600; background: var(--sage-light); color: var(--sage); border-radius: 3px; }
+
+        /* ── V3 UFO ── */
+        .ufo-hero {
+            background: var(--sage-deep);
+            padding: 56px 40px 48px;
+            text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .ufo-hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 20% 30%, rgba(141,198,63,0.06) 0%, transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(196,112,75,0.04) 0%, transparent 50%);
+        }
+        .ufo-prompt { position: relative; z-index: 1; }
+        .ufo-prompt .ufo-above { font-size: 14px; color: rgba(255,255,255,0.4); font-weight: 500; margin-bottom: 16px; }
+        .ufo-prompt h1 { font-family: 'DM Serif Display', serif; font-size: 44px; font-weight: 400; color: white; line-height: 1.15; margin-bottom: 12px; }
+        .ufo-prompt h1 em { color: var(--terracotta); font-style: italic; }
+        .ufo-prompt .ufo-sub { font-size: 17px; color: rgba(255,255,255,0.5); max-width: 460px; margin: 0 auto 36px; line-height: 1.5; }
+
+        .ufo-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 620px; margin: 0 auto 32px; }
+        .ufo-tag { padding: 12px 22px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 100px; color: rgba(255,255,255,0.75); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.25s; }
+        .ufo-tag:hover { background: rgba(196,112,75,0.15); border-color: rgba(196,112,75,0.4); color: white; transform: translateY(-2px); }
+        .ufo-tag.selected { background: var(--terracotta); border-color: var(--terracotta); color: white; font-weight: 700; transform: scale(1.05); }
+
+        .ufo-response { max-width: 520px; margin: 0 auto; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px 32px; text-align: left; opacity: 0; transform: translateY(12px); transition: all 0.4s; min-height: 0; overflow: hidden; }
+        .ufo-response.visible { opacity: 1; transform: translateY(0); }
+        .ufo-response .resp-head { font-family: 'DM Serif Display', serif; font-size: 20px; color: white; margin-bottom: 8px; line-height: 1.3; }
+        .ufo-response .resp-body { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 20px; }
+        .ufo-response .resp-proof { display: flex; gap: 20px; margin-bottom: 20px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.08); }
+        .ufo-response .rp-n { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--terracotta); line-height: 1; }
+        .ufo-response .rp-l { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 500; }
+        .ufo-response .resp-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--amber); color: white; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; }
+        .ufo-response .resp-cta:hover { background: var(--amber-hover); }
+
+        .ufo-ins { margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .ufo-ins-label { font-size: 12px; color: rgba(255,255,255,0.25); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+        .ufo-ins-b { padding: 4px 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); }
+
+        /* ── V4 GIANT QUOTE ── */
+        .giant-quote { position: relative; margin-bottom: 24px; }
+        .giant-quote .gq-mark { font-family: 'DM Serif Display', serif; font-size: 110px; line-height: 0.7; color: var(--terracotta); opacity: 0.12; position: absolute; top: -8px; left: -6px; pointer-events: none; user-select: none; }
+        .giant-quote blockquote { font-family: 'DM Serif Display', serif; font-size: 28px; font-weight: 400; color: var(--text-primary); line-height: 1.3; position: relative; z-index: 1; max-width: 480px; }
+        .giant-quote blockquote em { font-style: italic; color: var(--terracotta); }
+        .giant-quote .gq-attr { margin-top: 14px; display: flex; align-items: center; gap: 10px; }
+        .giant-quote .gq-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--sage-light); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--sage); }
+        .giant-quote .gq-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .giant-quote .gq-detail { font-size: 12px; color: var(--text-light); display: flex; align-items: center; gap: 6px; }
+        .giant-quote .gq-stars { color: #E2A832; font-size: 12px; }
+
+        .quote-tabs { display: flex; gap: 6px; margin-bottom: 28px; }
+        .qt { width: 32px; height: 4px; border-radius: 2px; background: var(--border); cursor: pointer; transition: all 0.3s; }
+        .qt.active { background: var(--terracotta); width: 48px; }
+
+        .anchor-headline { font-family: 'DM Serif Display', serif; font-size: 19px; font-weight: 400; color: var(--sage-deep); line-height: 1.3; margin-bottom: 6px; }
+        .anchor-sub { font-size: 14px; color: var(--text-body); line-height: 1.6; margin-bottom: 22px; max-width: 420px; }
+
+        /* ── HERO QUOTE (small, for V1/V2) ── */
+        .hero-quote-sm { background: var(--warm-white); border-left: 3px solid var(--terracotta); border-radius: 0 8px 8px 0; padding: 16px 20px; margin-bottom: 28px; max-width: 440px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .hero-quote-sm .qm { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--terracotta); opacity: 0.3; line-height: 0.5; margin-bottom: 4px; }
+        .hero-quote-sm p { font-size: 14px; color: var(--text-primary); font-style: italic; line-height: 1.5; margin-bottom: 6px; }
+        .hero-quote-sm .qa { font-size: 11px; color: var(--text-light); font-weight: 500; }
+        .hero-quote-sm .qa .qs { color: #E2A832; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .hero-right { min-height: auto; padding: 24px 20px; }
+            .hero-left { padding: 32px 24px; }
+            .hero-left h1 { font-size: 30px; }
+            .trust-strip { gap: 10px; padding: 10px 20px; }
+            .ti { font-size: 12px; }
+            .nav-links { display: none; }
+            .nav { padding: 12px 20px; }
+            .top-bar { padding: 6px 20px; }
+            .ufo-hero { padding: 40px 20px 36px; }
+            .ufo-prompt h1 { font-size: 30px; }
+            .ufo-tag { padding: 10px 16px; font-size: 14px; }
+            .giant-quote blockquote { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="switcher">
+    <span class="sw-label">Variant</span>
+    <button class="sw-btn active" onclick="show('v1',this)">V1<small>Barrier-Breaker</small></button>
+    <button class="sw-btn" onclick="show('v2',this)">V2<small>Process-Simple</small></button>
+    <button class="sw-btn" onclick="show('v3',this)">V3<small>The UFO</small></button>
+    <button class="sw-btn" onclick="show('v4',this)">V4<small>Testimonial-Led</small></button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     V1: BARRIER-BREAKER
+     ═══════════════════════════════════════════ -->
+<div id="v1" class="variant active"><div class="frame">
+    <div class="top-bar"><a href="#">Your Mental Health Matters</a><a href="tel:2129608626" class="tb-phone">212-960-8626</a></div>
+    <nav class="nav"><div class="nav-logo"><div class="icon">M</div><div class="name">Manhattan Mental Health Counseling<small>Online Therapy in New York</small></div></div><div class="nav-links"><a href="#">Our Therapists</a><a href="#">Services</a><a href="#">Insurance</a><a href="#">About</a><a href="#">Blog</a><a href="tel:2129608626" class="phone-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>212-960-8626</a><a href="#" class="nav-cta">Get Matched Free →</a></div></nav>
+    <div class="trust-strip"><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Online therapy across New York State</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Aetna, Cigna, United + 6 more insurances</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rated 4.0 on Google</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Same-week appointments available</div></div>
+
+    <section class="hero">
+        <div class="hero-left">
+            <div class="hero-eyebrow">Online Therapy, New York State</div>
+            <h1>See a Great Therapist <em>This Week.</em> Online. Covered by Insurance.</h1>
+            <p class="hero-sub">You shouldn't have to wait weeks or pay hundreds to talk to someone good. 80+ therapists, in-network with Aetna, Cigna, United, and more.</p>
+            <div class="hero-quote-sm"><div class="qm">"</div><p>Finally found someone who actually listens. The whole process took less than a week.</p><div class="qa"><span class="qs">★★★★★</span> Google Review · Verified Patient</div></div>
+            <div class="ins-row"><span class="ins-label">In-Network:</span><div class="ins-badges"><span class="ins-b">Aetna</span><span class="ins-b">Cigna</span><span class="ins-b">United</span><span class="ins-b">Healthfirst</span><span class="ins-b">Oscar</span><span class="ins-b">Medicare Adv.</span><span class="ins-more">+3 more →</span></div></div>
+            <div class="hero-ctas"><a href="#" class="cta-primary">Get Matched With a Therapist <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a><a href="tel:2129608626" class="cta-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call 212-960-8626</a></div>
+        </div>
+        <div class="hero-right">
+            <div class="session-pill"><div class="dot"></div><span>Sessions happening now · Online</span></div>
+            <div class="right-stats">
+                <div class="rs-card hl"><div class="rs-n">5,000+</div><div class="rs-l">Clients since 2014</div></div>
+                <div class="rs-card"><div class="rs-n">80+</div><div class="rs-l">Therapists</div></div>
+                <div class="rs-card"><div class="rs-n">24hr</div><div class="rs-l">Response time</div></div>
+                <div class="rs-card"><div class="rs-n">★ 4.0</div><div class="rs-l">Google</div></div>
+            </div>
+            <div class="therapist-mini">
+                <div class="tm-avatar">T</div>
+                <div class="tm-info"><div class="tm-name">[Therapist Name], LMHC</div><div class="tm-cred">Licensed Mental Health Counselor</div><div class="tm-tags"><span class="tm-tag">Anxiety</span><span class="tm-tag">Life Transitions</span><span class="tm-tag">CBT</span></div></div>
+            </div>
+            <div class="right-review"><div class="rr-stars">★★★★★</div><div class="rr-text">"I was matched within 48 hours and my therapist gets what I'm going through."</div><div class="rr-attr">Google Review · Verified Patient</div></div>
+        </div>
+    </section>
+    <div class="feat-bar"><span class="feat-label">Featured in</span><div class="feat-logos"><span>Inc.</span><span>Entrepreneur</span><span>Newsbreak</span><span>Lifehacker</span><span>TMCnet</span></div></div>
+</div></div>
+
+<!-- ═══════════════════════════════════════════
+     V2: PROCESS-SIMPLE
+     ═══════════════════════════════════════════ -->
+<div id="v2" class="variant"><div class="frame">
+    <div class="top-bar"><a href="#">Your Mental Health Matters</a><a href="tel:2129608626" class="tb-phone">212-960-8626</a></div>
+    <nav class="nav"><div class="nav-logo"><div class="icon">M</div><div class="name">Manhattan Mental Health Counseling<small>Online Therapy in New York</small></div></div><div class="nav-links"><a href="#">Our Therapists</a><a href="#">Services</a><a href="#">Insurance</a><a href="#">About</a><a href="#">Blog</a><a href="tel:2129608626" class="phone-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>212-960-8626</a><a href="#" class="nav-cta">Get Matched Free →</a></div></nav>
+    <div class="trust-strip"><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Online therapy across New York State</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Aetna, Cigna, United + 6 more insurances</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rated 4.0 on Google</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Same-week appointments available</div></div>
+
+    <section class="hero">
+        <div class="hero-left">
+            <div class="hero-eyebrow">Online Therapy, New York State</div>
+            <h1>See a Great Therapist <em>This Week.</em> Online. Covered by Insurance.</h1>
+            <p class="hero-sub">One 15-minute call. We check your insurance, find a therapist who fits, and get you on the calendar. Most clients are in session within a week.</p>
+            <div class="hero-quote-sm"><div class="qm">"</div><p>The whole process took less than a week. I wish I'd done it sooner.</p><div class="qa"><span class="qs">★★★★★</span> Google Review · Verified Patient</div></div>
+            <div class="ins-row"><span class="ins-label">In-Network:</span><div class="ins-badges"><span class="ins-b">Aetna</span><span class="ins-b">Cigna</span><span class="ins-b">United</span><span class="ins-b">Healthfirst</span><span class="ins-b">Oscar</span><span class="ins-b">Medicare Adv.</span><span class="ins-more">+3 more →</span></div></div>
+            <div class="hero-ctas"><a href="#" class="cta-primary">Book Your Free 15-Min Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a><a href="tel:2129608626" class="cta-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Or call 212-960-8626</a></div>
+        </div>
+        <div class="hero-right">
+            <div class="session-pill"><div class="dot"></div><span>Sessions happening now · Online</span></div>
+            <div class="right-stats">
+                <div class="rs-card hl"><div class="rs-n">5,000+</div><div class="rs-l">Clients since 2014</div></div>
+                <div class="rs-card"><div class="rs-n">80+</div><div class="rs-l">Therapists</div></div>
+                <div class="rs-card"><div class="rs-n">24hr</div><div class="rs-l">Response time</div></div>
+                <div class="rs-card"><div class="rs-n">★ 4.0</div><div class="rs-l">Google</div></div>
+            </div>
+            <div class="therapist-mini">
+                <div class="tm-avatar">T</div>
+                <div class="tm-info"><div class="tm-name">[Therapist Name], LMHC</div><div class="tm-cred">Licensed Mental Health Counselor</div><div class="tm-tags"><span class="tm-tag">Depression</span><span class="tm-tag">Burnout</span><span class="tm-tag">EMDR</span></div></div>
+            </div>
+            <div class="right-review"><div class="rr-stars">★★★★★</div><div class="rr-text">"Booked a call on Monday, had my first session by Thursday. Zero hassle."</div><div class="rr-attr">Google Review · Verified Patient</div></div>
+        </div>
+    </section>
+    <div class="feat-bar"><span class="feat-label">Featured in</span><div class="feat-logos"><span>Inc.</span><span>Entrepreneur</span><span>Newsbreak</span><span>Lifehacker</span><span>TMCnet</span></div></div>
+</div></div>
+
+<!-- ═══════════════════════════════════════════
+     V3: THE UFO
+     ═══════════════════════════════════════════ -->
+<div id="v3" class="variant"><div class="frame">
+    <div class="top-bar"><a href="#">Your Mental Health Matters</a><a href="tel:2129608626" class="tb-phone">212-960-8626</a></div>
+    <nav class="nav"><div class="nav-logo"><div class="icon">M</div><div class="name">Manhattan Mental Health Counseling<small>Online Therapy in New York</small></div></div><div class="nav-links"><a href="#">Our Therapists</a><a href="#">Services</a><a href="#">Insurance</a><a href="#">About</a><a href="#">Blog</a><a href="tel:2129608626" class="phone-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>212-960-8626</a><a href="#" class="nav-cta">Get Matched Free →</a></div></nav>
+
+    <section class="ufo-hero">
+        <div class="ufo-prompt">
+            <p class="ufo-above">80+ therapists · Online across New York · 5,000+ clients since 2014</p>
+            <h1>What are you <em>dealing with?</em></h1>
+            <p class="ufo-sub">Pick one. We'll show you how we can help.</p>
+            <div class="ufo-tags">
+                <button class="ufo-tag" onclick="ufo(this,'anxiety')">Anxiety</button>
+                <button class="ufo-tag" onclick="ufo(this,'depression')">Depression</button>
+                <button class="ufo-tag" onclick="ufo(this,'burnout')">Burnout</button>
+                <button class="ufo-tag" onclick="ufo(this,'relationships')">Relationship Issues</button>
+                <button class="ufo-tag" onclick="ufo(this,'trauma')">Trauma / PTSD</button>
+                <button class="ufo-tag" onclick="ufo(this,'transitions')">Life Transitions</button>
+                <button class="ufo-tag" onclick="ufo(this,'unsure')">I'm Not Sure Yet</button>
+            </div>
+            <div class="ufo-response" id="ufo-resp">
+                <div class="resp-head" id="uh"></div>
+                <div class="resp-body" id="ub"></div>
+                <div class="resp-proof"><div><div class="rp-n" id="u1"></div><div class="rp-l" id="u1l"></div></div><div><div class="rp-n" id="u2"></div><div class="rp-l" id="u2l"></div></div><div><div class="rp-n" id="u3"></div><div class="rp-l" id="u3l"></div></div></div>
+                <button class="resp-cta" id="uc">Get Matched <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+            </div>
+            <div class="ufo-ins"><span class="ufo-ins-label">In-Network:</span><span class="ufo-ins-b">Aetna</span><span class="ufo-ins-b">Cigna</span><span class="ufo-ins-b">United</span><span class="ufo-ins-b">Healthfirst</span><span class="ufo-ins-b">Oscar</span><span class="ufo-ins-b">Medicare Adv.</span><span class="ufo-ins-b">TRICARE</span><span class="ufo-ins-b">+more</span></div>
+        </div>
+    </section>
+    <div class="feat-bar"><span class="feat-label">Featured in</span><div class="feat-logos"><span>Inc.</span><span>Entrepreneur</span><span>Newsbreak</span><span>Lifehacker</span><span>TMCnet</span></div></div>
+</div></div>
+
+<!-- ═══════════════════════════════════════════
+     V4: TESTIMONIAL-LED
+     ═══════════════════════════════════════════ -->
+<div id="v4" class="variant"><div class="frame">
+    <div class="top-bar"><a href="#">Your Mental Health Matters</a><a href="tel:2129608626" class="tb-phone">212-960-8626</a></div>
+    <nav class="nav"><div class="nav-logo"><div class="icon">M</div><div class="name">Manhattan Mental Health Counseling<small>Online Therapy in New York</small></div></div><div class="nav-links"><a href="#">Our Therapists</a><a href="#">Services</a><a href="#">Insurance</a><a href="#">About</a><a href="#">Blog</a><a href="tel:2129608626" class="phone-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>212-960-8626</a><a href="#" class="nav-cta">Get Matched Free →</a></div></nav>
+    <div class="trust-strip"><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Online therapy across New York State</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Aetna, Cigna, United + 6 more insurances</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rated 4.0 on Google</div><div class="ti"><div class="ck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Same-week appointments available</div></div>
+
+    <section class="hero">
+        <div class="hero-left">
+            <div class="hero-eyebrow">Online Therapy, New York State</div>
+            <div class="giant-quote">
+                <div class="gq-mark">"</div>
+                <blockquote id="gq-text">I put off therapy for three years because I couldn't find anyone who took my insurance and actually seemed <em>good.</em> Found MMHC on a Wednesday, had my first session that Friday.</blockquote>
+                <div class="gq-attr"><div class="gq-avatar" id="gq-av">A</div><div><div class="gq-name" id="gq-nm">Verified Patient</div><div class="gq-detail"><span class="gq-stars">★★★★★</span> Google Review</div></div></div>
+            </div>
+            <div class="quote-tabs"><div class="qt active" onclick="rq(0,this)"></div><div class="qt" onclick="rq(1,this)"></div><div class="qt" onclick="rq(2,this)"></div></div>
+            <h2 class="anchor-headline">See a great therapist this week. Online. Covered by insurance.</h2>
+            <p class="anchor-sub">80+ therapists, in-network with most major plans. One call and you're on the calendar.</p>
+            <div class="ins-row"><span class="ins-label">In-Network:</span><div class="ins-badges"><span class="ins-b">Aetna</span><span class="ins-b">Cigna</span><span class="ins-b">United</span><span class="ins-b">Healthfirst</span><span class="ins-b">Oscar</span><span class="ins-b">Medicare Adv.</span><span class="ins-more">+3 more →</span></div></div>
+            <div class="hero-ctas"><a href="#" class="cta-primary">Get Matched With a Therapist <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a><a href="tel:2129608626" class="cta-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call 212-960-8626</a></div>
+        </div>
+        <div class="hero-right">
+            <div class="session-pill"><div class="dot"></div><span>Sessions happening now · Online</span></div>
+            <div class="right-stats">
+                <div class="rs-card hl"><div class="rs-n">5,000+</div><div class="rs-l">Clients since 2014</div></div>
+                <div class="rs-card"><div class="rs-n">80+</div><div class="rs-l">Therapists</div></div>
+                <div class="rs-card"><div class="rs-n">24hr</div><div class="rs-l">Response time</div></div>
+                <div class="rs-card"><div class="rs-n">★ 4.0</div><div class="rs-l">Google</div></div>
+            </div>
+            <div class="therapist-mini">
+                <div class="tm-avatar">T</div>
+                <div class="tm-info"><div class="tm-name">[Therapist Name], LMHC</div><div class="tm-cred">Licensed Mental Health Counselor</div><div class="tm-tags"><span class="tm-tag">Anxiety</span><span class="tm-tag">Trauma</span><span class="tm-tag">IFS</span></div></div>
+            </div>
+            <div class="right-review"><div class="rr-stars">★★★★★</div><div class="rr-text">"My last therapist cost $200 a session. Here my copay is $0. And the therapist is better."</div><div class="rr-attr">Google Review · Verified Patient</div></div>
+        </div>
+    </section>
+    <div class="feat-bar"><span class="feat-label">Featured in</span><div class="feat-logos"><span>Inc.</span><span>Entrepreneur</span><span>Newsbreak</span><span>Lifehacker</span><span>TMCnet</span></div></div>
+</div></div>
+
+<script>
+function show(id,btn){ document.querySelectorAll('.variant').forEach(v=>v.classList.remove('active')); document.querySelectorAll('.sw-btn').forEach(b=>b.classList.remove('active')); document.getElementById(id).classList.add('active'); btn.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+
+// UFO
+const ufos={anxiety:{h:"We treat more anxiety than anything else.",b:"About 60% of our clients come in with anxiety as their primary concern. Our therapists use CBT, somatic approaches, and IFS to get at what's actually driving it.",s1:"60%",l1:"Anxiety clients",s2:"30+",l2:"Specialists",s3:"This week",l3:"Available",c:"Find an Anxiety Therapist"},depression:{h:"Depression is our second most common reason for calling.",b:"Our therapists work with depression across the spectrum, from persistent low mood to major depressive episodes. Evidence-based approaches including CBT and behavioral activation.",s1:"20%",l1:"Depression clients",s2:"25+",l2:"Specialists",s3:"This week",l3:"Available",c:"Find a Depression Therapist"},burnout:{h:"Burnout doesn't fix itself with a vacation.",b:"Our therapists help you figure out what's actually draining you and build patterns that hold up under real pressure. We see a lot of professionals in finance, tech, healthcare, and law.",s1:"80+",l1:"Therapists",s2:"Online",l2:"All sessions",s3:"This week",l3:"Available",c:"Find a Burnout Therapist"},relationships:{h:"The patterns you keep repeating aren't random.",b:"Whether it's romantic relationships, family dynamics, or friendships that keep going sideways, our therapists help you see the structure underneath and change it.",s1:"80+",l1:"Therapists",s2:"Couples",l2:"& individual",s3:"This week",l3:"Available",c:"Find a Relationship Therapist"},trauma:{h:"Trauma shows up in ways most people don't recognize.",b:"Our therapists are trained in EMDR, somatic experiencing, and trauma-focused CBT. We work with single-event trauma, complex trauma, and everything in between.",s1:"EMDR",l1:"Trained",s2:"15+",l2:"Specialists",s3:"This week",l3:"Available",c:"Find a Trauma Therapist"},transitions:{h:"Big changes surface things that were already there.",b:"Career shifts, moves, breakups, new parenthood, loss. Our therapists help you make sense of the transition and come through it with more clarity than you went in with.",s1:"80+",l1:"Therapists",s2:"Online",l2:"All sessions",s3:"This week",l3:"Available",c:"Get Matched"},unsure:{h:"That's completely fine. Most people start here.",b:"You don't need a diagnosis or even a clear problem to start therapy. Book a free 15-minute call and we'll help you figure out what kind of support makes sense.",s1:"Free",l1:"15-min call",s2:"80+",l2:"Therapists",s3:"This week",l3:"Available",c:"Book Your Free Call"}};
+function ufo(el,k){ document.querySelectorAll('.ufo-tag').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); const r=ufos[k],resp=document.getElementById('ufo-resp'); resp.classList.remove('visible'); setTimeout(()=>{ document.getElementById('uh').textContent=r.h; document.getElementById('ub').textContent=r.b; document.getElementById('u1').textContent=r.s1; document.getElementById('u1l').textContent=r.l1; document.getElementById('u2').textContent=r.s2; document.getElementById('u2l').textContent=r.l2; document.getElementById('u3').textContent=r.s3; document.getElementById('u3l').textContent=r.l3; document.getElementById('uc').innerHTML=r.c+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'; resp.classList.add('visible'); },150); }
+
+// V4 quotes
+const qs=[{t:'I put off therapy for three years because I couldn\'t find anyone who took my insurance and actually seemed <em>good.</em> Found MMHC on a Wednesday, had my first session that Friday.',a:'A'},{t:'My last therapist cost me $200 a session out of pocket. Here my copay is $0. And honestly? <em>The therapist is better.</em>',a:'R'},{t:'I was skeptical about online therapy. Then I realized I\'m more honest from my own couch than I ever was sitting across from someone. <em>That changed everything.</em>',a:'M'}];
+function rq(i,el){ const q=qs[i],t=document.getElementById('gq-text'); t.style.opacity='0'; t.style.transform='translateY(6px)'; setTimeout(()=>{ t.innerHTML=q.t; document.getElementById('gq-av').textContent=q.a; t.style.opacity='1'; t.style.transform='translateY(0)'; },200); document.querySelectorAll('.qt').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
+document.getElementById('gq-text').style.transition='opacity 0.3s ease, transform 0.3s ease';
+</script>
+</body>
+</html>

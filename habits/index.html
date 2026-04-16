@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Habit Tracker</title>
+  <style>
+    :root {
+      --bg: #f7fafc;
+      --bg-alt: #ecf2ff;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #58627a;
+      --border: #d7deef;
+      --accent: #ff8a5b;
+      --accent-2: #ffd166;
+      --accent-3: #7bc8f6;
+      --positive: #2f9e44;
+      --warning: #f08c00;
+      --danger: #d9480f;
+      --shadow: 0 10px 24px rgba(20, 33, 61, 0.08);
+      --header-grad: linear-gradient(130deg, #ffd59e 0%, #ff9b85 36%, #f9f6f2 100%);
+      --surface-grad: radial-gradient(circle at 10% -20%, rgba(255, 174, 128, 0.33), transparent 44%),
+        radial-gradient(circle at 90% -20%, rgba(255, 241, 184, 0.42), transparent 50%);
+    }
+
+    [data-theme="evening"] {
+      --bg: #0d1325;
+      --bg-alt: #151f3d;
+      --card: #1a2848;
+      --text: #eff5ff;
+      --muted: #afbfdf;
+      --border: #2c3e69;
+      --accent: #8e7dff;
+      --accent-2: #4dc9ff;
+      --accent-3: #57e3a2;
+      --positive: #57e3a2;
+      --warning: #ffc369;
+      --danger: #ff8fa3;
+      --shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
+      --header-grad: linear-gradient(130deg, #222f59 0%, #3f2d68 45%, #101938 100%);
+      --surface-grad: radial-gradient(circle at 15% -20%, rgba(99, 102, 241, 0.35), transparent 42%),
+        radial-gradient(circle at 85% -18%, rgba(56, 189, 248, 0.2), transparent 48%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      transition: background 0.35s ease, color 0.35s ease;
+      background-image: var(--surface-grad);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+    }
+
+    .header {
+      background: var(--header-grad);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 20px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "☀️";
+      position: absolute;
+      right: 1rem;
+      top: 0.5rem;
+      font-size: 1.4rem;
+      opacity: 0.25;
+      transition: all 0.35s ease;
+    }
+
+    [data-theme="evening"] .header::after {
+      content: "🌙 ✦";
+      opacity: 0.4;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+      letter-spacing: 0.01em;
+    }
+
+    .title-wrap p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .mode-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.62rem 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      white-space: nowrap;
+    }
+
+    [data-theme="evening"] .mode-btn {
+      background: linear-gradient(100deg, #7163ff, #3ab7ff);
+    }
+
+    .mode-btn:hover { transform: translateY(-1px); }
+
+    .grid {
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 0.9rem;
+      min-height: 100px;
+    }
+
+    .stats { grid-column: span 12; }
+    .form-card { grid-column: span 12; }
+    .spark-card { grid-column: span 4; }
+    .trend-card { grid-column: span 6; }
+    .heatmap-card { grid-column: span 6; }
+    .insight-card { grid-column: span 6; }
+    .history-card { grid-column: span 6; }
+
+    .section-title {
+      margin: 0 0 0.65rem;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.7rem;
+      background: linear-gradient(160deg, rgba(255,255,255,0.6), rgba(255,255,255,0.1));
+    }
+
+    [data-theme="evening"] .stat {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    }
+
+    .stat .label { font-size: 0.8rem; color: var(--muted); }
+    .stat .value { font-weight: 700; font-size: 1.2rem; margin-top: 0.2rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(90px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 0.5rem 0.6rem;
+      font: inherit;
+    }
+
+    textarea { min-height: 72px; resize: vertical; }
+
+    .field-wide { grid-column: span 3; }
+    .field-half { grid-column: span 2; }
+
+    .exercise-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-top: 1.5rem;
+      font-size: 0.92rem;
+    }
+
+    .mood-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      margin-top: 0.3rem;
+    }
+
+    .mood-btn {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text);
+      width: 56px;
+      min-height: 56px;
+      font-size: 2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mood-btn.active {
+      border-color: var(--accent);
+      background: rgba(127, 207, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      margin-top: 0.8rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.5rem 0.92rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+    }
+
+    .btn.secondary {
+      background: var(--bg-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 76px;
+      overflow: visible;
+    }
+
+    .spark-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .trend-svg {
+      width: 100%;
+      height: 180px;
+      display: block;
+      margin-top: 0.4rem;
+    }
+
+    .axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+    }
+
+    .square {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .square.active { background: rgba(47, 158, 68, 0.88); border-color: rgba(47, 158, 68, 0.92); }
+    .square.active.medium { background: rgba(60, 179, 83, 0.7); }
+    .square.active.light { background: rgba(85, 196, 106, 0.52); }
+
+    .legend {
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid var(--border);
+    }
+
+    .insights {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+
+    .insight {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.65rem;
+      font-size: 0.86rem;
+      background: rgba(255,255,255,0.3);
+    }
+
+    [data-theme="evening"] .insight {
+      background: rgba(13, 19, 37, 0.35);
+    }
+
+    .list {
+      max-height: 320px;
+      overflow: auto;
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    .entry {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem;
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.84rem;
+    }
+
+    .entry .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .entry .journal {
+      color: var(--muted);
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      border-radius: 999px;
+      padding: 0.1rem 0.45rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--positive);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .tiny { font-size: 0.72rem; color: var(--muted); }
+
+    @media (max-width: 920px) {
+      .spark-card, .trend-card, .heatmap-card, .insight-card, .history-card { grid-column: span 12; }
+      .form-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .field-wide, .field-half { grid-column: span 2; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+      .mood-btn { width: 62px; min-height: 62px; font-size: 2.2rem; }
+      .heatmap { grid-template-columns: repeat(7, 1fr); }
+    }
+  </style>
+</head>
+<body data-theme="morning">
+  <main class="app">
+    <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;padding:12px 0 0 24px;-webkit-tap-highlight-color:transparent"><span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span><span style="font-size:12px;font-weight:600;color:#64748b;letter-spacing:0.3px">ehad.ai</span></a>
+    <header class="header">
+      <div class="title-wrap">
+        <h1>Executive Habit Tracker</h1>
+        <p>Morning momentum and evening reflection in one place.</p>
+      </div>
+      <button id="modeToggle" class="mode-btn" type="button">Switch to Evening 🌙</button>
+    </header>
+
+    <section class="grid">
+      <article class="card stats">
+        <h2 class="section-title">Performance Snapshot <span class="tiny">Last 14 days</span></h2>
+        <div id="statsGrid" class="stats-grid"></div>
+      </article>
+
+      <article class="card form-card">
+        <h2 class="section-title">Daily Check-In</h2>
+        <form id="checkinForm">
+          <div class="form-grid">
+            <div class="field field-half">
+              <label for="date">Date</label>
+              <input id="date" name="date" type="date" required />
+            </div>
+
+            <div class="field field-half">
+              <label for="sleepHours">Sleep hours</label>
+              <input id="sleepHours" name="sleepHours" type="number" step="0.1" min="0" max="12" required />
+            </div>
+
+            <div class="field field-half">
+              <label for="sleepQuality">Sleep quality (1-5)</label>
+              <input id="sleepQuality" name="sleepQuality" type="number" min="1" max="5" required />
+            </div>
+
+            <div class="field field-half">
+              <label for="energy">Energy (1-10)</label>
+              <input id="energy" name="energy" type="number" min="1" max="10" required />
+            </div>
+
+            <div class="field field-half">
+              <label for="stress">Stress (1-10)</label>
+              <input id="stress" name="stress" type="number" min="1" max="10" required />
+            </div>
+
+            <div class="field field-half">
+              <label for="water">Water (glasses)</label>
+              <input id="water" name="water" type="number" min="0" max="20" required />
+            </div>
+
+            <div class="field field-half">
+              <label>Mood (1-5)</label>
+              <div class="mood-selector" id="moodSelector"></div>
+              <input id="mood" name="mood" type="hidden" value="4" />
+            </div>
+
+            <div class="field field-half">
+              <label class="exercise-wrap"><input id="exercise" name="exercise" type="checkbox" /> Exercise completed</label>
+            </div>
+
+            <div class="field field-wide">
+              <label for="journal">Journal note</label>
+              <textarea id="journal" name="journal" placeholder="How did today go?"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Save check-in</button>
+            <button class="btn secondary" type="button" id="loadToday">Load today</button>
+            <span class="status" id="status"></span>
+          </div>
+        </form>
+      </article>
+
+      <article class="card spark-card">
+        <h2 class="section-title">Mood Sparkline</h2>
+        <svg id="sparkMood" class="sparkline" viewBox="0 0 220 76" role="img" aria-label="Mood sparkline"></svg>
+        <div id="sparkMoodMeta" class="spark-meta"></div>
+      </article>
+
+      <article class="card spark-card">
+        <h2 class="section-title">Energy Sparkline</h2>
+        <svg id="sparkEnergy" class="sparkline" viewBox="0 0 220 76" role="img" aria-label="Energy sparkline"></svg>
+        <div id="sparkEnergyMeta" class="spark-meta"></div>
+      </article>
+
+      <article class="card spark-card">
+        <h2 class="section-title">Stress Sparkline</h2>
+        <svg id="sparkStress" class="sparkline" viewBox="0 0 220 76" role="img" aria-label="Stress sparkline"></svg>
+        <div id="sparkStressMeta" class="spark-meta"></div>
+      </article>
+
+      <article class="card trend-card">
+        <h2 class="section-title">30-Day Mood Trend</h2>
+        <svg id="trendMood" class="trend-svg" viewBox="0 0 420 180" role="img" aria-label="30-day mood trend"></svg>
+        <div class="axis-labels"><span>30 days ago</span><span>Today</span></div>
+      </article>
+
+      <article class="card trend-card">
+        <h2 class="section-title">30-Day Sleep + Water Trend</h2>
+        <svg id="trendSleepWater" class="trend-svg" viewBox="0 0 420 180" role="img" aria-label="30-day sleep and water trend"></svg>
+        <div class="axis-labels"><span>30 days ago</span><span>Today</span></div>
+      </article>
+
+      <article class="card heatmap-card">
+        <h2 class="section-title">Check-In Heatmap <span class="tiny">Last 30 days</span></h2>
+        <div id="heatmap" class="heatmap" aria-live="polite"></div>
+        <div class="legend">
+          <span class="dot" style="background: rgba(148, 163, 184, 0.18);"></span> none
+          <span class="dot" style="background: rgba(85, 196, 106, 0.52);"></span> low
+          <span class="dot" style="background: rgba(60, 179, 83, 0.70);"></span> medium
+          <span class="dot" style="background: rgba(47, 158, 68, 0.88);"></span> complete
+        </div>
+      </article>
+
+      <article class="card insight-card">
+        <h2 class="section-title">Correlation Insights</h2>
+        <div id="insights" class="insights"></div>
+      </article>
+
+      <article class="card history-card">
+        <h2 class="section-title">Recent Journal Entries</h2>
+        <div id="history" class="list"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "habit_tracker_data_v2";
+      const THEME_KEY = "habit_tracker_theme_v2";
+      const moodScale = [
+        { value: 1, emoji: "😞", label: "Very low" },
+        { value: 2, emoji: "😕", label: "Low" },
+        { value: 3, emoji: "🙂", label: "Okay" },
+        { value: 4, emoji: "😊", label: "Good" },
+        { value: 5, emoji: "😄", label: "Great" }
+      ];
+
+      const state = {
+        records: [],
+        theme: "morning"
+      };
+
+      const els = {
+        body: document.body,
+        modeToggle: document.getElementById("modeToggle"),
+        statsGrid: document.getElementById("statsGrid"),
+        form: document.getElementById("checkinForm"),
+        date: document.getElementById("date"),
+        sleepHours: document.getElementById("sleepHours"),
+        sleepQuality: document.getElementById("sleepQuality"),
+        energy: document.getElementById("energy"),
+        stress: document.getElementById("stress"),
+        water: document.getElementById("water"),
+        mood: document.getElementById("mood"),
+        moodSelector: document.getElementById("moodSelector"),
+        exercise: document.getElementById("exercise"),
+        journal: document.getElementById("journal"),
+        status: document.getElementById("status"),
+        loadToday: document.getElementById("loadToday"),
+        heatmap: document.getElementById("heatmap"),
+        history: document.getElementById("history"),
+        insights: document.getElementById("insights"),
+        sparkMood: document.getElementById("sparkMood"),
+        sparkEnergy: document.getElementById("sparkEnergy"),
+        sparkStress: document.getElementById("sparkStress"),
+        sparkMoodMeta: document.getElementById("sparkMoodMeta"),
+        sparkEnergyMeta: document.getElementById("sparkEnergyMeta"),
+        sparkStressMeta: document.getElementById("sparkStressMeta"),
+        trendMood: document.getElementById("trendMood"),
+        trendSleepWater: document.getElementById("trendSleepWater")
+      };
+
+      function toISODate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function fromISODate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function daysAgo(n) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - n);
+        return d;
+      }
+
+      function formatDate(iso) {
+        return fromISODate(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      }
+
+      function ensureNumber(value, fallback = 0) {
+        const num = Number(value);
+        return Number.isFinite(num) ? num : fallback;
+      }
+
+      function buildSeedData() {
+        const base = [
+          { sleepQuality: 3, sleepHours: 5.9, exercise: false, mood: 3, energy: 5, stress: 7, water: 5, journal: "Late strategy deck edits, still shipped on time." },
+          { sleepQuality: 4, sleepHours: 6.7, exercise: true, mood: 4, energy: 7, stress: 5, water: 8, journal: "Great workout morning before board prep." },
+          { sleepQuality: 3, sleepHours: 6.1, exercise: false, mood: 3, energy: 6, stress: 6, water: 6, journal: "Tired but productive during hiring interviews." },
+          { sleepQuality: 5, sleepHours: 7.8, exercise: true, mood: 5, energy: 8, stress: 3, water: 9, journal: "Good meeting with team and clear roadmap decisions." },
+          { sleepQuality: 4, sleepHours: 7.1, exercise: false, mood: 4, energy: 7, stress: 4, water: 7, journal: "Investor call ran long, managed stress well." },
+          { sleepQuality: 3, sleepHours: 5.6, exercise: false, mood: 3, energy: 5, stress: 7, water: 4, journal: "Back-to-back travel logistics day." },
+          { sleepQuality: 4, sleepHours: 6.9, exercise: true, mood: 4, energy: 7, stress: 5, water: 8, journal: "Strong sales standup and calm afternoon focus." },
+          { sleepQuality: 5, sleepHours: 7.5, exercise: true, mood: 5, energy: 8, stress: 3, water: 10, journal: "Great workout morning and smooth product review." },
+          { sleepQuality: 4, sleepHours: 6.8, exercise: false, mood: 4, energy: 7, stress: 4, water: 7, journal: "Mentored two directors; felt meaningful." },
+          { sleepQuality: 3, sleepHours: 6.0, exercise: false, mood: 3, energy: 6, stress: 6, water: 5, journal: "Dense finance sync, little downtime." },
+          { sleepQuality: 4, sleepHours: 7.2, exercise: true, mood: 4, energy: 8, stress: 4, water: 9, journal: "Quarter planning clicked across teams." },
+          { sleepQuality: 3, sleepHours: 5.8, exercise: false, mood: 3, energy: 5, stress: 7, water: 4, journal: "Jet lag plus prep for keynote, stayed disciplined." },
+          { sleepQuality: 5, sleepHours: 7.6, exercise: true, mood: 5, energy: 8, stress: 3, water: 9, journal: "Client dinner went great, slept deeply." },
+          { sleepQuality: 4, sleepHours: 7.0, exercise: true, mood: 4, energy: 7, stress: 4, water: 8, journal: "Closed week strong and delegated cleanly." }
+        ];
+
+        return base.map((item, index) => {
+          const date = daysAgo(13 - index);
+          return {
+            date: toISODate(date),
+            sleepQuality: item.sleepQuality,
+            sleepHours: item.sleepHours,
+            exercise: item.exercise,
+            mood: item.mood,
+            energy: item.energy,
+            stress: item.stress,
+            water: item.water,
+            journal: item.journal
+          };
+        });
+      }
+
+      function loadData() {
+        let loaded = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) loaded = parsed;
+          }
+        } catch (error) {
+          console.error("Failed to parse data", error);
+        }
+
+        if (!loaded.length) {
+          loaded = buildSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+        }
+
+        state.records = loaded
+          .map((r) => ({
+            date: r.date,
+            sleepQuality: ensureNumber(r.sleepQuality),
+            sleepHours: ensureNumber(r.sleepHours),
+            exercise: !!r.exercise,
+            mood: ensureNumber(r.mood),
+            energy: ensureNumber(r.energy),
+            stress: ensureNumber(r.stress),
+            water: ensureNumber(r.water),
+            journal: String(r.journal || "")
+          }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+      }
+
+      function loadTheme() {
+        const t = localStorage.getItem(THEME_KEY);
+        state.theme = t === "evening" ? "evening" : "morning";
+        applyTheme();
+      }
+
+      function applyTheme() {
+        els.body.setAttribute("data-theme", state.theme);
+        els.modeToggle.textContent = state.theme === "morning"
+          ? "Switch to Evening 🌙"
+          : "Switch to Morning ☀️";
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === "morning" ? "evening" : "morning";
+        localStorage.setItem(THEME_KEY, state.theme);
+        applyTheme();
+      }
+
+      function getRecentDays(count) {
+        const days = [];
+        for (let i = count - 1; i >= 0; i -= 1) {
+          const d = daysAgo(i);
+          days.push(toISODate(d));
+        }
+        return days;
+      }
+
+      function getRecordByDate(date) {
+        return state.records.find((r) => r.date === date) || null;
+      }
+
+      function upsertRecord(record) {
+        const idx = state.records.findIndex((r) => r.date === record.date);
+        if (idx >= 0) state.records[idx] = record;
+        else state.records.push(record);
+        state.records.sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function renderMoodSelector() {
+        els.moodSelector.innerHTML = "";
+        moodScale.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mood-btn";
+          btn.dataset.value = String(item.value);
+          btn.setAttribute("aria-label", `${item.label} (${item.value})`);
+          btn.title = item.label;
+          btn.textContent = item.emoji;
+          btn.addEventListener("click", () => {
+            els.mood.value = String(item.value);
+            updateMoodButtons();
+          });
+          els.moodSelector.appendChild(btn);
+        });
+        updateMoodButtons();
+      }
+
+      function updateMoodButtons() {
+        const selected = Number(els.mood.value || 4);
+        [...els.moodSelector.querySelectorAll(".mood-btn")].forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.value) === selected);
+        });
+      }
+
+      function setFormFromRecord(record) {
+        const currentDate = record?.date || toISODate(new Date());
+        els.date.value = currentDate;
+        els.sleepHours.value = record ? record.sleepHours : 7;
+        els.sleepQuality.value = record ? record.sleepQuality : 4;
+        els.energy.value = record ? record.energy : 7;
+        els.stress.value = record ? record.stress : 4;
+        els.water.value = record ? record.water : 8;
+        els.exercise.checked = record ? record.exercise : false;
+        els.journal.value = record ? record.journal : "";
+        els.mood.value = String(record ? record.mood : 4);
+        updateMoodButtons();
+      }
+
+      function readFormRecord() {
+        return {
+          date: els.date.value,
+          sleepHours: ensureNumber(els.sleepHours.value, 0),
+          sleepQuality: ensureNumber(els.sleepQuality.value, 0),
+          exercise: !!els.exercise.checked,
+          mood: ensureNumber(els.mood.value, 0),
+          energy: ensureNumber(els.energy.value, 0),
+          stress: ensureNumber(els.stress.value, 0),
+          water: ensureNumber(els.water.value, 0),
+          journal: els.journal.value.trim()
+        };
+      }
+
+      function average(values) {
+        if (!values.length) return 0;
+        return values.reduce((sum, v) => sum + v, 0) / values.length;
+      }
+
+      function countStreak() {
+        const map = new Set(state.records.map((r) => r.date));
+        let streak = 0;
+        let cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+        while (map.has(toISODate(cursor))) {
+          streak += 1;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function renderStats() {
+        const recentDates = getRecentDays(14);
+        const recent = recentDates.map((d) => getRecordByDate(d)).filter(Boolean);
+        const avgMood = average(recent.map((r) => r.mood));
+        const avgSleep = average(recent.map((r) => r.sleepHours));
+        const avgEnergy = average(recent.map((r) => r.energy));
+        const exerciseDays = recent.filter((r) => r.exercise).length;
+        const stats = [
+          { label: "Avg mood", value: `${avgMood.toFixed(1)} / 5` },
+          { label: "Avg sleep", value: `${avgSleep.toFixed(1)} hrs` },
+          { label: "Avg energy", value: `${avgEnergy.toFixed(1)} / 10` },
+          { label: "Workout days", value: `${exerciseDays} / ${recent.length || 14}` },
+          { label: "Hydration avg", value: `${average(recent.map((r) => r.water)).toFixed(1)} glasses` },
+          { label: "Current streak", value: `${countStreak()} days` },
+          { label: "Stress avg", value: `${average(recent.map((r) => r.stress)).toFixed(1)} / 10` },
+          { label: "Check-ins", value: String(state.records.length) }
+        ];
+        els.statsGrid.innerHTML = stats.map((s) =>
+          `<div class="stat"><div class="label">${s.label}</div><div class="value">${s.value}</div></div>`
+        ).join("");
+      }
+
+      function getSeries(metric, dayCount = 30) {
+        const dates = getRecentDays(dayCount);
+        return dates.map((date) => {
+          const record = getRecordByDate(date);
+          return {
+            date,
+            value: record ? ensureNumber(record[metric], NaN) : NaN,
+            hasData: !!record
+          };
+        });
+      }
+
+      function buildLinePath(points) {
+        if (!points.length) return "";
+        return points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ");
+      }
+
+      function drawSparkline(svgEl, series, color, metaEl, label) {
+        const width = 220;
+        const height = 76;
+        const padX = 8;
+        const padY = 8;
+        const valid = series.filter((d) => Number.isFinite(d.value));
+        svgEl.innerHTML = "";
+
+        if (!valid.length) {
+          metaEl.textContent = "No data yet.";
+          return;
+        }
+
+        let min = Math.min(...valid.map((d) => d.value));
+        let max = Math.max(...valid.map((d) => d.value));
+        if (min === max) {
+          min -= 1;
+          max += 1;
+        }
+
+        const step = (width - padX * 2) / Math.max(series.length - 1, 1);
+        const points = series.map((d, i) => {
+          const value = Number.isFinite(d.value) ? d.value : min;
+          const x = padX + i * step;
+          const y = height - padY - ((value - min) / (max - min)) * (height - padY * 2);
+          return { x, y, valid: Number.isFinite(d.value) };
+        });
+
+        const linePoints = points.filter((p, i) => series[i].hasData);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", buildLinePath(linePoints));
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", color);
+        path.setAttribute("stroke-width", "2.4");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        svgEl.appendChild(path);
+
+        linePoints.forEach((p) => {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", p.x.toFixed(2));
+          dot.setAttribute("cy", p.y.toFixed(2));
+          dot.setAttribute("r", "3.2");
+          dot.setAttribute("fill", color);
+          dot.setAttribute("stroke", "#fff");
+          dot.setAttribute("stroke-width", "1.2");
+          svgEl.appendChild(dot);
+        });
+
+        const current = valid[valid.length - 1].value;
+        const prev = valid.length > 1 ? valid[valid.length - 2].value : current;
+        const delta = current - prev;
+        const sign = delta > 0 ? "▲" : delta < 0 ? "▼" : "■";
+        metaEl.textContent = `${label}: ${current.toFixed(1)} (${sign} ${Math.abs(delta).toFixed(1)} vs yesterday)`;
+      }
+
+      function drawTrend(svgEl, seriesList, palette, idPrefix) {
+        svgEl.innerHTML = "";
+        const width = 420;
+        const height = 180;
+        const pad = { top: 14, right: 10, bottom: 16, left: 14 };
+
+        const seriesValid = seriesList.map((series) => series.filter((d) => Number.isFinite(d.value)));
+        const allValues = seriesValid.flat().map((d) => d.value);
+        if (!allValues.length) return;
+
+        let min = Math.min(...allValues);
+        let max = Math.max(...allValues);
+        if (min === max) {
+          min -= 1;
+          max += 1;
+        }
+        const spread = max - min;
+        min -= spread * 0.1;
+        max += spread * 0.1;
+
+        const plotWidth = width - pad.left - pad.right;
+        const plotHeight = height - pad.top - pad.bottom;
+        const count = seriesList[0].length;
+        const step = plotWidth / Math.max(count - 1, 1);
+
+        for (let g = 0; g <= 3; g += 1) {
+          const y = pad.top + (plotHeight / 3) * g;
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", String(pad.left));
+          line.setAttribute("x2", String(width - pad.right));
+          line.setAttribute("y1", y.toFixed(2));
+          line.setAttribute("y2", y.toFixed(2));
+          line.setAttribute("stroke", "rgba(148,163,184,0.35)");
+          line.setAttribute("stroke-width", "1");
+          svgEl.appendChild(line);
+        }
+
+        seriesList.forEach((series, sIndex) => {
+          const color = palette[sIndex % palette.length];
+          const gradId = `${idPrefix}-grad-${sIndex}`;
+
+          const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+          const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+          gradient.setAttribute("id", gradId);
+          gradient.setAttribute("x1", "0");
+          gradient.setAttribute("x2", "0");
+          gradient.setAttribute("y1", "0");
+          gradient.setAttribute("y2", "1");
+          const stopA = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+          stopA.setAttribute("offset", "0%");
+          stopA.setAttribute("stop-color", color);
+          stopA.setAttribute("stop-opacity", "0.35");
+          const stopB = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+          stopB.setAttribute("offset", "100%");
+          stopB.setAttribute("stop-color", color);
+          stopB.setAttribute("stop-opacity", "0");
+          gradient.appendChild(stopA);
+          gradient.appendChild(stopB);
+          defs.appendChild(gradient);
+          svgEl.appendChild(defs);
+
+          const points = series.map((d, i) => {
+            const x = pad.left + i * step;
+            const value = Number.isFinite(d.value) ? d.value : min;
+            const y = pad.top + (1 - (value - min) / (max - min)) * plotHeight;
+            return { x, y, hasData: d.hasData };
+          }).filter((p) => p.hasData);
+
+          if (points.length < 2) return;
+
+          const linePathData = buildLinePath(points);
+          const areaPathData = `${linePathData} L ${points[points.length - 1].x.toFixed(2)} ${(height - pad.bottom).toFixed(2)} L ${points[0].x.toFixed(2)} ${(height - pad.bottom).toFixed(2)} Z`;
+
+          const area = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          area.setAttribute("d", areaPathData);
+          area.setAttribute("fill", `url(#${gradId})`);
+          svgEl.appendChild(area);
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          line.setAttribute("d", linePathData);
+          line.setAttribute("fill", "none");
+          line.setAttribute("stroke", color);
+          line.setAttribute("stroke-width", sIndex === 0 ? "3" : "2.3");
+          line.setAttribute("stroke-linecap", "round");
+          line.setAttribute("stroke-linejoin", "round");
+          svgEl.appendChild(line);
+
+          points.forEach((p) => {
+            const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", p.x.toFixed(2));
+            dot.setAttribute("cy", p.y.toFixed(2));
+            dot.setAttribute("r", sIndex === 0 ? "2.8" : "2.4");
+            dot.setAttribute("fill", color);
+            dot.setAttribute("stroke", "#fff");
+            dot.setAttribute("stroke-width", "1.1");
+            svgEl.appendChild(dot);
+          });
+        });
+      }
+
+      function renderSparklines() {
+        const recent14Mood = getSeries("mood", 14);
+        const recent14Energy = getSeries("energy", 14);
+        const recent14Stress = getSeries("stress", 14);
+
+        drawSparkline(els.sparkMood, recent14Mood, "#f76707", els.sparkMoodMeta, "Mood");
+        drawSparkline(els.sparkEnergy, recent14Energy, "#3b82f6", els.sparkEnergyMeta, "Energy");
+        drawSparkline(els.sparkStress, recent14Stress, "#e03131", els.sparkStressMeta, "Stress");
+      }
+
+      function renderTrends() {
+        const moodSeries = getSeries("mood", 30);
+        drawTrend(els.trendMood, [moodSeries], ["#ff922b"], "mood");
+
+        const sleepSeries = getSeries("sleepHours", 30);
+        const waterSeries = getSeries("water", 30);
+        drawTrend(els.trendSleepWater, [sleepSeries, waterSeries], ["#4dabf7", "#37b24d"], "sleepwater");
+      }
+
+      function scoreCompleteness(r) {
+        if (!r) return 0;
+        let score = 0;
+        if (r.sleepHours) score += 1;
+        if (r.mood) score += 1;
+        if (r.energy) score += 1;
+        if (r.stress) score += 1;
+        if (r.water) score += 1;
+        if (r.journal && r.journal.length > 5) score += 1;
+        return score;
+      }
+
+      function renderHeatmap() {
+        const days = getRecentDays(30);
+        els.heatmap.innerHTML = "";
+        days.forEach((date) => {
+          const rec = getRecordByDate(date);
+          const score = scoreCompleteness(rec);
+          const square = document.createElement("div");
+          square.className = "square";
+          if (rec) {
+            if (score <= 3) square.classList.add("active", "light");
+            else if (score <= 5) square.classList.add("active", "medium");
+            else square.classList.add("active");
+          }
+          square.title = rec
+            ? `${formatDate(date)}: check-in complete` 
+            : `${formatDate(date)}: no check-in`;
+          els.heatmap.appendChild(square);
+        });
+      }
+
+      function pearson(x, y) {
+        if (x.length !== y.length || x.length < 3) return NaN;
+        const n = x.length;
+        const avgX = average(x);
+        const avgY = average(y);
+        let numerator = 0;
+        let sumX = 0;
+        let sumY = 0;
+        for (let i = 0; i < n; i += 1) {
+          const dx = x[i] - avgX;
+          const dy = y[i] - avgY;
+          numerator += dx * dy;
+          sumX += dx * dx;
+          sumY += dy * dy;
+        }
+        const denominator = Math.sqrt(sumX * sumY);
+        if (!denominator) return NaN;
+        return numerator / denominator;
+      }
+
+      function correlationText(value) {
+        if (!Number.isFinite(value)) return "Not enough data";
+        const abs = Math.abs(value);
+        const dir = value >= 0 ? "positive" : "negative";
+        if (abs >= 0.7) return `strong ${dir}`;
+        if (abs >= 0.4) return `moderate ${dir}`;
+        if (abs >= 0.2) return `mild ${dir}`;
+        return `weak ${dir}`;
+      }
+
+      function renderInsights() {
+        const recent = getRecentDays(30)
+          .map((d) => getRecordByDate(d))
+          .filter(Boolean);
+
+        const sleep = recent.map((r) => r.sleepHours);
+        const mood = recent.map((r) => r.mood);
+        const energy = recent.map((r) => r.energy);
+        const stress = recent.map((r) => r.stress);
+        const water = recent.map((r) => r.water);
+        const exercise = recent.map((r) => (r.exercise ? 1 : 0));
+
+        const items = [
+          {
+            title: "Sleep vs Energy",
+            value: pearson(sleep, energy),
+            detail: "How sleep duration tracks daytime energy."
+          },
+          {
+            title: "Stress vs Mood",
+            value: pearson(stress, mood),
+            detail: "Higher stress often impacts emotional baseline."
+          },
+          {
+            title: "Exercise vs Mood",
+            value: pearson(exercise, mood),
+            detail: "Workout days compared with mood score."
+          },
+          {
+            title: "Hydration vs Energy",
+            value: pearson(water, energy),
+            detail: "Daily water intake linked with energy stability."
+          }
+        ];
+
+        els.insights.innerHTML = items.map((item) => {
+          const val = Number.isFinite(item.value) ? item.value.toFixed(2) : "N/A";
+          return `
+            <div class="insight">
+              <strong>${item.title}:</strong> r = ${val} (${correlationText(item.value)})<br />
+              <span class="hint">${item.detail}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderHistory() {
+        const sorted = [...state.records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 16);
+        els.history.innerHTML = sorted.map((r) => `
+          <article class="entry">
+            <div class="top">
+              <span>${formatDate(r.date)}</span>
+              <span class="tag">Mood ${r.mood}/5 · Energy ${r.energy}/10 · Stress ${r.stress}/10</span>
+            </div>
+            <div>Sleep ${r.sleepHours}h · Quality ${r.sleepQuality}/5 · Water ${r.water} · ${r.exercise ? "Exercise ✅" : "Exercise —"}</div>
+            <div class="journal">${r.journal || "No journal entry."}</div>
+          </article>
+        `).join("");
+      }
+
+      function rerenderAll() {
+        renderStats();
+        renderSparklines();
+        renderTrends();
+        renderHeatmap();
+        renderInsights();
+        renderHistory();
+      }
+
+      function setStatus(text, isGood = true) {
+        els.status.textContent = text;
+        els.status.style.color = isGood ? "var(--positive)" : "var(--danger)";
+        if (text) {
+          setTimeout(() => {
+            if (els.status.textContent === text) els.status.textContent = "";
+          }, 2400);
+        }
+      }
+
+      function onDateChange() {
+        const rec = getRecordByDate(els.date.value);
+        if (rec) {
+          setFormFromRecord(rec);
+          setStatus("Loaded existing check-in for this date.", true);
+        }
+      }
+
+      function onSubmit(e) {
+        e.preventDefault();
+        const record = readFormRecord();
+        if (!record.date) {
+          setStatus("Please select a date.", false);
+          return;
+        }
+
+        if (
+          record.sleepQuality < 1 || record.sleepQuality > 5 ||
+          record.sleepHours < 0 || record.sleepHours > 12 ||
+          record.mood < 1 || record.mood > 5 ||
+          record.energy < 1 || record.energy > 10 ||
+          record.stress < 1 || record.stress > 10
+        ) {
+          setStatus("One or more values are out of expected range.", false);
+          return;
+        }
+
+        upsertRecord(record);
+        saveData();
+        rerenderAll();
+        setStatus("Check-in saved.", true);
+      }
+
+      function bindEvents() {
+        els.modeToggle.addEventListener("click", toggleTheme);
+        els.form.addEventListener("submit", onSubmit);
+        els.date.addEventListener("change", onDateChange);
+        els.loadToday.addEventListener("click", () => {
+          const today = toISODate(new Date());
+          const rec = getRecordByDate(today);
+          setFormFromRecord(rec);
+          setStatus(rec ? "Today's check-in loaded." : "No check-in yet for today.", true);
+        });
+      }
+
+      function init() {
+        loadData();
+        loadTheme();
+        renderMoodSelector();
+        setFormFromRecord(getRecordByDate(toISODate(new Date())));
+        bindEvents();
+        rerenderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

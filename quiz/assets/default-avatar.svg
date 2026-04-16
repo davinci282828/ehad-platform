@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Default therapist avatar">
+  <rect width="120" height="120" fill="#EFF5EF"/>
+  <circle cx="60" cy="46" r="24" fill="#C9D9C9"/>
+  <path d="M20 106c5-21 20-33 40-33s35 12 40 33" fill="#C9D9C9"/>
+  <circle cx="60" cy="60" r="58" fill="none" stroke="#DCE8DC" stroke-width="4"/>
+</svg>

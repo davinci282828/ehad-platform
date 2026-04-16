@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Morning Brief</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181b;
+    --border: #27272a;
+    --text: #fafafa;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --yellow: #eab308;
+    --yellow-bg: rgba(234,179,8,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 0 16px 40px; }
+
+  /* Header */
+  header { padding: 20px 0 16px; }
+  header h1 { font-size: 20px; font-weight: 600; color: var(--text-2); letter-spacing: -0.3px; }
+  .greeting { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-top: 2px; }
+  .meta { font-size: 13px; color: var(--text-3); margin-top: 4px; }
+
+  /* Status Banner */
+  .status-banner {
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid var(--border);
+  }
+  .status-banner.green { background: var(--green-bg); border-color: rgba(34,197,94,0.2); }
+  .status-banner.yellow { background: var(--yellow-bg); border-color: rgba(234,179,8,0.2); }
+  .status-banner.red { background: var(--red-bg); border-color: rgba(239,68,68,0.2); }
+  .status-icon { font-size: 32px; flex-shrink: 0; }
+  .status-text { font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .status-text .score { font-weight: 700; }
+  .status-sub { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-3);
+  }
+  .card-action {
+    font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 500;
+  }
+
+  /* Tasks */
+  .task { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .task:last-child { border-bottom: none; }
+  .task-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .task-title { font-size: 14px; font-weight: 500; line-height: 1.35; flex: 1; }
+  .tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+  }
+  .tag-critical { background: var(--red-bg); color: var(--red); }
+  .tag-high { background: rgba(249,115,22,0.15); color: #f97316; }
+  .tag-review { background: var(--blue-bg); color: var(--blue); }
+  .tag-blocked { background: var(--yellow-bg); color: var(--yellow); }
+  .task-counts {
+    display: flex; gap: 12px; padding-top: 10px; margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .task-count { font-size: 12px; color: var(--text-3); }
+  .task-count b { color: var(--text-2); }
+
+  /* Overnight Narrative */
+  .overnight-text { font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  .overnight-text strong { color: var(--text); font-weight: 600; }
+  .overnight-stat-row {
+    display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+  }
+  .mini-stat {
+    font-size: 12px; color: var(--text-3);
+    background: var(--surface-2); padding: 4px 10px; border-radius: 8px;
+  }
+  .mini-stat b { color: var(--text-2); }
+
+  /* Calendar */
+  .cal-item { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .cal-item:last-child { border-bottom: none; }
+  .cal-time { font-size: 13px; font-weight: 600; color: var(--blue); min-width: 54px; font-variant-numeric: tabular-nums; }
+  .cal-info .cal-title-text { font-size: 14px; font-weight: 500; }
+  .cal-info .cal-detail { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+
+  /* Alerts */
+  .alert-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.4; color: var(--text-2); }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-sev {
+    display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px; margin-right: 6px;
+  }
+  .sev-critical { background: var(--red-bg); color: var(--red); }
+  .sev-warning { background: var(--yellow-bg); color: var(--yellow); }
+  .alert-age { color: var(--text-3); font-size: 11px; margin-left: 4px; }
+
+  /* Gateway Grid */
+  .gw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gw-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: var(--surface-2); border-radius: 10px;
+    text-decoration: none; color: var(--text); transition: background 0.15s;
+  }
+  .gw-item:active { background: var(--border); }
+  .gw-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .gw-dot.up { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+  .gw-dot.down { background: var(--red); box-shadow: 0 0 6px rgba(239,68,68,0.4); }
+  .gw-label { font-size: 12px; font-weight: 500; }
+
+  /* Loading / empty */
+  .loading { text-align: center; padding: 24px; color: var(--text-3); font-size: 13px; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+
+  /* Refresh indicator */
+  .refresh-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100;
+    background: var(--blue); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .refresh-bar.active { transform: scaleX(1); transition: transform 0.8s; }
+</style>
+</head>
+<body>
+<div class="refresh-bar" id="refreshBar"></div>
+<div class="wrap">
+
+  <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;padding:12px 0 0;-webkit-tap-highlight-color:transparent">
+    <span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span>
+    <span style="font-size:12px;font-weight:600;color:#71717a;letter-spacing:0.3px">ehad.ai</span>
+  </a>
+
+  <header>
+    <h1>Morning Brief</h1>
+    <div class="greeting" id="greeting">Good morning</div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <!-- Status Banner -->
+  <div class="status-banner" id="statusBanner">
+    <div class="status-icon" id="statusIcon">⏳</div>
+    <div>
+      <div class="status-text" id="statusText">Loading...</div>
+      <div class="status-sub" id="statusSub"></div>
+    </div>
+  </div>
+
+  <!-- Alerts (only if critical/warning) -->
+  <div class="card hidden" id="alertsCard">
+    <div class="card-header">
+      <span class="card-title">⚠ Active Alerts</span>
+    </div>
+    <div id="alertsList"></div>
+  </div>
+
+  <!-- Tasks -->
+  <div class="card hidden" id="tasksCard">
+    <div class="card-header">
+      <span class="card-title">Needs Your Decision</span>
+      <a class="card-action" href="https://mc.ehad.ai" target="_blank">Open MC →</a>
+    </div>
+    <div id="tasksList"></div>
+    <div class="task-counts" id="taskCounts"></div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="card hidden" id="calCard">
+    <div class="card-header">
+      <span class="card-title">Today's Agenda</span>
+    </div>
+    <div id="calList"></div>
+  </div>
+
+  <!-- Overnight -->
+  <div class="card hidden" id="overnightCard">
+    <div class="card-header">
+      <span class="card-title">Overnight</span>
+    </div>
+    <div id="overnightContent"></div>
+  </div>
+
+  <!-- Dashboards -->
+  <div class="card" id="gwCard">
+    <div class="card-header">
+      <span class="card-title">Dashboards</span>
+      <a class="card-action" href="https://ehad.ai" target="_blank">All →</a>
+    </div>
+    <div class="gw-grid" id="gwGrid"></div>
+  </div>
+
+</div>
+
+<script>
+let data = null;
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = g;
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  const timeOpts = { hour: 'numeric', minute: '2-digit' };
+  document.getElementById('meta').textContent =
+    new Date().toLocaleDateString('en-US', opts) + ' · ' +
+    new Date().toLocaleTimeString('en-US', timeOpts);
+}
+updateGreeting();
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+function renderBanner(fleet, tasks) {
+  const banner = document.getElementById('statusBanner');
+  const icon = document.getElementById('statusIcon');
+  const text = document.getElementById('statusText');
+  const sub = document.getElementById('statusSub');
+
+  if (!fleet?.available) {
+    banner.className = 'status-banner yellow';
+    icon.textContent = '🔌';
+    text.innerHTML = 'Fleet monitoring offline';
+    sub.textContent = '';
+    return;
+  }
+
+  const score = fleet.score;
+  const alerts = fleet.alerts || 0;
+  const critTasks = tasks?.counts?.critical || 0;
+  const reviewTasks = tasks?.counts?.review || 0;
+
+  // Determine severity
+  if (score < 70 || alerts > 5 || critTasks > 0) {
+    banner.className = 'status-banner red';
+    icon.textContent = '🔴';
+    let msg = [];
+    if (score < 70) msg.push(`Fleet at <span class="score">${score}%</span>`);
+    if (alerts > 3) msg.push(`${alerts} unresolved alerts`);
+    if (critTasks > 0) msg.push(`${critTasks} critical task${critTasks > 1 ? 's' : ''}`);
+    text.innerHTML = msg.join(' · ');
+    sub.textContent = 'Needs attention';
+  } else if (score < 90 || alerts > 2 || reviewTasks > 0) {
+    banner.className = 'status-banner yellow';
+    icon.textContent = '🟡';
+    let msg = [`Fleet at <span class="score">${score}%</span>`];
+    if (alerts > 0) msg.push(`${alerts} alert${alerts > 1 ? 's' : ''}`);
+    if (reviewTasks > 0) msg.push(`${reviewTasks} awaiting review`);
+    text.innerHTML = msg.join(' · ');
+    sub.textContent = 'Some items need your eye';
+  } else {
+    banner.className = 'status-banner green';
+    icon.textContent = '✅';
+    text.innerHTML = `All clear — fleet at <span class="score">${score}%</span>`;
+    sub.textContent = alerts === 0 ? 'No alerts, no blockers' : `${alerts} minor alert${alerts > 1 ? 's' : ''}`;
+  }
+}
+
+function renderAlerts(fleet) {
+  const card = document.getElementById('alertsCard');
+  const list = document.getElementById('alertsList');
+  if (!fleet?.available || !fleet.topAlerts?.length) { card.classList.add('hidden'); return; }
+  // Only show if there are warning+ alerts
+  const serious = fleet.topAlerts.filter(a => a.severity === 'critical' || a.severity === 'warning');
+  if (!serious.length) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  list.innerHTML = serious.map(a => `
+    <div class="alert-item">
+      <span class="alert-sev sev-${a.severity}">${a.severity}</span>
+      ${esc(a.message)}<span class="alert-age">${esc(a.age)}</span>
+    </div>
+  `).join('');
+}
+
+function renderTasks(tasks) {
+  const card = document.getElementById('tasksCard');
+  const list = document.getElementById('tasksList');
+  const counts = document.getElementById('taskCounts');
+  if (!tasks?.available) { card.classList.add('hidden'); return; }
+
+  const items = tasks.needsAttention || [];
+  if (!items.length && !tasks.counts?.critical && !tasks.counts?.review) {
+    card.classList.add('hidden'); return;
+  }
+  card.classList.remove('hidden');
+
+  if (items.length) {
+    list.innerHTML = items.map(t => {
+      let tagClass = 'tag-review', tagText = t.status;
+      if (t.priority === 'critical') { tagClass = 'tag-critical'; tagText = 'critical'; }
+      else if (t.priority === 'high') { tagClass = 'tag-high'; tagText = 'high'; }
+      if (t.blockedBy) { tagClass = 'tag-blocked'; tagText = 'blocked'; }
+      return `
+        <div class="task">
+          <div class="task-row">
+            <span class="task-title">${esc(t.title)}</span>
+            <span class="tag ${tagClass}">${tagText}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    list.innerHTML = '<div style="font-size:13px;color:var(--text-3);padding:4px 0">Nothing urgent right now</div>';
+  }
+
+  const c = tasks.counts || {};
+  const chips = [];
+  if (c.critical) chips.push(`<b>${c.critical}</b> critical`);
+  if (c.high) chips.push(`<b>${c.high}</b> high`);
+  if (c.review) chips.push(`<b>${c.review}</b> review`);
+  if (c.blocked) chips.push(`<b>${c.blocked}</b> blocked`);
+  counts.innerHTML = chips.map(ch => `<span class="task-count">${ch}</span>`).join('');
+}
+
+function renderCalendar(cal) {
+  const card = document.getElementById('calCard');
+  if (!cal?.available || !cal.events?.length) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  document.getElementById('calList').innerHTML = cal.events.map(e => `
+    <div class="cal-item">
+      <span class="cal-time">${esc(e.time)}</span>
+      <div class="cal-info">
+        <div class="cal-title-text">${esc(e.title)}</div>
+        ${e.attendees?.length ? `<div class="cal-detail">${esc(e.attendees.join(', '))}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOvernight(fleet) {
+  const card = document.getElementById('overnightCard');
+  if (!fleet?.available || !fleet.overnight) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+
+  const o = fleet.overnight;
+  const el = document.getElementById('overnightContent');
+
+  // Build narrative
+  let narrative = '';
+  if (o.events === 0) {
+    narrative = 'No overnight activity recorded.';
+  } else if (o.failures === 0 && o.newAlerts === 0) {
+    narrative = `<strong>Clean night.</strong> ${o.events} events processed, zero failures.`;
+  } else {
+    let parts = [];
+    if (o.failures > 0) {
+      const pct = Math.round((o.failures / o.events) * 100);
+      parts.push(`<strong>${o.failures} failure${o.failures > 1 ? 's' : ''}</strong> (${pct}% of ${o.events} events)`);
+    }
+    if (o.newAlerts > 0) parts.push(`${o.newAlerts} new alert${o.newAlerts > 1 ? 's' : ''}`);
+    if (o.remediations > 0) parts.push(`${o.remediations} auto-fixed`);
+    else if (o.failures > 0) parts.push('none auto-fixed');
+    narrative = parts.join(', ') + '.';
+  }
+
+  el.innerHTML = `
+    <div class="overnight-text">${narrative}</div>
+    <div class="overnight-stat-row">
+      <span class="mini-stat"><b>${o.events}</b> events</span>
+      <span class="mini-stat" style="color:${o.failures > 0 ? 'var(--red)' : 'var(--text-3)'}"><b>${o.failures}</b> failures</span>
+      <span class="mini-stat"><b>${o.newAlerts}</b> alerts</span>
+      <span class="mini-stat"><b>${o.remediations}</b> fixes</span>
+    </div>
+  `;
+}
+
+function renderGateways(gateways) {
+  const grid = document.getElementById('gwGrid');
+  if (!gateways || !Object.keys(gateways).length) {
+    grid.innerHTML = '<div class="loading">No gateway data</div>';
+    return;
+  }
+  // Sort: unhealthy first, then alphabetical
+  const sorted = Object.entries(gateways).sort((a, b) => {
+    if (a[1].healthy !== b[1].healthy) return a[1].healthy ? 1 : -1;
+    return a[1].label.localeCompare(b[1].label);
+  });
+  grid.innerHTML = sorted.map(([name, gw]) => `
+    <a class="gw-item" href="https://${esc(name)}" target="_blank">
+      <span class="gw-dot ${gw.healthy ? 'up' : 'down'}"></span>
+      <span class="gw-label">${esc(gw.label)}</span>
+    </a>
+  `).join('');
+}
+
+async function load() {
+  const bar = document.getElementById('refreshBar');
+  bar.classList.add('active');
+  try {
+    const resp = await fetch('/api/brief');
+    data = await resp.json();
+    renderBanner(data.fleet, data.tasks);
+    renderAlerts(data.fleet);
+    renderTasks(data.tasks);
+    renderCalendar(data.calendar);
+    renderOvernight(data.fleet);
+    renderGateways(data.gateways);
+    updateGreeting();
+  } catch (e) {
+    console.error('Brief load failed:', e);
+  }
+  setTimeout(() => bar.classList.remove('active'), 800);
+}
+
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>

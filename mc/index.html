@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Mission Control — Mobile</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#101826;
+      --panel2:#0f1622;
+      --text:#e6edf7;
+      --muted:#9db0c7;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 28px rgba(0,0,0,.45);
+      --accent:#7aa2ff;
+      --good:#2fd18c;
+      --warn:#ffcc66;
+      --bad:#ff5c7a;
+      --chip:#162235;
+      --chipOn:#22355a;
+      --btn:#18253a;
+      --btnHover:#22314a;
+      --focus: 0 0 0 3px rgba(122,162,255,.25);
+      --radius:14px;
+      --radiusSm:10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(900px 500px at 30% -10%, rgba(122,162,255,.10), transparent 55%),
+                  radial-gradient(800px 520px at 100% 0%, rgba(47,209,140,.08), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+
+    a{color:var(--accent); text-decoration:none}
+    button, input, textarea, select{font:inherit; color:inherit}
+
+    .app{
+      max-width: 1040px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 12px 12px 22px;
+    }
+
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding-top: env(safe-area-inset-top);
+      background: linear-gradient(to bottom, rgba(11,15,20,.95), rgba(11,15,20,.70) 70%, rgba(11,15,20,0));
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding: 12px 2px 10px;
+    }
+
+    .brand{
+      flex:1;
+      min-width: 0;
+    }
+    .brand .title{
+      font-weight: 760;
+      letter-spacing:.2px;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+    .brand .subtitle{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .iconbtn{
+      border: 1px solid var(--border);
+      background: rgba(16,24,38,.75);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .iconbtn:active{transform: translateY(1px)}
+    .iconbtn:focus{outline:none; box-shadow: var(--focus), 0 8px 18px rgba(0,0,0,.25)}
+    .iconbtn .k{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .banner{
+      border: 1px solid rgba(255,92,122,.28);
+      background: rgba(255,92,122,.12);
+      color: #ffd7de;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 6px 0 10px;
+      display:none;
+      box-shadow: var(--shadow);
+    }
+    .banner.show{display:block}
+    .banner b{font-weight:750}
+
+    .panel{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(16,24,38,.90), rgba(15,22,34,.70));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .filters{
+      margin-top: 8px;
+      padding: 10px;
+    }
+
+    .filter-row{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      flex-wrap: wrap;
+    }
+
+    .filter-group{min-width: 0}
+    .filter-label{color:var(--muted); font-size:12px; margin: 0 0 6px 2px}
+
+    .chips{display:flex; gap:8px; flex-wrap: wrap}
+    .chip{
+      border: 1px solid var(--border);
+      background: var(--chip);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip.on{background: var(--chipOn); border-color: rgba(122,162,255,.35)}
+    .chip:focus{outline:none; box-shadow: var(--focus)}
+
+    .content{
+      padding-top: 8px;
+    }
+
+    .section{
+      margin-top: 12px;
+      padding: 12px;
+    }
+
+    .section-head{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title{
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 12px;
+      color: #cfe0ff;
+    }
+
+    .count{
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .collapse{
+      margin-left:auto;
+      border: 1px solid var(--border);
+      background: rgba(24,37,58,.55);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor:pointer;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 800px){
+      .app{padding: 18px 18px 26px}
+      .grid{grid-template-columns: 1fr 1fr}
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      background: rgba(16,24,38,.60);
+      border-radius: var(--radius);
+      padding: 12px;
+      cursor: pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow:hidden;
+    }
+
+    .card:active{transform: translateY(1px)}
+    .card:focus{outline:none; box-shadow: var(--focus)}
+
+    .card-top{display:flex; gap:10px; align-items:flex-start}
+    .card-title{
+      font-weight: 760;
+      line-height: 1.25;
+      flex:1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .badge{
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.15);
+      white-space: nowrap;
+    }
+    .prio-critical{border-color: rgba(255,92,122,.55); background: rgba(255,92,122,.15); color:#ffd0d8}
+    .prio-high{border-color: rgba(255,204,102,.55); background: rgba(255,204,102,.12); color:#ffe7b8}
+    .prio-medium{border-color: rgba(122,162,255,.55); background: rgba(122,162,255,.12); color:#d7e2ff}
+    .prio-low{border-color: rgba(47,209,140,.55); background: rgba(47,209,140,.12); color:#c9ffea}
+
+    .meta{
+      display:flex;
+      gap:8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      align-items:center;
+    }
+
+    .tag{
+      border: 1px solid var(--border);
+      background: rgba(22,34,53,.6);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: #cfe0ff;
+      font-size: 12px;
+    }
+
+    .comment-preview{
+      margin-top: 10px;
+      color: #cfd7e6;
+      font-size: 13px;
+      opacity: .95;
+      display:-webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow:hidden;
+    }
+
+    .actions{
+      display:flex;
+      gap:8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn{
+      border: 1px solid var(--border);
+      background: var(--btn);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover{background: var(--btnHover)}
+    .btn:focus{outline:none; box-shadow: var(--focus)}
+    .btn.primary{border-color: rgba(122,162,255,.45); background: rgba(122,162,255,.16)}
+    .btn.danger{border-color: rgba(255,92,122,.45); background: rgba(255,92,122,.12)}
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .empty{
+      padding: 20px 12px;
+      color: var(--muted);
+      text-align:center;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width: min(720px, 100%);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(16,24,38,.98), rgba(15,22,34,.96));
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      max-height: 82vh;
+      display:flex;
+      flex-direction: column;
+    }
+    .modal-head{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title{font-weight: 820}
+    .modal-body{padding: 12px; overflow:auto}
+    .modal-foot{
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap: wrap;
+    }
+
+    .field{display:flex; flex-direction: column; gap:6px; margin-bottom: 12px}
+    label{color: var(--muted); font-size: 12px}
+    input, textarea{
+      border: 1px solid var(--border);
+      background: rgba(11,15,20,.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height: 110px; resize: vertical}
+    input:focus, textarea:focus{box-shadow: var(--focus); border-color: rgba(122,162,255,.35)}
+
+    .setup{
+      margin-top: 16px;
+      padding: 16px;
+    }
+    .setup h1{margin: 0 0 6px; font-size: 18px}
+    .setup p{margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.4}
+
+    /* Detail */
+    .detail-head{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .detail-title{font-weight: 820; font-size: 16px; line-height: 1.25; flex:1; min-width:0}
+    .detail-block{padding: 12px; margin-top: 10px}
+    .kv{display:grid; grid-template-columns: 140px 1fr; gap: 8px 12px; font-size: 13px}
+    .kv .k{color: var(--muted)}
+    @media (max-width: 380px){
+      .kv{grid-template-columns: 1fr}
+    }
+
+    .code{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cfe0ff;
+      overflow:auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .comment{
+      border: 1px solid var(--border);
+      background: rgba(22,34,53,.35);
+      border-radius: 14px;
+      padding: 10px 10px;
+      margin-bottom: 10px;
+    }
+    .comment .when{color: var(--muted); font-size: 12px; margin-top: 6px}
+
+    .pull{
+      display:none;
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align:center;
+    }
+    .pull.show{display:block}
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: rgba(16,24,38,.95);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      display:none;
+      max-width: min(640px, calc(100% - 24px));
+    }
+    .toast.show{display:block}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" style="display:flex;align-items:center;gap:10px">
+          <a href="https://ehad.ai" style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);text-decoration:none;flex-shrink:0;-webkit-tap-highlight-color:transparent"><span style="font-size:13px;font-weight:800;color:#fff">E</span></a>
+          <div class="title">Mission Control</div>
+          <div class="subtitle" id="subtitle">Not configured</div>
+        </div>
+        <button class="iconbtn" id="btnRefresh" title="Refresh (R)">
+          <span aria-hidden="true">⟳</span>
+          <span class="k">R</span>
+        </button>
+        <button class="iconbtn" id="btnSettings" title="Settings">
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </div>
+      <div class="banner" id="offlineBanner"><b>Offline:</b> Can’t reach the MC API. Check the URL/key and try again.</div>
+      <div class="pull" id="pullHint">Pull down to refresh…</div>
+    </div>
+
+    <div id="root"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Settings</div>
+        <div style="margin-left:auto"></div>
+        <button class="btn" id="btnCloseModal">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE = {
+    baseUrl: 'mc_mobile_base_url',
+    apiKey: 'mc_mobile_api_key',
+    doneCollapsed: 'mc_mobile_done_collapsed'
+  };
+
+  const STATUS_ORDER = ['in_progress', 'review', 'quality_review', 'assigned', 'inbox', 'done'];
+  const STATUS_LABEL = {
+    inbox: 'Inbox',
+    assigned: 'Assigned',
+    in_progress: 'In progress',
+    review: 'Review',
+    quality_review: 'Quality review',
+    done: 'Done'
+  };
+
+  const PRIORITY_LABEL = {
+    critical: 'Critical',
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low'
+  };
+
+  const PRIORITY_CLASS = {
+    critical: 'prio-critical',
+    high: 'prio-high',
+    medium: 'prio-medium',
+    low: 'prio-low'
+  };
+
+  const el = (sel, root=document) => root.querySelector(sel);
+  const els = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  const state = {
+    settings: {
+      baseUrl: '',
+      apiKey: ''
+    },
+    view: {
+      mode: 'list', // 'setup' | 'list' | 'detail'
+      taskId: null
+    },
+    tasks: [],
+    tasksById: new Map(),
+    commentsByTaskId: new Map(),
+    lastCommentPreviewByTaskId: new Map(),
+    loading: false,
+    offline: false,
+    error: '',
+    filters: {
+      statuses: new Set(),
+      priorities: new Set(),
+      tags: new Set()
+    },
+    ui: {
+      doneCollapsed: true,
+      pullArmed: false,
+      pullStartY: null,
+      pullMax: 0
+    }
+  };
+
+  function nowMs(){ return Date.now(); }
+
+  function safeJsonParse(s, fallback){
+    try { return JSON.parse(s); } catch { return fallback; }
+  }
+
+  function normalizeBaseUrl(url){
+    url = (url || '').trim();
+    if (!url) return '';
+    // Allow user to paste tunnel URL; ensure no trailing slash.
+    url = url.replace(/\s+/g,'');
+    url = url.replace(/\/$/, '');
+    return url;
+  }
+
+  function loadSettings(){
+    // Always use gateway proxy mode — zero config needed
+    // Gateway at same origin injects auth server-side
+    state.settings.baseUrl = window.location.origin;
+    state.settings.apiKey = 'gateway-auth';
+    localStorage.setItem(STORAGE.baseUrl, state.settings.baseUrl);
+    localStorage.setItem(STORAGE.apiKey, 'gateway-auth');
+    state.ui.doneCollapsed = (localStorage.getItem(STORAGE.doneCollapsed) ?? 'true') === 'true';
+  }
+
+  function saveSettings({baseUrl, apiKey}){
+    state.settings.baseUrl = normalizeBaseUrl(baseUrl);
+    state.settings.apiKey = (apiKey || '').trim();
+    localStorage.setItem(STORAGE.baseUrl, state.settings.baseUrl);
+    localStorage.setItem(STORAGE.apiKey, state.settings.apiKey);
+    setSubtitle();
+  }
+
+  function setSubtitle(){
+    const s = state.settings.baseUrl ? `${state.settings.baseUrl}  •  key: ${state.settings.apiKey ? 'set' : 'missing'}` : 'Not configured';
+    el('#subtitle').textContent = s;
+  }
+
+  function showToast(msg, ms=2200){
+    const t = el('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function setOffline(flag){
+    state.offline = !!flag;
+    el('#offlineBanner').classList.toggle('show', state.offline);
+  }
+
+  function apiUrl(path){
+    const base = state.settings.baseUrl;
+    if (!path.startsWith('/')) path = '/' + path;
+    // Empty base = relative URL (same-origin gateway proxy)
+    return (base || '') + path;
+  }
+
+  async function apiRequest(method, path, body){
+    if (!state.settings.apiKey){
+      throw new Error('Missing API configuration.');
+    }
+
+    const url = apiUrl(path);
+    const headers = {};
+    // Only send Authorization if not using gateway-injected auth
+    if (state.settings.apiKey && state.settings.apiKey !== 'gateway-auth') {
+      headers['Authorization'] = `Bearer ${state.settings.apiKey}`;
+    }
+    const init = { method, headers };
+
+    if (body !== undefined){
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+
+    // Force a timeout so we can show offline quickly.
+    const controller = new AbortController();
+    init.signal = controller.signal;
+    const timeout = window.setTimeout(() => controller.abort(), 9000);
+
+    try {
+      const res = await fetch(url, init);
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      const isJson = ct.includes('application/json');
+      const payload = isJson ? await res.json().catch(() => null) : await res.text().catch(() => '');
+
+      if (!res.ok){
+        const msg = (payload && (payload.error || payload.message)) ? (payload.error || payload.message) : `HTTP ${res.status}`;
+        const err = new Error(msg);
+        err.status = res.status;
+        err.payload = payload;
+        throw err;
+      }
+
+      setOffline(false);
+      return payload;
+    } catch (e){
+      // Only show offline banner for network failures (fetch errors, timeouts), not HTTP errors
+      if (!e.status) setOffline(true);
+      throw e;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function formatAgeFromUnixSeconds(sec){
+    if (!sec || typeof sec !== 'number') return '—';
+    const ms = sec * 1000;
+    const delta = Math.max(0, nowMs() - ms);
+    const mins = Math.floor(delta / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days}d ago`;
+  }
+
+  function escapeHtml(s){
+    return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function pickCommentText(c){
+    if (!c) return '';
+    return (c.text ?? c.body ?? c.content ?? c.message ?? '').toString();
+  }
+
+  function pickCommentCreatedAt(c){
+    return (c.created_at ?? c.createdAt ?? c.timestamp ?? null);
+  }
+
+  function asArray(payload){
+    if (Array.isArray(payload)) return payload;
+    if (!payload) return [];
+    if (Array.isArray(payload.tasks)) return payload.tasks;
+    if (Array.isArray(payload.data)) return payload.data;
+    if (Array.isArray(payload.items)) return payload.items;
+    return [];
+  }
+
+    let _fetchTasksInFlight = null;
+  async function fetchTasks(){
+    if (_fetchTasksInFlight) return _fetchTasksInFlight;
+    _fetchTasksInFlight = _fetchTasksImpl();
+    try { return await _fetchTasksInFlight; } finally { _fetchTasksInFlight = null; }
+  }
+  async function _fetchTasksImpl(){
+    state.loading = true;
+    state.error = '';
+    render();
+
+    try {
+      const payload = await apiRequest('GET', '/api/tasks?limit=500');
+      const tasks = asArray(payload);
+      state.tasks = tasks;
+      state.tasksById = new Map(tasks.map(t => [String(t.id), t]));
+      state.loading = false;
+      state.error = '';
+      render();
+
+      // Fetch last comment previews opportunistically.
+      hydrateLastCommentPreviews(tasks);
+
+      // If currently viewing a task, refresh it.
+      if (state.view.mode === 'detail' && state.view.taskId){
+        const t = state.tasksById.get(String(state.view.taskId));
+        if (!t) {
+          navigateToList();
+        }
+      }
+    } catch (e){
+      state.loading = false;
+      state.error = e?.message || 'Failed to load tasks.';
+      render();
+    }
+  }
+
+  async function fetchTask(id){
+    const payload = await apiRequest('GET', `/api/tasks/${encodeURIComponent(id)}`);
+    if (payload && payload.id != null) return payload;
+    // Some APIs wrap.
+    if (payload && payload.task && payload.task.id != null) return payload.task;
+    return payload;
+  }
+
+  async function fetchComments(taskId){
+    const key = String(taskId);
+    const payload = await apiRequest('GET', `/api/tasks/${encodeURIComponent(key)}/comments`);
+    const arr = asArray(payload);
+    // Ensure chronological order.
+    arr.sort((a,b) => {
+      const ta = pickCommentCreatedAt(a);
+      const tb = pickCommentCreatedAt(b);
+      if (typeof ta === 'number' && typeof tb === 'number') return ta - tb;
+      return 0;
+    });
+    state.commentsByTaskId.set(key, arr);
+    return arr;
+  }
+
+  async function hydrateLastCommentPreviews(tasks){
+    const ids = tasks.map(t => String(t.id)).filter(Boolean);
+    const limit = 4;
+    let idx = 0;
+
+    async function worker(){
+      while (idx < ids.length){
+        const my = ids[idx++];
+        if (state.lastCommentPreviewByTaskId.has(my)) continue;
+        try {
+          const comments = await fetchComments(my);
+          const last = comments[comments.length - 1];
+          const text = pickCommentText(last);
+          if (text) state.lastCommentPreviewByTaskId.set(my, text);
+          else state.lastCommentPreviewByTaskId.set(my, '—');
+        } catch {
+          // Don’t spam offline state; just leave blank.
+          if (!state.lastCommentPreviewByTaskId.has(my)) state.lastCommentPreviewByTaskId.set(my, '—');
+        }
+        // Re-render occasionally.
+        if (state.view.mode === 'list') render();
+      }
+    }
+
+    const workers = Array.from({length: Math.min(limit, ids.length)}, () => worker());
+    await Promise.allSettled(workers);
+  }
+
+  function allTags(){
+    const set = new Set();
+    for (const t of state.tasks){
+      for (const tag of (t.tags || [])) set.add(String(tag));
+    }
+    return Array.from(set).sort((a,b) => a.localeCompare(b));
+  }
+
+  function passesFilters(task){
+    const st = String(task.status || '');
+    const pr = String(task.priority || '');
+    const tags = (task.tags || []).map(String);
+
+    if (state.filters.statuses.size && !state.filters.statuses.has(st)) return false;
+    if (state.filters.priorities.size && !state.filters.priorities.has(pr)) return false;
+    if (state.filters.tags.size){
+      // Multi-select: task must include all selected tags.
+      for (const tg of state.filters.tags){
+        if (!tags.includes(tg)) return false;
+      }
+    }
+
+    return true;
+  }
+
+  function groupTasks(tasks){
+    const groups = new Map(STATUS_ORDER.map(s => [s, []]));
+    for (const t of tasks){
+      const s = String(t.status || 'inbox');
+      if (!groups.has(s)) groups.set(s, []);
+      groups.get(s).push(t);
+    }
+
+    // Sort each group: critical->low, then updated desc.
+    const prOrder = {critical: 0, high: 1, medium: 2, low: 3};
+    for (const [k, arr] of groups.entries()){
+      arr.sort((a,b) => {
+        const pa = prOrder[String(a.priority)] ?? 9;
+        const pb = prOrder[String(b.priority)] ?? 9;
+        if (pa !== pb) return pa - pb;
+        const ua = (a.updated_at ?? a.created_at ?? 0);
+        const ub = (b.updated_at ?? b.created_at ?? 0);
+        return (ub - ua);
+      });
+    }
+
+    return groups;
+  }
+
+  function nextStatus(status){
+    const s = String(status || 'inbox');
+    const idx = STATUS_ORDER.indexOf(s);
+    if (idx < 0) return 'assigned';
+    return STATUS_ORDER[Math.min(STATUS_ORDER.length - 1, idx + 1)];
+  }
+
+  function prevStatus(status){
+    const s = String(status || 'inbox');
+    const idx = STATUS_ORDER.indexOf(s);
+    if (idx < 0) return 'inbox';
+    return STATUS_ORDER[Math.max(0, idx - 1)];
+  }
+
+  async function updateTaskStatus(taskId, newStatus){
+    const id = String(taskId);
+    const existing = state.tasksById.get(id) || await fetchTask(id);
+    const updated = {...existing, status: newStatus};
+
+    // PUT requires full object replacement.
+    const payload = await apiRequest('PUT', `/api/tasks/${encodeURIComponent(id)}`, updated);
+
+    // Some APIs return updated task; otherwise keep our updated.
+    const result = (payload && payload.id != null) ? payload : (payload && payload.task && payload.task.id != null ? payload.task : updated);
+
+    state.tasksById.set(id, result);
+    // Replace in list.
+    const idx = state.tasks.findIndex(t => String(t.id) === id);
+    if (idx >= 0) state.tasks[idx] = result;
+
+    showToast(`Moved to ${STATUS_LABEL[newStatus] || newStatus}`);
+    render();
+  }
+
+  async function addComment(taskId, text){
+    const id = String(taskId);
+    const trimmed = (text || '').trim();
+    if (!trimmed) return;
+
+    const body = { text: trimmed, body: trimmed, content: trimmed };
+    const payload = await apiRequest('POST', `/api/tasks/${encodeURIComponent(id)}/comments`, body);
+
+    // Refresh comments so the list matches server order/format.
+    const comments = await fetchComments(id);
+
+    // Update preview cache.
+    const last = comments[comments.length - 1];
+    const t = pickCommentText(last);
+    state.lastCommentPreviewByTaskId.set(id, t || '—');
+
+    return payload;
+  }
+
+  function navigateToList(){
+    // Always list mode — gateway handles everything
+    state.view.mode = 'list';
+    state.view.taskId = null;
+    history.replaceState({}, '', '#');
+    render();
+  }
+
+  function navigateToDetail(taskId){
+    state.view.mode = 'detail';
+    state.view.taskId = String(taskId);
+    history.pushState({taskId: String(taskId)}, '', `#task-${encodeURIComponent(String(taskId))}`);
+    render();
+    // Load comments.
+    ensureCommentsLoaded(taskId);
+  }
+
+  async function ensureCommentsLoaded(taskId){
+    const id = String(taskId);
+    if (state.commentsByTaskId.has(id)) return;
+    try {
+      await fetchComments(id);
+      render();
+    } catch (e){
+      // Keep UI usable.
+      render();
+    }
+  }
+
+  function render(){
+    setSubtitle();
+
+    const root = el('#root');
+    if (!state.settings.baseUrl || !state.settings.apiKey){
+      state.view.mode = 'setup';
+    }
+
+    if (state.view.mode === 'setup'){
+      root.innerHTML = renderSetup();
+      bindSetup();
+      return;
+    }
+
+    // Main views.
+    if (state.view.mode === 'detail' && state.view.taskId){
+      root.innerHTML = renderDetail(state.view.taskId);
+      bindDetail();
+      return;
+    }
+
+    // Default list.
+    root.innerHTML = renderList();
+    bindList();
+  }
+
+  function renderSetup(){
+    return `
+      <div class="panel setup">
+        <h1>Set up Mission Control API access</h1>
+        <p>Enter your current MC tunnel URL and API key once. They’ll be saved on this device (localStorage).</p>
+
+        <div class="field">
+          <label for="setupUrl">API Base URL</label>
+          <input id="setupUrl" autocomplete="off" inputmode="url" placeholder="https://your-tunnel.example.com" value="${escapeHtml(state.settings.baseUrl)}" />
+          <div class="hint">Example: the active tunnel URL (no trailing slash). The app will call <span class="code">/api/tasks</span> under it.</div>
+        </div>
+
+        <div class="field">
+          <label for="setupKey">API Key</label>
+          <input id="setupKey" autocomplete="off" placeholder="Bearer token" value="${escapeHtml(state.settings.apiKey)}" />
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="setupSave">Save & Load Tasks</button>
+          <button class="btn" id="setupTest">Test Connection</button>
+        </div>
+
+        ${state.error ? `<div class="hint" style="color:#ffd0d8; margin-top:10px">${escapeHtml(state.error)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderList(){
+    const filtered = state.tasks.filter(passesFilters);
+    const groups = groupTasks(filtered);
+
+    const tags = allTags();
+
+    const loadingBlock = state.loading ? `
+      <div class="panel section">
+        <div class="section-head">
+          <div class="section-title">Loading</div>
+          <div class="count">Fetching tasks…</div>
+        </div>
+        <div class="hint">If this hangs, check Settings (URL/key) or the offline banner.</div>
+      </div>
+    ` : '';
+
+    const errorBlock = (!state.loading && state.error) ? `
+      <div class="panel section">
+        <div class="section-head">
+          <div class="section-title">Error</div>
+          <div class="count">${escapeHtml(state.error)}</div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" data-action="refresh">Try again</button>
+          <button class="btn" data-action="open-settings">Open settings</button>
+        </div>
+      </div>
+    ` : '';
+
+    const filterPanel = `
+      <div class="panel filters" id="filtersPanel">
+        <div class="filter-row">
+          <div class="filter-group">
+            <div class="filter-label">Status</div>
+            <div class="chips">
+              ${STATUS_ORDER.map(s => {
+                const on = state.filters.statuses.has(s);
+                const label = STATUS_LABEL[s] || s;
+                return `<button class="chip ${on ? 'on':''}" data-filter="status" data-value="${escapeHtml(s)}">${escapeHtml(label)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Priority</div>
+            <div class="chips">
+              ${['critical','high','medium','low'].map(p => {
+                const on = state.filters.priorities.has(p);
+                return `<button class="chip ${on ? 'on':''}" data-filter="priority" data-value="${escapeHtml(p)}">${escapeHtml(PRIORITY_LABEL[p] || p)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="filter-group" style="flex:1; min-width:min(360px, 100%)">
+            <div class="filter-label">Tags (multi-select)</div>
+            <div class="chips">
+              ${tags.length ? tags.map(tg => {
+                const on = state.filters.tags.has(tg);
+                return `<button class="chip ${on ? 'on':''}" data-filter="tag" data-value="${escapeHtml(tg)}">#${escapeHtml(tg)}</button>`;
+              }).join('') : `<span class="hint">No tags found.</span>`}
+            </div>
+          </div>
+
+          <div class="filter-group" style="margin-left:auto">
+            <div class="filter-label">&nbsp;</div>
+            <div class="chips">
+              <button class="chip" data-action="clear-filters">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const sections = STATUS_ORDER.map(status => {
+      const arr = groups.get(status) || [];
+      const isDone = status === 'done';
+      const collapsed = isDone && state.ui.doneCollapsed;
+
+      const head = `
+        <div class="section-head">
+          <div class="section-title">${escapeHtml(STATUS_LABEL[status] || status)}</div>
+          <div class="count">${arr.length} task${arr.length === 1 ? '' : 's'}</div>
+          ${isDone ? `<button class="collapse" data-action="toggle-done">${collapsed ? 'Show' : 'Hide'}</button>` : ''}
+        </div>
+      `;
+
+      const body = collapsed ? `<div class="hint">Done is collapsed.</div>` : (arr.length ? `
+        <div class="grid">
+          ${arr.map(t => renderTaskCard(t)).join('')}
+        </div>
+        <div class="hint">Tip: swipe a card left/right to move status. Or use the action buttons.</div>
+      ` : `<div class="empty">No tasks here.</div>`);
+
+      // Always render the section, even if empty, for predictable grouping.
+      return `
+        <div class="panel section" data-section="${escapeHtml(status)}">
+          ${head}
+          ${body}
+        </div>
+      `;
+    }).join('');
+
+    const emptyAll = (!state.loading && !state.error && state.tasks.length === 0) ? `
+      <div class="panel section">
+        <div class="section-head">
+          <div class="section-title">No tasks</div>
+          <div class="count">0</div>
+        </div>
+        <div class="empty">No tasks returned from the API.</div>
+      </div>
+    ` : '';
+
+    const emptyFiltered = (!state.loading && !state.error && state.tasks.length > 0 && filtered.length === 0) ? `
+      <div class="panel section">
+        <div class="section-head">
+          <div class="section-title">No matches</div>
+          <div class="count">Try clearing filters</div>
+        </div>
+        <div class="actions">
+          <button class="btn" data-action="clear-filters">Clear filters</button>
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      ${filterPanel}
+      <div class="content">
+        ${loadingBlock}
+        ${errorBlock}
+        ${emptyAll}
+        ${emptyFiltered}
+        ${sections}
+      </div>
+    `;
+  }
+
+  function renderTaskCard(t){
+    const id = escapeHtml(String(t.id));
+    const title = escapeHtml(t.title || '(untitled)');
+    const pr = String(t.priority || 'medium');
+    const prLabel = PRIORITY_LABEL[pr] || pr;
+    const prClass = PRIORITY_CLASS[pr] || 'prio-medium';
+
+    const tags = (t.tags || []).slice(0, 5).map(x => `<span class="tag">#${escapeHtml(String(x))}</span>`).join('');
+    const moreTags = (t.tags || []).length > 5 ? `<span class="tag">+${(t.tags||[]).length - 5}</span>` : '';
+
+    const age = formatAgeFromUnixSeconds(t.updated_at ?? t.created_at);
+
+    const preview = escapeHtml(state.lastCommentPreviewByTaskId.get(String(t.id)) || '');
+
+    const st = String(t.status || 'inbox');
+    const next = nextStatus(st);
+    const prev = prevStatus(st);
+
+    return `
+      <div class="card" tabindex="0" role="button" data-task-id="${id}">
+        <div class="card-top">
+          <div class="card-title">${title}</div>
+          <div class="badge ${escapeHtml(prClass)}" title="Priority">${escapeHtml(prLabel)}</div>
+        </div>
+        <div class="meta">
+          <span title="Time since last update">⏱ ${escapeHtml(age)}</span>
+          ${tags}${moreTags}
+        </div>
+        <div class="comment-preview" title="Last comment">${preview || '<span style="color:var(--muted)">No comments</span>'}</div>
+        <div class="actions" aria-label="Quick actions">
+          <button class="btn" data-action="status" data-dir="prev" data-task-id="${id}">← ${escapeHtml(STATUS_LABEL[prev] || prev)}</button>
+          <button class="btn primary" data-action="status" data-dir="next" data-task-id="${id}">→ ${escapeHtml(STATUS_LABEL[next] || next)}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDetail(taskId){
+    const id = String(taskId);
+    const t = state.tasksById.get(id);
+    if (!t){
+      return `
+        <div class="panel section">
+          <div class="section-head">
+            <div class="section-title">Task not found</div>
+            <div class="count">It may have been deleted or your list is stale.</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" data-action="back">Back</button>
+            <button class="btn" data-action="refresh">Refresh</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const pr = String(t.priority || 'medium');
+    const prLabel = PRIORITY_LABEL[pr] || pr;
+    const prClass = PRIORITY_CLASS[pr] || 'prio-medium';
+
+    const st = String(t.status || 'inbox');
+    const next = nextStatus(st);
+    const prev = prevStatus(st);
+
+    const tags = (t.tags || []).map(x => `<span class="tag">#${escapeHtml(String(x))}</span>`).join('') || '<span class="hint">No tags</span>';
+
+    const created = formatAgeFromUnixSeconds(t.created_at);
+    const updated = formatAgeFromUnixSeconds(t.updated_at);
+
+    const desc = (t.description || '').trim();
+
+    const comments = state.commentsByTaskId.get(id);
+    const commentsBlock = comments ? (comments.length ? comments.map(c => {
+      const text = escapeHtml(pickCommentText(c) || '');
+      const whenRaw = pickCommentCreatedAt(c);
+      const when = (typeof whenRaw === 'number') ? formatAgeFromUnixSeconds(whenRaw) : '—';
+      return `
+        <div class="comment">
+          <div>${text ? text.replace(/\n/g,'<br>') : '<span class="hint">(empty)</span>'}</div>
+          <div class="when">${escapeHtml(when)}</div>
+        </div>
+      `;
+    }).join('') : `<div class="empty">No comments yet.</div>`) : `
+      <div class="hint">Loading comments…</div>
+    `;
+
+    return `
+      <div class="panel detail-head">
+        <button class="btn" data-action="back">← Back</button>
+        <div class="detail-title">${escapeHtml(t.title || '(untitled)')}</div>
+        <div class="badge ${escapeHtml(prClass)}">${escapeHtml(prLabel)}</div>
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Status</div>
+          <div class="count">${escapeHtml(STATUS_LABEL[st] || st)}</div>
+        </div>
+        <div class="actions">
+          <button class="btn" data-action="status" data-dir="prev" data-task-id="${escapeHtml(id)}">← ${escapeHtml(STATUS_LABEL[prev] || prev)}</button>
+          <button class="btn primary" data-action="status" data-dir="next" data-task-id="${escapeHtml(id)}">→ ${escapeHtml(STATUS_LABEL[next] || next)}</button>
+        </div>
+        <div class="hint">These actions use <span class="code">PUT /api/tasks/${escapeHtml(id)}</span> (full object replacement).</div>
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Description</div>
+        </div>
+        ${desc ? `<div style="line-height:1.5; white-space: pre-wrap; word-break: break-word">${escapeHtml(desc)}</div>` : `<div class="hint">No description.</div>`}
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Tags</div>
+        </div>
+        <div class="meta">${tags}</div>
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Metadata</div>
+        </div>
+        <div class="kv">
+          <div class="k">ID</div><div class="code">${escapeHtml(String(t.id))}</div>
+          <div class="k">Status</div><div>${escapeHtml(STATUS_LABEL[st] || st)}</div>
+          <div class="k">Priority</div><div>${escapeHtml(prLabel)}</div>
+          <div class="k">Ticket ref</div><div class="code">${escapeHtml(String(t.ticket_ref ?? '—'))}</div>
+          <div class="k">Created</div><div>${escapeHtml(created)}</div>
+          <div class="k">Updated</div><div>${escapeHtml(updated)}</div>
+          <div class="k">metadata</div><div class="code">${escapeHtml(JSON.stringify(t.metadata ?? {}, null, 2))}</div>
+        </div>
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Comments</div>
+          <div class="count">${comments ? `${comments.length}` : '…'}</div>
+          <button class="collapse" data-action="refresh-comments" style="margin-left:auto">Refresh</button>
+        </div>
+        ${commentsBlock}
+      </div>
+
+      <div class="panel detail-block">
+        <div class="section-head" style="margin-bottom: 8px">
+          <div class="section-title">Add comment</div>
+        </div>
+        <div class="field" style="margin-bottom: 8px">
+          <label for="commentText">Comment</label>
+          <textarea id="commentText" placeholder="Type a comment…"></textarea>
+        </div>
+        <div class="actions">
+          <button class="btn primary" data-action="send-comment" data-task-id="${escapeHtml(id)}">Send</button>
+          <button class="btn" data-action="refresh">Refresh task list</button>
+        </div>
+        <div class="hint">Sends <span class="code">POST /api/tasks/${escapeHtml(id)}/comments</span>.</div>
+      </div>
+    `;
+  }
+
+  function bindSetup(){
+    const url = el('#setupUrl');
+    const key = el('#setupKey');
+
+    el('#setupSave').addEventListener('click', async () => {
+      state.error = '';
+      saveSettings({ baseUrl: url.value, apiKey: key.value });
+      if (!state.settings.baseUrl || !state.settings.apiKey){
+        state.error = 'Please provide both an API base URL and an API key.';
+        render();
+        return;
+      }
+      state.view.mode = 'list';
+      render();
+      await fetchTasks();
+    });
+
+    el('#setupTest').addEventListener('click', async () => {
+      state.error = '';
+      saveSettings({ baseUrl: url.value, apiKey: key.value });
+      if (!state.settings.baseUrl || !state.settings.apiKey){
+        state.error = 'Please provide both an API base URL and an API key.';
+        render();
+        return;
+      }
+      try {
+        await apiRequest('GET', '/api/tasks');
+        setOffline(false);
+        showToast('Connection OK');
+      } catch (e){
+        state.error = e?.message || 'Connection failed.';
+        render();
+      }
+    });
+  }
+
+  function bindList(){
+    const root = el('#root');
+
+    // Filters.
+    root.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const action = btn.getAttribute('data-action');
+      if (action === 'refresh') {
+        await fetchTasks();
+        return;
+      }
+      if (action === 'open-settings') {
+        openSettingsModal();
+        return;
+      }
+      if (action === 'toggle-done') {
+        state.ui.doneCollapsed = !state.ui.doneCollapsed;
+        localStorage.setItem(STORAGE.doneCollapsed, String(state.ui.doneCollapsed));
+        render();
+        return;
+      }
+      if (action === 'clear-filters'){
+        state.filters.statuses.clear();
+        state.filters.priorities.clear();
+        state.filters.tags.clear();
+        render();
+        return;
+      }
+
+      const filterType = btn.getAttribute('data-filter');
+      const value = btn.getAttribute('data-value');
+
+      if (filterType && value){
+        if (filterType === 'status'){
+          toggleSet(state.filters.statuses, value);
+          render();
+          return;
+        }
+        if (filterType === 'priority'){
+          toggleSet(state.filters.priorities, value);
+          render();
+          return;
+        }
+        if (filterType === 'tag'){
+          toggleSet(state.filters.tags, value);
+          render();
+          return;
+        }
+      }
+
+      const act = btn.getAttribute('data-action');
+      if (act === 'status'){
+        e.preventDefault();
+        e.stopPropagation();
+        const taskId = btn.getAttribute('data-task-id');
+        const dir = btn.getAttribute('data-dir');
+        if (!taskId) return;
+        const t = state.tasksById.get(String(taskId));
+        const current = String(t?.status || 'inbox');
+        const target = dir === 'prev' ? prevStatus(current) : nextStatus(current);
+        try {
+          await updateTaskStatus(taskId, target);
+        } catch (err){
+          state.error = err?.message || 'Failed to update status.';
+          render();
+        }
+        return;
+      }
+    });
+
+    // Card tap.
+    root.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const taskId = card.getAttribute('data-task-id');
+      if (!taskId) return;
+      // If clicking a button inside the card, ignore (handled above).
+      if (e.target.closest('button')) return;
+      navigateToDetail(taskId);
+    });
+
+    // Card keyboard.
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.card');
+      if (!card) return;
+      e.preventDefault();
+      const taskId = card.getAttribute('data-task-id');
+      if (taskId) navigateToDetail(taskId);
+    });
+
+    // Swipe gestures.
+    bindSwipe(root);
+  }
+
+  function bindDetail(){
+    const root = el('#root');
+
+    root.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const action = btn.getAttribute('data-action');
+      if (action === 'back'){
+        navigateToList();
+        return;
+      }
+      if (action === 'refresh'){
+        await fetchTasks();
+        return;
+      }
+      if (action === 'refresh-comments'){
+        const id = state.view.taskId;
+        if (!id) return;
+        try {
+          await fetchComments(id);
+          render();
+        } catch (err){
+          showToast(err?.message || 'Failed to refresh comments');
+          render();
+        }
+        return;
+      }
+      if (action === 'status'){
+        const taskId = btn.getAttribute('data-task-id');
+        const dir = btn.getAttribute('data-dir');
+        const t = state.tasksById.get(String(taskId));
+        const current = String(t?.status || 'inbox');
+        const target = dir === 'prev' ? prevStatus(current) : nextStatus(current);
+        try {
+          await updateTaskStatus(taskId, target);
+          // After status change, reload the detail view from state.
+          render();
+        } catch (err){
+          showToast(err?.message || 'Failed to update status');
+          render();
+        }
+        return;
+      }
+      if (action === 'send-comment'){
+        const taskId = btn.getAttribute('data-task-id');
+        const ta = el('#commentText');
+        const text = ta?.value || '';
+        btn.disabled = true;
+        try {
+          await addComment(taskId, text);
+          if (ta) ta.value = '';
+          showToast('Comment added');
+          render();
+        } catch (err){
+          showToast(err?.message || 'Failed to add comment');
+          render();
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+    });
+  }
+
+  function toggleSet(set, value){
+    if (set.has(value)) set.delete(value);
+    else set.add(value);
+  }
+
+  function openSettingsModal(){
+    const body = el('#modalBody');
+    const foot = el('#modalFoot');
+    el('#modalTitle').textContent = 'Settings';
+
+    body.innerHTML = `
+      <div class="field">
+        <label for="setUrl">API Base URL</label>
+        <input id="setUrl" autocomplete="off" inputmode="url" placeholder="https://your-tunnel.example.com" value="${escapeHtml(state.settings.baseUrl)}" />
+        <div class="hint">Calls are made to <span class="code">/api/*</span> on this base URL.</div>
+      </div>
+      <div class="field">
+        <label for="setKey">API Key</label>
+        <input id="setKey" autocomplete="off" placeholder="Bearer token" value="${escapeHtml(state.settings.apiKey)}" />
+      </div>
+      <div class="hint">Saved locally on this device. If you rotate tunnels frequently, just update the base URL here.</div>
+    `;
+
+    foot.innerHTML = `
+      <button class="btn danger" id="setClear">Clear</button>
+      <button class="btn" id="setTest">Test</button>
+      <button class="btn primary" id="setSave">Save</button>
+    `;
+
+    showModal(true);
+
+    el('#setSave').addEventListener('click', async () => {
+      const u = el('#setUrl').value;
+      const k = el('#setKey').value;
+      saveSettings({ baseUrl: u, apiKey: k });
+      showModal(false);
+      // If we were in setup mode, proceed.
+      if (!state.settings.baseUrl || !state.settings.apiKey){
+        state.view.mode = 'setup';
+        render();
+        return;
+      }
+      await fetchTasks();
+    });
+
+    el('#setTest').addEventListener('click', async () => {
+      const u = el('#setUrl').value;
+      const k = el('#setKey').value;
+      saveSettings({ baseUrl: u, apiKey: k });
+      try {
+        await apiRequest('GET', '/api/tasks');
+        setOffline(false);
+        showToast('Connection OK');
+      } catch (e){
+        showToast(e?.message || 'Connection failed');
+      }
+    });
+
+    el('#setClear').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE.baseUrl);
+      localStorage.removeItem(STORAGE.apiKey);
+      loadSettings();
+      showModal(false);
+      state.view.mode = 'setup';
+      render();
+    });
+  }
+
+  function showModal(show){
+    const back = el('#modalBackdrop');
+    back.classList.toggle('show', !!show);
+    back.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+
+  function bindGlobal(){
+    el('#btnSettings').addEventListener('click', () => openSettingsModal());
+    el('#btnRefresh').addEventListener('click', async () => {
+      if (state.view.mode === 'setup') return;
+      await fetchTasks();
+      // If on detail, refresh comments too.
+      if (state.view.mode === 'detail' && state.view.taskId){
+        try { await fetchComments(state.view.taskId); } catch {}
+        render();
+      }
+    });
+
+    el('#btnCloseModal').addEventListener('click', () => showModal(false));
+
+    el('#modalBackdrop').addEventListener('click', (e) => {
+      if (e.target === el('#modalBackdrop')) showModal(false);
+    });
+
+    window.addEventListener('keydown', async (e) => {
+      if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey){
+        if (state.view.mode !== 'setup') {
+          e.preventDefault();
+          await fetchTasks();
+        }
+      }
+      if (e.key === 'Escape'){
+        showModal(false);
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      // Basic hash router.
+      const h = (location.hash || '').trim();
+      if (h.startsWith('#task-')){
+        const id = decodeURIComponent(h.slice('#task-'.length));
+        state.view.mode = 'detail';
+        state.view.taskId = id;
+        render();
+        ensureCommentsLoaded(id);
+      } else {
+        navigateToList();
+      }
+    });
+
+    // Pull-to-refresh (simple): if at top and user pulls down enough, refresh.
+    let touchId = null;
+    document.addEventListener('touchstart', (e) => {
+      if (state.view.mode === 'setup') return;
+      if (document.scrollingElement && document.scrollingElement.scrollTop > 0) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      touchId = e.touches[0].identifier;
+      state.ui.pullStartY = e.touches[0].clientY;
+      state.ui.pullArmed = true;
+      state.ui.pullMax = 0;
+      el('#pullHint').classList.add('show');
+    }, {passive:true});
+
+    document.addEventListener('touchmove', (e) => {
+      if (!state.ui.pullArmed) return;
+      const t = Array.from(e.touches).find(x => x.identifier === touchId);
+      if (!t) return;
+      const dy = t.clientY - state.ui.pullStartY;
+      state.ui.pullMax = Math.max(state.ui.pullMax, dy);
+      if (dy > 80) {
+        el('#pullHint').textContent = 'Release to refresh…';
+      } else {
+        el('#pullHint').textContent = 'Pull down to refresh…';
+      }
+    }, {passive:true});
+
+    document.addEventListener('touchend', async () => {
+      if (!state.ui.pullArmed) return;
+      const max = state.ui.pullMax;
+      state.ui.pullArmed = false;
+      state.ui.pullStartY = null;
+      touchId = null;
+      el('#pullHint').classList.remove('show');
+      el('#pullHint').textContent = 'Pull down to refresh…';
+      if (max > 80 && state.view.mode !== 'setup'){
+        await fetchTasks();
+      }
+    }, {passive:true});
+  }
+
+  function bindSwipe(root){
+    // Attach touch handlers to card elements via event delegation.
+    let startX = 0, startY = 0, targetCard = null, moved = false;
+
+    root.addEventListener('touchstart', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      targetCard = card;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      moved = false;
+    }, {passive:true});
+
+    root.addEventListener('touchmove', (e) => {
+      if (!targetCard) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
+      // Only translate a bit for feedback.
+      if (Math.abs(dx) > Math.abs(dy)){
+        targetCard.style.transform = `translateX(${Math.max(-18, Math.min(18, dx/6))}px)`;
+      }
+    }, {passive:true});
+
+    root.addEventListener('touchend', async (e) => {
+      if (!targetCard) return;
+      const card = targetCard;
+      card.style.transform = '';
+      const taskId = card.getAttribute('data-task-id');
+      const changed = moved;
+
+      // Determine swipe direction based on last known touch? Use changed + event changedTouches.
+      const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+      if (!t) { targetCard = null; return; }
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      targetCard = null;
+
+      // Swipe threshold; favor horizontal.
+      if (!changed) return;
+      if (Math.abs(dx) < 70) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (!taskId) return;
+
+      const task = state.tasksById.get(String(taskId));
+      const current = String(task?.status || 'inbox');
+      const target = dx < 0 ? nextStatus(current) : prevStatus(current);
+      try {
+        await updateTaskStatus(taskId, target);
+      } catch (err){
+        showToast(err?.message || 'Failed to update status');
+      }
+    }, {passive:true});
+  }
+
+  async function init(){
+    loadSettings();
+    setSubtitle();
+    bindGlobal();
+
+    // Hash routing on first load.
+    const h = (location.hash || '').trim();
+    if (h.startsWith('#task-')){
+      const id = decodeURIComponent(h.slice('#task-'.length));
+      state.view.mode = (state.settings.baseUrl && state.settings.apiKey) ? 'detail' : 'setup';
+      state.view.taskId = id;
+    } else {
+      state.view.mode = (state.settings.baseUrl && state.settings.apiKey) ? 'list' : 'setup';
+    }
+
+    render();
+
+    if (state.view.mode !== 'setup'){
+      await fetchTasks();
+      if (state.view.mode === 'detail' && state.view.taskId) ensureCommentsLoaded(state.view.taskId);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

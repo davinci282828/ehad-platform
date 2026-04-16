@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cron Fleet Dashboard</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #131a2b;
+        --panel-2: #1a2338;
+        --text: #ecf0ff;
+        --muted: #9fb0d1;
+        --good: #25c281;
+        --bad: #ff6b6b;
+        --warn: #f4b942;
+        --accent: #62a5ff;
+        --line: #2b3650;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background: radial-gradient(1200px 700px at 20% -20%, #1a2a4a 0%, var(--bg) 55%);
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: 0.2px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.93rem;
+        margin-top: 4px;
+      }
+
+      .last-updated {
+        color: var(--muted);
+        font-size: 0.83rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .card {
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        min-height: 92px;
+      }
+
+      .label {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .value {
+        font-size: 1.6rem;
+        margin-top: 8px;
+        font-weight: 700;
+      }
+
+      .controls {
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 16px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: #0f1526;
+        border-radius: 999px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 0.82rem;
+        transition: 120ms ease;
+      }
+
+      .chip.active {
+        background: #1c2f57;
+        color: #dce9ff;
+        border-color: #335288;
+      }
+
+      input, select {
+        background: #0f1526;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+
+      .timeline {
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .thead, .item {
+        display: grid;
+        grid-template-columns: 2fr 1.2fr 0.8fr 1fr 1fr 0.8fr;
+        gap: 10px;
+        padding: 11px 14px;
+        align-items: center;
+      }
+
+      .thead {
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 0.78rem;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .item {
+        border-top: 1px solid rgba(255,255,255,0.04);
+        cursor: pointer;
+      }
+
+      .item:hover {
+        background: rgba(255,255,255,0.03);
+      }
+
+      .name {
+        font-weight: 600;
+      }
+
+      .muted { color: var(--muted); font-size: 0.82rem; }
+
+      .pill {
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 8px;
+        font-size: 0.78rem;
+        border: 1px solid var(--line);
+      }
+
+      .pill.good { color: #b8ffd9; background: rgba(37,194,129,0.14); border-color: rgba(37,194,129,0.35); }
+      .pill.bad { color: #ffd4d4; background: rgba(255,107,107,0.13); border-color: rgba(255,107,107,0.35); }
+      .pill.warn { color: #ffe8ba; background: rgba(244,185,66,0.12); border-color: rgba(244,185,66,0.35); }
+
+      .footer {
+        color: var(--muted);
+        font-size: 0.78rem;
+        margin-top: 10px;
+      }
+
+      .empty {
+        padding: 20px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        background: rgba(2, 7, 20, 0.72);
+        padding: 20px;
+        z-index: 20;
+      }
+
+      .modal.open { display: flex; }
+
+      .modal-panel {
+        margin: auto;
+        width: min(840px, 100%);
+        max-height: 88vh;
+        overflow: auto;
+        background: linear-gradient(180deg, #131a2b, #141c30);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .close {
+        border: 1px solid var(--line);
+        background: #0f1526;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+
+      pre {
+        background: #0d1323;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        overflow: auto;
+        color: #c8d7fa;
+        font-size: 0.78rem;
+      }
+
+      @media (max-width: 920px) {
+        .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .thead, .item { grid-template-columns: 1.8fr 1fr 0.8fr 1fr; }
+        .hide-sm { display: none; }
+      }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 16px; }
+        .stats { grid-template-columns: 1fr; }
+        .thead, .item { grid-template-columns: 1.5fr 0.9fr 0.8fr; }
+        .hide-md { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:12px;-webkit-tap-highlight-color:transparent">
+        <span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#62a5ff,#8b9bff);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span>
+        <span style="font-size:12px;font-weight:600;color:#9fb0d1;letter-spacing:0.3px">ehad.ai</span>
+      </a>
+      <div class="topbar">
+        <div>
+          <h1>Cron Fleet Dashboard</h1>
+          <div class="subtitle">Live health, schedule, and run telemetry for your OpenClaw cron jobs.</div>
+        </div>
+        <div class="last-updated" id="lastUpdated">Loading…</div>
+      </div>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="controls">
+        <div class="row" style="margin-bottom: 8px">
+          <strong style="font-size: 0.88rem">Category filters</strong>
+          <div class="chips" id="categoryChips"></div>
+        </div>
+        <div class="row">
+          <label class="muted">Status</label>
+          <select id="statusFilter">
+            <option value="all">All</option>
+            <option value="success">Success</option>
+            <option value="fail">Failed</option>
+            <option value="unknown">Unknown</option>
+          </select>
+          <label class="muted">Search</label>
+          <input id="searchInput" type="text" placeholder="Find by name, prompt, tag" />
+        </div>
+      </section>
+
+      <section class="timeline">
+        <div class="thead">
+          <div>Name</div>
+          <div>Category</div>
+          <div>Status</div>
+          <div class="hide-md">Schedule</div>
+          <div class="hide-sm">Next run</div>
+          <div class="hide-sm">Enabled</div>
+        </div>
+        <div id="timelineBody"></div>
+      </section>
+
+      <div class="footer">Auto-refresh every 60 seconds • click a row to inspect details</div>
+    </div>
+
+    <div class="modal" id="detailModal" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <div>
+            <h2 style="margin: 0 0 4px" id="modalTitle">Cron Details</h2>
+            <div class="muted" id="modalSubtitle"></div>
+          </div>
+          <button class="close" id="closeModal">Close</button>
+        </div>
+        <div id="modalMeta" class="row" style="margin: 10px 0 8px"></div>
+        <div class="muted" style="margin: 8px 0 4px">Raw payload</div>
+        <pre id="modalRaw">{}</pre>
+      </div>
+    </div>
+
+    <script>
+      const MOCK_DATA = {
+        crons: [
+          {
+            id: 'mock-content',
+            name: 'Generate IG batch and queue drafts',
+            schedule: 'Daily at 08:00',
+            status: 'success',
+            lastRun: new Date(Date.now() - 3600 * 1000).toISOString(),
+            nextRun: new Date(Date.now() + 22 * 3600 * 1000).toISOString(),
+            enabled: true,
+            category: 'Content',
+            prompt: 'Generate IG batch and queue drafts'
+          }
+        ],
+        stats: {
+          total: 1,
+          enabled: 1,
+          successRate: 100,
+          categories: {
+            Infrastructure: 0,
+            Content: 1,
+            Research: 0,
+            Trading: 0,
+            Marketing: 0,
+            Intelligence: 0,
+            Uncategorized: 0
+          }
+        }
+      };
+
+      const state = {
+        crons: MOCK_DATA.crons,
+        stats: MOCK_DATA.stats,
+        category: 'All',
+        status: 'all',
+        search: '',
+        lastUpdated: null
+      };
+
+      const statsEl = document.getElementById('stats');
+      const chipsEl = document.getElementById('categoryChips');
+      const timelineBody = document.getElementById('timelineBody');
+      const lastUpdatedEl = document.getElementById('lastUpdated');
+      const statusFilter = document.getElementById('statusFilter');
+      const searchInput = document.getElementById('searchInput');
+
+      const modal = document.getElementById('detailModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSubtitle = document.getElementById('modalSubtitle');
+      const modalMeta = document.getElementById('modalMeta');
+      const modalRaw = document.getElementById('modalRaw');
+      const closeModalBtn = document.getElementById('closeModal');
+
+      function formatTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleString();
+      }
+
+      function statusPill(status) {
+        if (status === 'success') return '<span class="pill good">Success</span>';
+        if (status === 'fail') return '<span class="pill bad">Failed</span>';
+        return '<span class="pill warn">Unknown</span>';
+      }
+
+      function boolPill(v) {
+        return v ? '<span class="pill good">Yes</span>' : '<span class="pill bad">No</span>';
+      }
+
+      function renderStats() {
+        const s = state.stats || { total: 0, enabled: 0, successRate: 0, categories: {} };
+        const topCategory = Object.entries(s.categories || {})
+          .sort((a, b) => (b[1] || 0) - (a[1] || 0))[0] || ['None', 0];
+
+        const cards = [
+          ['Total crons', s.total || 0],
+          ['Enabled', s.enabled || 0],
+          ['Success rate', `${s.successRate || 0}%`],
+          ['Top category', `${topCategory[0]} (${topCategory[1] || 0})`]
+        ];
+
+        statsEl.innerHTML = cards
+          .map(([label, value]) => `
+            <div class="card">
+              <div class="label">${label}</div>
+              <div class="value">${value}</div>
+            </div>
+          `)
+          .join('');
+      }
+
+      function renderCategoryChips() {
+        const categories = ['All', ...Object.keys((state.stats && state.stats.categories) || {})];
+        chipsEl.innerHTML = categories
+          .map((name) => {
+            const count = name === 'All'
+              ? state.crons.length
+              : Number((state.stats.categories && state.stats.categories[name]) || 0);
+            const active = state.category === name ? 'active' : '';
+            return `<button class="chip ${active}" data-category="${name}">${name} (${count})</button>`;
+          })
+          .join('');
+
+        chipsEl.querySelectorAll('button[data-category]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.getAttribute('data-category');
+            renderCategoryChips();
+            renderTimeline();
+          });
+        });
+      }
+
+      function getFilteredCrons() {
+        const q = state.search.trim().toLowerCase();
+        return state.crons.filter((cron) => {
+          if (state.category !== 'All' && cron.category !== state.category) return false;
+          if (state.status === 'success' && cron.status !== 'success') return false;
+          if (state.status === 'fail' && cron.status !== 'fail') return false;
+          if (state.status === 'unknown' && (cron.status === 'success' || cron.status === 'fail')) return false;
+
+          if (!q) return true;
+          const hay = `${cron.name || ''} ${cron.prompt || ''} ${(cron.tags || []).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderTimeline() {
+        const rows = getFilteredCrons();
+
+        if (!rows.length) {
+          timelineBody.innerHTML = '<div class="empty">No cron jobs match your current filters.</div>';
+          return;
+        }
+
+        timelineBody.innerHTML = rows
+          .map((cron) => `
+            <div class="item" data-id="${cron.id}">
+              <div>
+                <div class="name">${cron.name || cron.id}</div>
+                <div class="muted">Last: ${formatTime(cron.lastRun)}</div>
+              </div>
+              <div class="muted">${cron.category || 'Uncategorized'}</div>
+              <div>${statusPill(cron.status)}</div>
+              <div class="muted hide-md">${cron.schedule || 'Not scheduled'}</div>
+              <div class="muted hide-sm">${formatTime(cron.nextRun)}</div>
+              <div class="hide-sm">${boolPill(Boolean(cron.enabled))}</div>
+            </div>
+          `)
+          .join('');
+
+        timelineBody.querySelectorAll('.item').forEach((el) => {
+          el.addEventListener('click', () => {
+            const id = el.getAttribute('data-id');
+            openCronModal(id);
+          });
+        });
+      }
+
+      function renderLastUpdated() {
+        const stamp = state.lastUpdated ? new Date(state.lastUpdated).toLocaleTimeString() : '—';
+        lastUpdatedEl.textContent = `Last synced: ${stamp}`;
+      }
+
+      async function loadCrons() {
+        try {
+          const resp = await fetch('/api/crons', { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          state.crons = Array.isArray(data.crons) ? data.crons : [];
+          state.stats = data.stats || { total: 0, enabled: 0, successRate: 0, categories: {} };
+          state.lastUpdated = Date.now();
+          renderStats();
+          renderCategoryChips();
+          renderTimeline();
+          renderLastUpdated();
+        } catch (err) {
+          state.lastUpdated = Date.now();
+          renderLastUpdated();
+          console.error('Failed to load cron data', err);
+        }
+      }
+
+      async function openCronModal(id) {
+        const fallback = state.crons.find((c) => String(c.id) === String(id)) || null;
+
+        let detail = fallback;
+        let raw = fallback;
+
+        try {
+          const resp = await fetch(`/api/crons/${encodeURIComponent(id)}`, { cache: 'no-store' });
+          if (resp.ok) {
+            const data = await resp.json();
+            detail = data.cron || fallback;
+            raw = (data.cron && data.cron.raw) || data.cron || fallback;
+          }
+        } catch (_) {
+          // keep fallback
+        }
+
+        if (!detail) return;
+
+        modalTitle.textContent = detail.name || detail.id || 'Cron Details';
+        modalSubtitle.textContent = `ID: ${detail.id}`;
+
+        const chunks = [
+          `<span class="pill">Category: ${detail.category || 'Uncategorized'}</span>`,
+          `<span class="pill">Schedule: ${detail.schedule || 'Not scheduled'}</span>`,
+          `<span class="pill">Last run: ${formatTime(detail.lastRun)}</span>`,
+          `<span class="pill">Next run: ${formatTime(detail.nextRun)}</span>`,
+          `<span class="pill">Enabled: ${detail.enabled ? 'true' : 'false'}</span>`
+        ];
+
+        modalMeta.innerHTML = chunks.join(' ');
+        modalRaw.textContent = JSON.stringify(raw || detail, null, 2);
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      statusFilter.addEventListener('change', () => {
+        state.status = statusFilter.value;
+        renderTimeline();
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        renderTimeline();
+      });
+
+      renderStats();
+      renderCategoryChips();
+      renderTimeline();
+      renderLastUpdated();
+      loadCrons();
+      setInterval(loadCrons, 60_000);
+    </script>
+  </body>
+</html>

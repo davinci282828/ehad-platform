@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Clinical Metaphor Engine</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --card-border: #1e1e2e;
+    --text: #e4e4e7;
+    --text-dim: #71717a;
+    --text-bright: #fafafa;
+    --accent: #a78bfa;
+    --accent-soft: rgba(167,139,250,0.15);
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0 0;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-logo .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+  }
+  .nav-logo .logo-text {
+    font-size: 13px; font-weight: 600; color: var(--text-dim);
+    letter-spacing: 0.3px;
+  }
+  .nav-logo:active .logo-text { color: var(--accent); }
+
+  .header {
+    padding: 8px 0 6px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Saved section */
+  .saved-section {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .saved-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .saved-title {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-dim);
+  }
+  .saved-count {
+    font-size: 11px; color: var(--text-dim);
+    background: rgba(255,255,255,0.04); padding: 2px 8px; border-radius: 6px;
+  }
+  .saved-item {
+    padding: 10px 0; border-bottom: 1px solid var(--card-border);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .saved-item:last-child { border-bottom: none; }
+  .saved-item:active { opacity: 0.7; }
+  .saved-item .saved-metaphor {
+    font-size: 14px; font-weight: 600; color: var(--text-bright);
+    line-height: 1.35;
+  }
+  .saved-item .saved-meta {
+    font-size: 11px; color: var(--text-dim); margin-top: 3px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .saved-item .saved-remove {
+    font-size: 11px; color: var(--red); cursor: pointer;
+    background: none; border: none; font-family: inherit; padding: 0;
+  }
+
+  .m-action-btn.save-btn { color: var(--accent); border-color: rgba(167,139,250,0.3); }
+  .m-action-btn.save-btn.saved { color: var(--green); border-color: rgba(34,197,94,0.3); }
+
+  /* Situation input */
+  .input-section {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .input-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus {
+    border-color: var(--accent);
+  }
+  textarea::placeholder {
+    color: var(--text-dim);
+  }
+
+  .context-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .ctx-chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+  .ctx-chip:active { transform: scale(0.97); }
+  .ctx-chip.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(167,139,250,0.35);
+  }
+
+  .generate-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .generate-btn:active { transform: scale(0.98); }
+  .generate-btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* Or divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  /* Quick prompts */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .quick-btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: pointer;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.12s;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .quick-btn:active { background: #1a1a24; }
+  .quick-btn .q-icon { font-size: 18px; margin-bottom: 4px; }
+  .quick-btn .q-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+  .quick-btn .q-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  /* Results */
+  .results { display: none; }
+  .results.open { display: block; }
+
+  .metaphor-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metaphor-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #6366f1);
+    opacity: 0.7;
+  }
+
+  .m-category {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .m-metaphor {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1.3;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .m-unpack {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .m-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    margin: 14px 0 6px;
+  }
+
+  .m-clinical {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    border-left: 3px solid rgba(167,139,250,0.3);
+  }
+
+  .m-use-cases {
+    list-style: none;
+    padding: 0;
+  }
+  .m-use-cases li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    padding: 6px 0;
+    padding-left: 14px;
+    position: relative;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .m-use-cases li:last-child { border-bottom: none; }
+  .m-use-cases li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .m-prompt {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    font-style: italic;
+  }
+
+  .m-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .m-action-btn {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-action-btn:active { background: rgba(255,255,255,0.04); }
+
+  /* Loading */
+  .loading-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--card-border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a class="nav-logo" href="https://ehad.ai">
+    <div class="logo-mark">E</div>
+    <span class="logo-text">ehad.ai</span>
+  </a>
+
+  <div class="header">
+    <h1>Metaphor Engine</h1>
+    <p>Generate therapeutic metaphors with clinical depth. Each comes with unpacking, session prompts, and evidence context.</p>
+  </div>
+
+  <!-- Saved metaphors -->
+  <div class="saved-section" id="saved-section" style="display:none">
+    <div class="saved-header">
+      <span class="saved-title">💾 Saved Metaphors</span>
+      <span class="saved-count" id="saved-count">0</span>
+    </div>
+    <div id="saved-list"></div>
+  </div>
+
+  <!-- Quick prompts -->
+  <div class="quick-grid">
+    <button class="quick-btn" data-prompt="A client who intellectualizes emotions and avoids feeling anything directly">
+      <div class="q-icon">🧊</div>
+      <div class="q-title">Intellectualizer</div>
+      <div class="q-desc">Avoids feelings through analysis</div>
+    </button>
+    <button class="quick-btn" data-prompt="A client experiencing anxiety who tries to control everything and can't tolerate uncertainty">
+      <div class="q-icon">🌀</div>
+      <div class="q-title">Control & Anxiety</div>
+      <div class="q-desc">Can't sit with uncertainty</div>
+    </button>
+    <button class="quick-btn" data-prompt="A client who keeps choosing partners who are emotionally unavailable, repeating the same pattern">
+      <div class="q-icon">🔄</div>
+      <div class="q-title">Repetition Pattern</div>
+      <div class="q-desc">Same relationship, different person</div>
+    </button>
+    <button class="quick-btn" data-prompt="A client in burnout who feels guilty about resting and equates worth with productivity">
+      <div class="q-icon">🔥</div>
+      <div class="q-title">Burnout & Worth</div>
+      <div class="q-desc">Rest feels like failure</div>
+    </button>
+    <button class="quick-btn" data-prompt="A client processing grief who feels pressure to 'move on' and be okay">
+      <div class="q-icon">🌊</div>
+      <div class="q-title">Grief & Pressure</div>
+      <div class="q-desc">Expected to be over it</div>
+    </button>
+    <button class="quick-btn" data-prompt="A client with impostor syndrome who dismisses their own accomplishments and waits to be found out">
+      <div class="q-icon">🎭</div>
+      <div class="q-title">Impostor Syndrome</div>
+      <div class="q-desc">Success feels borrowed</div>
+    </button>
+  </div>
+
+  <div class="divider">or describe a situation</div>
+
+  <!-- Custom input -->
+  <div class="input-section">
+    <div class="input-label">What's the client experiencing?</div>
+    <textarea id="situation" placeholder="e.g. A client who keeps self-sabotaging right when things start going well..."></textarea>
+    <div class="context-row">
+      <button class="ctx-chip" data-ctx="CBT">CBT</button>
+      <button class="ctx-chip" data-ctx="ACT">ACT</button>
+      <button class="ctx-chip" data-ctx="Psychodynamic">Psychodynamic</button>
+      <button class="ctx-chip" data-ctx="DBT">DBT</button>
+      <button class="ctx-chip" data-ctx="IFS">IFS</button>
+      <button class="ctx-chip" data-ctx="Somatic">Somatic</button>
+    </div>
+    <button class="generate-btn" id="generate-btn">Generate Metaphor</button>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Metaphor database — each is deeply thought out, not canned platitudes
+const METAPHORS = {
+  anxiety: [
+    {
+      metaphor: "Anxiety is a smoke detector that can't tell the difference between a house fire and burnt toast.",
+      category: "Anxiety & Control",
+      unpack: "The alarm system itself isn't broken — it's doing exactly what it was designed to do. The problem is calibration. Your nervous system learned to set the sensitivity to maximum, probably because at some point in your life, it needed to be. But now you're in a different kitchen, and the detector keeps screaming at every piece of toast.",
+      clinical: "Rooted in neuroception (Porges' polyvagal theory). The amygdala's threat detection evolved for survival, not accuracy. Anxiety disorders reflect a calibration error, not a character flaw. CBT reframes target this directly — the alarm is real, the fire usually isn't.",
+      useCases: [
+        "Client who feels 'crazy' for panicking over small things — normalizes the mechanism",
+        "Psychoeducation moment in early sessions about fight-or-flight",
+        "When a client needs permission to feel anxious without believing the anxiety"
+      ],
+      prompt: "What if we could adjust the sensitivity on your smoke detector? Not turn it off — you need it. Just teach it the difference between danger and dinner."
+    },
+    {
+      metaphor: "Trying to control anxiety is like trying to smooth water with a flat iron. The pressing creates the waves.",
+      category: "Anxiety & Control",
+      unpack: "The paradox of anxiety management: the harder you try to eliminate it, the more turbulent it becomes. Every strategy aimed at making anxiety disappear — the reassurance-seeking, the avoidance, the rumination — adds energy to the system. The water calms when you stop touching it.",
+      clinical: "Central to ACT (Acceptance and Commitment Therapy). Hayes' concept of experiential avoidance — the attempt to control internal experiences is itself the pathological process. Paradoxical intention (Frankl) operates on the same principle.",
+      useCases: [
+        "Client exhausted from fighting their own mind",
+        "When control strategies have become the primary problem",
+        "Introducing acceptance-based approaches to a client used to 'fixing' things"
+      ],
+      prompt: "What if the goal isn't to stop feeling anxious, but to let the water be choppy while you keep swimming?"
+    }
+  ],
+  depression: [
+    {
+      metaphor: "Depression doesn't remove your emotions. It puts a pane of glass between you and them.",
+      category: "Depression & Numbness",
+      unpack: "People describe depression as sadness, but the more accurate experience is often this: you can see the things that should matter — your kids, your work, the sunset — but you can't reach them. The glass is invisible to everyone else. They see you standing right there and wonder why you won't just engage. You're pressing your hands against something they can't see.",
+      clinical: "Addresses anhedonia, which affects up to 70% of MDD patients (Pelizza & Ferrari, 2009). Often more distressing than sadness itself. The 'glass' framing helps clients articulate what's happening without the shame of 'I don't feel anything,' which sounds like not caring.",
+      useCases: [
+        "Client who says 'I should be happy but I'm not' — reduces self-blame",
+        "Explaining to a partner why their loved one seems distant",
+        "When a client's numbness is being misread as indifference"
+      ],
+      prompt: "Can you describe what's on the other side of the glass right now? What would you reach for first if it disappeared?"
+    },
+    {
+      metaphor: "Depression whispers that resting is the same as quitting. But a phone at 2% can't run any apps — it's not lazy, it's depleted.",
+      category: "Depression & Self-Worth",
+      unpack: "The cruelest trick of depression is that it depletes your energy while simultaneously telling you that being depleted is a moral failure. You can't think your way out of low battery. The phone doesn't need motivation — it needs a charge. And charging looks like doing nothing, which depression says is proof you're worthless.",
+      clinical: "Behavioral activation (Martell et al.) addresses this directly — the energy-activity paradox. Also connects to self-compassion research (Neff, 2003). Clients in the depression-productivity loop often need explicit permission to view rest as functional, not indulgent.",
+      useCases: [
+        "Client who pushes through burnout and crashes harder",
+        "Therapists working with high-achieving depressed clients",
+        "Breaking the guilt-rest-guilt cycle"
+      ],
+      prompt: "What would charging look like for you this week? Not recovering fully — just getting from 2% to maybe 15%?"
+    }
+  ],
+  relationships: [
+    {
+      metaphor: "You learned to dance in a house with a tilted floor. Now you're on level ground and you keep stumbling because straight feels wrong.",
+      category: "Attachment & Patterns",
+      unpack: "When dysfunction is your baseline, healthy feels foreign and uncomfortable. The client who grew up with chaos doesn't experience calm as peaceful — they experience it as suspicious. They've built all their balance around a tilt that no longer exists, and they keep leaning into spaces that aren't there anymore.",
+      clinical: "Attachment theory (Bowlby, Ainsworth). Insecure attachment styles develop as adaptive strategies to inconsistent caregiving. The 'felt sense' of safety becomes miscalibrated — secure attachment can trigger anxiety because it doesn't match the internal working model.",
+      useCases: [
+        "Client who keeps choosing unavailable partners",
+        "When healthy relationships feel 'boring' or 'too easy'",
+        "Explaining why they push away people who treat them well"
+      ],
+      prompt: "What does the tilt in your floor feel like? When something feels wrong in a relationship, is it possible that wrong actually means unfamiliar?"
+    },
+    {
+      metaphor: "Setting a boundary isn't building a wall. It's putting up a fence with a gate — you decide who gets a key.",
+      category: "Boundaries",
+      unpack: "People who struggle with boundaries often think in binary: either I let everyone in or I shut everyone out. The wall is trauma's solution. The open field is people-pleasing's solution. Neither works. A fence with a gate means you're still connected — you just get to choose the terms.",
+      clinical: "Boundary work is central to DBT interpersonal effectiveness (Linehan). The binary thinking maps to splitting. The 'gate with keys' reframe preserves connection while establishing agency — critical for clients with codependency patterns or enmeshed family systems.",
+      useCases: [
+        "Client who feels guilty saying no",
+        "After narcissistic relationship recovery",
+        "When 'boundaries' feels like a word from therapy they don't know how to implement"
+      ],
+      prompt: "Who has a key to your gate right now? Did you give it to them, or did they take it?"
+    }
+  ],
+  growth: [
+    {
+      metaphor: "Healing isn't a straight line. It's more like an ascending spiral — you pass the same landmarks, but each time you're higher up.",
+      category: "Progress & Setbacks",
+      unpack: "The most discouraging moment in therapy is when something triggers an old pattern and the client thinks 'I'm back to square one.' They're not. They're at the same longitude but a different altitude. The view is similar but the vantage point has changed. Last time they were in this place, they didn't even notice the pattern. This time they caught it. That's the spiral.",
+      clinical: "Prochaska & DiClemente's Stages of Change explicitly includes relapse as part of the model, not a failure. Spiral dynamics in therapy (Mahoney, 2003) — therapeutic change is recursive, not linear. The client's ability to observe the pattern IS the progress.",
+      useCases: [
+        "Client who relapsed and feels like therapy isn't working",
+        "Normalizing setbacks without minimizing them",
+        "When the 'same old pattern' showed up but the client noticed faster"
+      ],
+      prompt: "You recognized this pattern in real time. Last year, you wouldn't have caught it until weeks later. What does that tell you about where you are on the spiral?"
+    },
+    {
+      metaphor: "You can't read the label from inside the jar.",
+      category: "Self-Awareness",
+      unpack: "Succinct and disarming. The reason therapy works isn't because the therapist is smarter — it's because they're outside the jar. The client is swimming in their own patterns, beliefs, and blind spots. They can't see what shapes the container because the container is all they've ever known. Therapy is a mirror held from outside.",
+      clinical: "Reflects Johari Window concept (Luft & Ingham) — the blind spot quadrant. Also the fundamental rationale for therapeutic relationship itself. Murray Bowen's differentiation of self work depends on this principle — enmeshment prevents self-observation.",
+      useCases: [
+        "Client who asks 'why can't I figure this out on my own?'",
+        "Validating the purpose of therapy without being self-serving",
+        "When insight requires an outside perspective"
+      ],
+      prompt: "What do you think might be written on your label that you can't see from where you are?"
+    }
+  ],
+  trauma: [
+    {
+      metaphor: "Trauma doesn't live in the event. It lives in the nervous system's unfinished response to it.",
+      category: "Trauma & The Body",
+      unpack: "The story matters, but the body matters more. Trauma isn't what happened to you — it's what your body still believes is happening. The freeze response that protected you at age 7 is still running in the background at age 35. Your mind moved on. Your nervous system filed the experience as 'pending' and never closed the tab.",
+      clinical: "Van der Kolk's 'The Body Keeps the Score.' Peter Levine's Somatic Experiencing — trauma as incomplete defensive response. The nervous system doesn't have a timeline; it responds to triggers as if the threat is present. EMDR, somatic therapy, and polyvagal approaches all target this stored activation.",
+      useCases: [
+        "Client who 'knows' they're safe but doesn't feel safe",
+        "Psychoeducation about trauma responses and triggers",
+        "When cognitive processing alone isn't moving the needle"
+      ],
+      prompt: "If your body could finish what it wanted to do in that moment — run, fight, scream — what would it do?"
+    },
+    {
+      metaphor: "You built the armor in a war zone. But you're still wearing it to dinner parties.",
+      category: "Hypervigilance & Safety",
+      unpack: "Every defense mechanism was brilliant once. The hypervigilance, the people-reading, the emotional walls — these kept you alive or sane when the environment demanded it. The problem isn't the armor. It's that the context changed and the armor didn't get the memo. It's heavy. It's hot. And it's preventing the very closeness you now actually want.",
+      clinical: "Defense mechanisms in psychodynamic framework (Anna Freud). Complex PTSD's impact on relational capacity (Herman, 1992). The armor metaphor honors the adaptive function while opening space to evaluate current relevance — essential for trauma-informed care.",
+      useCases: [
+        "Client who pushes people away and doesn't know why",
+        "Exploring defense mechanisms without pathologizing them",
+        "When survival strategies are now the source of suffering"
+      ],
+      prompt: "Which piece of armor feels the heaviest right now? And what do you think would happen if you took just that piece off?"
+    }
+  ],
+  identity: [
+    {
+      metaphor: "You've been editing your highlight reel so long you forgot you have raw footage too.",
+      category: "Authenticity & Masking",
+      unpack: "Social media is the obvious version, but it runs deeper. Some people have spent decades curating an external self so polished that they've lost access to the unfiltered version. They don't know what they actually like, feel, or want — only what they've been performing. The raw footage is messier and more real, and somewhere along the way, they decided messy meant unacceptable.",
+      clinical: "Winnicott's true self / false self. Also central to IFS — the managers and exiles dynamic. Clients with narcissistic family systems often developed a false self as a survival strategy. The work is reconnecting with the 'raw footage' without judgment.",
+      useCases: [
+        "Client who says 'I don't know who I am without my job/role/relationship'",
+        "High-functioning clients who perform wellbeing",
+        "When the mask is so good they've forgotten it's a mask"
+      ],
+      prompt: "If no one was watching and no one would judge — what would the raw footage version of you do this weekend?"
+    }
+  ]
+};
+
+const ALL_CATEGORIES = Object.keys(METAPHORS);
+
+let selectedModalities = new Set();
+
+// Utility
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('Copied')).catch(() => toast('Copy failed'));
+}
+
+// Match situation to categories
+function matchCategories(text) {
+  const low = text.toLowerCase();
+  const scores = {};
+  const keywords = {
+    anxiety: ['anxious', 'anxiety', 'worry', 'panic', 'control', 'fear', 'nervous', 'overthink', 'catastroph', 'uncertain'],
+    depression: ['depress', 'sad', 'numb', 'empty', 'worthless', 'hopeless', 'tired', 'exhausted', 'burnout', 'guilt', 'unmotivated', 'energy'],
+    relationships: ['relationship', 'partner', 'attach', 'boundary', 'codepend', 'narciss', 'unavailable', 'pattern', 'trust', 'abandon', 'enmesh', 'pleasing'],
+    growth: ['growth', 'setback', 'progress', 'relapse', 'stuck', 'change', 'motivation', 'self-aware', 'pattern', 'spiraling', 'insight'],
+    trauma: ['trauma', 'ptsd', 'trigger', 'flashback', 'hypervig', 'dissociat', 'freeze', 'numb', 'body', 'somatic', 'abuse', 'neglect', 'survival', 'armor', 'wall'],
+    identity: ['identity', 'imposter', 'authentic', 'mask', 'perform', 'who am i', 'self-sabotag', 'worth', 'role', 'false self']
+  };
+
+  for (const [cat, words] of Object.entries(keywords)) {
+    scores[cat] = words.filter(w => low.includes(w)).length;
+  }
+
+  // Sort by score, take top 2 (or default to all if nothing matches)
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  if (sorted[0][1] === 0) return ALL_CATEGORIES;
+  return sorted.filter(([_, s]) => s > 0).slice(0, 2).map(([cat]) => cat);
+}
+
+function pickMetaphors(situation) {
+  const cats = matchCategories(situation);
+  const pool = [];
+  for (const cat of cats) {
+    if (METAPHORS[cat]) pool.push(...METAPHORS[cat]);
+  }
+
+  // Shuffle and pick 2
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 2);
+}
+
+function renderMetaphor(m) {
+  const modNote = selectedModalities.size > 0
+    ? '<div class="m-section-title">Modality Lens (' + esc([...selectedModalities].join(', ')) + ')</div><div class="m-clinical">' + esc(m.clinical) + '</div>'
+    : '<div class="m-section-title">Clinical Context</div><div class="m-clinical">' + esc(m.clinical) + '</div>';
+
+  return '<div class="metaphor-card">'
+    + '<div class="m-category">' + esc(m.category) + '</div>'
+    + '<div class="m-metaphor">' + esc(m.metaphor) + '</div>'
+    + '<div class="m-unpack">' + esc(m.unpack) + '</div>'
+    + modNote
+    + '<div class="m-section-title">When to Use</div>'
+    + '<ul class="m-use-cases">' + m.useCases.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>'
+    + '<div class="m-section-title">Session Prompt</div>'
+    + '<div class="m-prompt">"' + esc(m.prompt) + '"</div>'
+    + '<div class="m-actions">'
+    + '<button class="m-action-btn" onclick="copyText(\'' + m.metaphor.replace(/'/g, "\\'") + '\')">Copy</button>'
+    + '<button class="m-action-btn" onclick="copyText(\'' + m.prompt.replace(/'/g, "\\'") + '\')">Prompt</button>'
+    + '<button class="m-action-btn save-btn' + (isSaved(m.metaphor) ? ' saved' : '') + '" onclick="toggleSave(this, \'' + m.metaphor.replace(/'/g, "\\'") + '\', \'' + m.category.replace(/'/g, "\\'") + '\')">' + (isSaved(m.metaphor) ? '✓ Saved' : '💾 Save') + '</button>'
+    + '</div>'
+    + '</div>';
+}
+
+window.copyFull = function(btn) {
+  const card = btn.closest('.metaphor-card');
+  copyText(card.innerText);
+};
+
+function generate(situation) {
+  const results = document.getElementById('results');
+  results.classList.add('open');
+  results.innerHTML = '<div class="loading-card"><div class="spinner"></div><div class="loading-text">Finding the right metaphor…</div></div>';
+
+  // Simulate brief thinking time
+  setTimeout(() => {
+    const metaphors = pickMetaphors(situation);
+    if (!metaphors.length) {
+      results.innerHTML = '<div class="loading-card"><div class="loading-text">No matching metaphors found. Try describing the situation differently.</div></div>';
+      return;
+    }
+    results.innerHTML = metaphors.map(renderMetaphor).join('');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 600);
+}
+
+// Save/load
+const SAVE_KEY = 'metaphor_saved_v1';
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || []; } catch { return []; }
+}
+
+function saveToDisk(items) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(items));
+}
+
+function isSaved(metaphor) {
+  return loadSaved().some(s => s.metaphor === metaphor);
+}
+
+window.toggleSave = function(btn, metaphor, category) {
+  let items = loadSaved();
+  const idx = items.findIndex(s => s.metaphor === metaphor);
+  if (idx >= 0) {
+    items.splice(idx, 1);
+    btn.textContent = '💾 Save';
+    btn.classList.remove('saved');
+    toast('Removed');
+  } else {
+    items.unshift({ metaphor, category, savedAt: new Date().toISOString() });
+    btn.textContent = '✓ Saved';
+    btn.classList.add('saved');
+    toast('Saved');
+  }
+  saveToDisk(items);
+  renderSaved();
+};
+
+function renderSaved() {
+  const items = loadSaved();
+  const section = document.getElementById('saved-section');
+  const list = document.getElementById('saved-list');
+  const count = document.getElementById('saved-count');
+
+  if (!items.length) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  count.textContent = items.length;
+
+  list.innerHTML = items.map((item, i) => {
+    const date = new Date(item.savedAt);
+    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return '<div class="saved-item" onclick="copyText(\'' + item.metaphor.replace(/'/g, "\\'") + '\')">'
+      + '<div class="saved-metaphor">' + esc(item.metaphor.length > 80 ? item.metaphor.slice(0, 80) + '…' : item.metaphor) + '</div>'
+      + '<div class="saved-meta">'
+      + '<span>' + esc(item.category) + '</span>'
+      + '<span>' + dateStr + '</span>'
+      + '<button class="saved-remove" onclick="event.stopPropagation(); removeSaved(' + i + ')">Remove</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+window.removeSaved = function(idx) {
+  let items = loadSaved();
+  items.splice(idx, 1);
+  saveToDisk(items);
+  renderSaved();
+  toast('Removed');
+};
+
+// Init saved on load
+renderSaved();
+
+// Event handlers
+document.querySelectorAll('.quick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const prompt = btn.dataset.prompt;
+    document.getElementById('situation').value = prompt;
+    generate(prompt);
+  });
+});
+
+document.querySelectorAll('.ctx-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const ctx = chip.dataset.ctx;
+    if (selectedModalities.has(ctx)) {
+      selectedModalities.delete(ctx);
+      chip.classList.remove('active');
+    } else {
+      selectedModalities.add(ctx);
+      chip.classList.add('active');
+    }
+  });
+});
+
+document.getElementById('generate-btn').addEventListener('click', () => {
+  const situation = document.getElementById('situation').value.trim();
+  if (!situation) return;
+  generate(situation);
+});
+
+// Enter key in textarea
+document.getElementById('situation').addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('generate-btn').click();
+  }
+});
+</script>
+</body>
+</html>

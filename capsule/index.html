@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Capsule Vault</title>
+  <style>
+    :root {
+      --bg-deep: #06070d;
+      --bg-mid: #0f1221;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.14);
+      --gold: #f3d27a;
+      --gold-soft: #d8b86a;
+      --text: #f8f5ef;
+      --muted: #c9beaa;
+      --rose: #ffd8c2;
+      --shadow: 0 22px 44px rgba(0, 0, 0, 0.45);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, #1a2138 0%, #0a0d18 45%, #04050a 100%);
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.95;
+    }
+
+    .sky-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 35%, rgba(4, 5, 10, 0.55) 100%),
+        linear-gradient(to bottom, rgba(4, 5, 10, 0.1), rgba(4, 5, 10, 0.72));
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .app {
+      width: min(1080px, 92vw);
+      margin: 40px auto 80px;
+      display: grid;
+      gap: 26px;
+    }
+
+    .panel {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 34px 30px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(243, 210, 122, 0.5), transparent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      letter-spacing: 0.02em;
+      color: #fff7e5;
+      text-shadow: 0 0 22px rgba(243, 210, 122, 0.25);
+      font-weight: 500;
+    }
+
+    .hero p {
+      margin: 12px auto 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.06rem;
+      line-height: 1.6;
+    }
+
+    .sections {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 940px) {
+      .sections {
+        grid-template-columns: 1fr 1.25fr;
+        align-items: start;
+      }
+    }
+
+    .composer {
+      padding: 22px 22px 24px;
+    }
+
+    .composer h2,
+    .vault h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #fff0ca;
+    }
+
+    .composer .sub,
+    .vault .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: grid;
+      gap: 8px;
+      overflow: hidden;
+      max-height: 250px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height 500ms ease, opacity 360ms ease, transform 420ms ease;
+    }
+
+    .step.hidden {
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      margin: 0;
+      gap: 0;
+    }
+
+    label {
+      color: var(--rose);
+      font-size: 0.96rem;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+      color: var(--text);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 216, 194, 0.3);
+      background:
+        linear-gradient(160deg, rgba(255, 246, 231, 0.12), rgba(255, 216, 194, 0.05));
+      padding: 11px 13px;
+      color: #fff8ea;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 8px 16px rgba(0, 0, 0, 0.2);
+      transition: border-color 220ms ease, box-shadow 240ms ease, transform 220ms ease, background 260ms ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(255, 236, 206, 0.62);
+      font-style: italic;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(243, 210, 122, 0.82);
+      box-shadow: 0 0 0 3px rgba(243, 210, 122, 0.12), 0 12px 22px rgba(0, 0, 0, 0.28);
+      transform: translateY(-1px);
+      background:
+        linear-gradient(160deg, rgba(255, 246, 231, 0.18), rgba(255, 216, 194, 0.1));
+    }
+
+    textarea {
+      min-height: 102px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    select option {
+      color: #111;
+    }
+
+    .submit-wrap {
+      margin-top: 8px;
+      max-height: 90px;
+      opacity: 1;
+      transition: max-height 380ms ease, opacity 280ms ease;
+    }
+
+    .submit-wrap.hidden {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .btn {
+      border: 1px solid rgba(243, 210, 122, 0.55);
+      border-radius: 999px;
+      padding: 10px 18px;
+      background: linear-gradient(150deg, rgba(243, 210, 122, 0.24), rgba(190, 143, 58, 0.15));
+      color: #fff5de;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.28), 0 0 18px rgba(243, 210, 122, 0.2);
+      background: linear-gradient(150deg, rgba(243, 210, 122, 0.34), rgba(190, 143, 58, 0.24));
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .vault {
+      padding: 22px;
+    }
+
+    .capsule-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .empty {
+      border: 1px dashed rgba(243, 210, 122, 0.4);
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      color: #f5e8cc;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .capsule {
+      position: relative;
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08) 45%, rgba(255, 231, 175, 0.12)),
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35), transparent 50%);
+      border: 1px solid rgba(255, 231, 175, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 10px 20px rgba(0, 0, 0, 0.32),
+        0 0 22px rgba(243, 210, 122, 0.12);
+      overflow: hidden;
+      transition: transform 280ms ease, box-shadow 300ms ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .capsule::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(243, 210, 122, 0.2), transparent 35%, transparent 65%, rgba(255, 240, 200, 0.15));
+      mix-blend-mode: screen;
+    }
+
+    .capsule:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 16px 28px rgba(0, 0, 0, 0.36),
+        0 0 32px rgba(243, 210, 122, 0.22);
+      animation: breathing 3.4s ease-in-out infinite;
+    }
+
+    @keyframes breathing {
+      0%,
+      100% { transform: translateY(-6px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.01); }
+    }
+
+    .capsule-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .capsule-title {
+      margin: 0;
+      font-size: 1rem;
+      color: #fff5db;
+      font-weight: 500;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .mood {
+      font-size: 1.9rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+    }
+
+    .countdown {
+      margin: 8px 0 8px;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      color: #fff1cf;
+      text-shadow: 0 0 14px rgba(243, 210, 122, 0.23);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 0.82rem;
+      color: rgba(255, 241, 207, 0.85);
+      line-height: 1.45;
+    }
+
+    .capsule-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff7e5;
+      cursor: pointer;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .pill.danger {
+      border-color: rgba(255, 163, 143, 0.55);
+      color: #ffd3c8;
+      background: rgba(255, 126, 94, 0.12);
+    }
+
+    .pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 7, 13, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .reader {
+      width: min(760px, 95vw);
+      border-radius: 22px;
+      border: 1px solid rgba(243, 210, 122, 0.45);
+      background: linear-gradient(160deg, rgba(14, 16, 28, 0.96), rgba(22, 18, 10, 0.9));
+      padding: 24px 20px 18px;
+      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .reader-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .reader-title {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #ffe9b0;
+      font-weight: 500;
+    }
+
+    .close {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff5de;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      margin-top: 10px;
+    }
+
+    .reveal-glow {
+      position: absolute;
+      width: min(420px, 78vw);
+      height: min(290px, 52vw);
+      background: radial-gradient(circle, rgba(255, 220, 126, 0.6), rgba(255, 220, 126, 0.08) 55%, transparent 72%);
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 600ms ease, transform 800ms ease;
+      pointer-events: none;
+    }
+
+    .envelope {
+      width: min(420px, 84vw);
+      height: min(270px, 52vw);
+      position: relative;
+      perspective: 1200px;
+      filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.4));
+    }
+
+    .envelope-back,
+    .envelope-front,
+    .flap,
+    .letter {
+      position: absolute;
+      border-radius: 14px;
+    }
+
+    .envelope-back {
+      inset: 0;
+      background:
+        linear-gradient(150deg, rgba(255, 245, 226, 0.95), rgba(234, 207, 149, 0.88));
+      border: 1px solid rgba(214, 176, 96, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+    }
+
+    .envelope-front {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 74%;
+      background:
+        linear-gradient(160deg, rgba(255, 236, 198, 0.95), rgba(226, 191, 128, 0.96));
+      clip-path: polygon(0 22%, 50% 72%, 100% 22%, 100% 100%, 0 100%);
+      border: 1px solid rgba(206, 158, 69, 0.5);
+      z-index: 5;
+    }
+
+    .flap {
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 58%;
+      background: linear-gradient(170deg, rgba(255, 247, 228, 0.96), rgba(238, 206, 140, 0.96));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 860ms cubic-bezier(0.2, 0.75, 0.1, 1);
+      z-index: 7;
+      border: 1px solid rgba(204, 154, 62, 0.48);
+      border-bottom: none;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ffe7a9, #bc7b28);
+      box-shadow: 0 0 0 2px rgba(255, 235, 191, 0.36), 0 0 20px rgba(243, 210, 122, 0.4);
+      display: grid;
+      place-items: center;
+      color: rgba(73, 43, 8, 0.85);
+      font-size: 1.05rem;
+      transition: opacity 350ms ease, transform 350ms ease;
+    }
+
+    .letter {
+      left: 6%;
+      right: 6%;
+      bottom: 6%;
+      top: 28%;
+      background: linear-gradient(155deg, rgba(255, 255, 250, 0.98), rgba(252, 243, 224, 0.96));
+      border: 1px solid rgba(187, 152, 87, 0.35);
+      z-index: 2;
+      padding: 16px;
+      color: #312512;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      transform: translateY(54%);
+      transition: transform 900ms cubic-bezier(0.15, 0.84, 0.2, 1);
+      overflow: hidden;
+      box-shadow: 0 14px 20px rgba(119, 79, 11, 0.14);
+      white-space: pre-wrap;
+    }
+
+    .typewriter {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 210px;
+    }
+
+    .open-seq .flap {
+      transform: rotateX(180deg);
+    }
+
+    .open-seq .seal {
+      opacity: 0;
+      transform: translate(-50%, -46%) scale(0.8);
+    }
+
+    .open-seq .letter {
+      transform: translateY(-12%);
+    }
+
+    .open-seq .reveal-glow {
+      opacity: 0.95;
+      transform: scale(1.08);
+      animation: glowPulse 1.8s ease-out;
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.35; transform: scale(0.82); }
+      50% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 0.9; transform: scale(1.02); }
+    }
+
+    .reader-foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="sky-vignette" aria-hidden="true"></div>
+
+  <main class="app">
+    <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:8px;-webkit-tap-highlight-color:transparent;position:relative;z-index:10"><span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span><span style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:0.3px">ehad.ai</span></a>
+    <section class="panel hero">
+      <h1>Time Capsule Vault</h1>
+      <p>Collect fleeting versions of yourself and seal them in starlight. When the appointed day arrives, each memory returns like a quiet letter from your own heart.</p>
+    </section>
+
+    <section class="sections">
+      <article class="panel composer">
+        <h2>Create a Life Snapshot</h2>
+        <p class="sub">Leave a gentle trace of this moment. There is no perfect way to remember—only your honest voice.</p>
+
+        <form id="capsule-form" novalidate>
+          <div class="step" data-step="0">
+            <label for="title">Give this moment a name</label>
+            <input id="title" name="title" maxlength="80" required placeholder="A small title, like 'The Night I Finally Breathed'" />
+          </div>
+
+          <div class="step hidden" data-step="1">
+            <label for="present">Who are you in this exact season of life?</label>
+            <textarea id="present" name="present" required placeholder="Write with tenderness: what feels heavy, what feels newly alive, what you are learning to hold."></textarea>
+          </div>
+
+          <div class="step hidden" data-step="2">
+            <label for="future">What do you hope your future self remembers?</label>
+            <textarea id="future" name="future" required placeholder="A promise, a wish, a truth you don't want to lose."></textarea>
+          </div>
+
+          <div class="step hidden" data-step="3">
+            <label for="mood">Choose the feeling you want sealed inside</label>
+            <select id="mood" name="mood" required>
+              <option value="">Select a mood</option>
+              <option value="🌙">🌙 Quiet</option>
+              <option value="✨">✨ Hopeful</option>
+              <option value="🌧️">🌧️ Tender</option>
+              <option value="🔥">🔥 Brave</option>
+              <option value="🌱">🌱 Growing</option>
+              <option value="💛">💛 Grateful</option>
+              <option value="🕊️">🕊️ Peaceful</option>
+            </select>
+          </div>
+
+          <div class="step hidden" data-step="4">
+            <label for="unlock">When should this return to you?</label>
+            <input id="unlock" name="unlock" type="datetime-local" required />
+          </div>
+
+          <div class="submit-wrap hidden" id="submit-wrap">
+            <button class="btn" type="submit">Seal Capsule</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="panel vault">
+        <h2>Your Vault</h2>
+        <p class="sub">Each sealed note waits in the dark, counting down to its little dawn.</p>
+        <div id="capsule-grid" class="capsule-grid" aria-live="polite"></div>
+      </article>
+    </section>
+  </main>
+
+  <div id="reader-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="reader">
+      <div class="reader-head">
+        <h3 class="reader-title" id="reader-title">Opening Capsule</h3>
+        <button id="close-modal" class="close" aria-label="Close">×</button>
+      </div>
+
+      <div id="envelope-stage" class="envelope-wrap">
+        <div class="reveal-glow"></div>
+        <div class="envelope">
+          <div class="envelope-back"></div>
+          <div class="letter">
+            <pre id="typewriter" class="typewriter"></pre>
+          </div>
+          <div class="flap"></div>
+          <div class="envelope-front"></div>
+          <div class="seal">✶</div>
+        </div>
+      </div>
+
+      <div class="reader-foot">
+        <button id="close-modal-foot" class="btn" type="button">Return to Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "time_capsule_vault_v3";
+      const form = document.getElementById("capsule-form");
+      const steps = Array.from(document.querySelectorAll(".step"));
+      const submitWrap = document.getElementById("submit-wrap");
+      const grid = document.getElementById("capsule-grid");
+      const unlockInput = document.getElementById("unlock");
+
+      const modal = document.getElementById("reader-modal");
+      const envelopeStage = document.getElementById("envelope-stage");
+      const typewriterEl = document.getElementById("typewriter");
+      const readerTitle = document.getElementById("reader-title");
+      const closeButtons = [document.getElementById("close-modal"), document.getElementById("close-modal-foot")];
+
+      let capsules = loadCapsules();
+      let countdownTimer = null;
+      let typeTimer = null;
+      let activeCapsuleId = null;
+      let audioCtx = null;
+
+      unlockInput.min = toLocalDateTimeInput(new Date());
+      updateFormFlow();
+      renderCapsules();
+      startCountdownLoop();
+      startStarfield();
+
+      form.addEventListener("input", updateFormFlow);
+      form.addEventListener("change", updateFormFlow);
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+
+        const capsule = {
+          id: cryptoRandomId(),
+          createdAt: Date.now(),
+          title: String(data.get("title") || "").trim(),
+          present: String(data.get("present") || "").trim(),
+          future: String(data.get("future") || "").trim(),
+          mood: String(data.get("mood") || "").trim(),
+          unlockAt: new Date(String(data.get("unlock") || "")).getTime()
+        };
+
+        if (!capsule.title || !capsule.present || !capsule.future || !capsule.mood || !Number.isFinite(capsule.unlockAt)) {
+          return;
+        }
+
+        if (capsule.unlockAt <= Date.now()) {
+          unlockInput.setCustomValidity("Please choose a future date and time.");
+          unlockInput.reportValidity();
+          return;
+        }
+        unlockInput.setCustomValidity("");
+
+        capsules.push(capsule);
+        saveCapsules();
+        form.reset();
+        unlockInput.min = toLocalDateTimeInput(new Date());
+        updateFormFlow();
+        renderCapsules();
+      });
+
+      grid.addEventListener("click", (event) => {
+        const openBtn = event.target.closest("[data-open]");
+        const deleteBtn = event.target.closest("[data-delete]");
+
+        if (openBtn) {
+          const id = openBtn.getAttribute("data-open");
+          const capsule = capsules.find((c) => c.id === id);
+          if (!capsule) return;
+          if (capsule.unlockAt > Date.now()) return;
+          openCapsule(capsule);
+          return;
+        }
+
+        if (deleteBtn) {
+          const id = deleteBtn.getAttribute("data-delete");
+          capsules = capsules.filter((c) => c.id !== id);
+          saveCapsules();
+          renderCapsules();
+        }
+      });
+
+      closeButtons.forEach((btn) => btn.addEventListener("click", closeModal));
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("show")) {
+          closeModal();
+        }
+      });
+
+      function updateFormFlow() {
+        const title = document.getElementById("title").value.trim();
+        const present = document.getElementById("present").value.trim();
+        const future = document.getElementById("future").value.trim();
+        const mood = document.getElementById("mood").value.trim();
+        const unlock = document.getElementById("unlock").value.trim();
+
+        const completion = [
+          title.length > 0,
+          present.length > 0,
+          future.length > 0,
+          mood.length > 0,
+          unlock.length > 0
+        ];
+
+        let visibleCount = 1;
+        for (let i = 0; i < completion.length; i += 1) {
+          if (completion[i]) visibleCount = i + 2;
+          else break;
+        }
+
+        steps.forEach((step, i) => {
+          step.classList.toggle("hidden", i >= visibleCount);
+        });
+
+        const ready = completion.every(Boolean);
+        submitWrap.classList.toggle("hidden", !ready);
+      }
+
+      function renderCapsules() {
+        const sorted = capsules.slice().sort((a, b) => a.unlockAt - b.unlockAt);
+
+        if (!sorted.length) {
+          grid.innerHTML = `
+            <div class="empty">
+              Tonight, your vault is still quiet.<br>
+              When you are ready, seal one true sentence of this life and let time carry it gently back to you.
+            </div>
+          `;
+          return;
+        }
+
+        const now = Date.now();
+
+        grid.innerHTML = sorted
+          .map((capsule) => {
+            const locked = capsule.unlockAt > now;
+            const count = formatCountdown(capsule.unlockAt - now);
+            const openLabel = locked ? "Sealed" : "Open Capsule";
+            const unlockLabel = formatReadableDate(capsule.unlockAt);
+
+            return `
+              <article class="capsule" data-id="${escapeHtml(capsule.id)}">
+                <div class="capsule-top">
+                  <h3 class="capsule-title">${escapeHtml(capsule.title)}</h3>
+                  <div class="mood" aria-hidden="true">${escapeHtml(capsule.mood || "✨")}</div>
+                </div>
+                <p class="countdown">${locked ? count : "Now"}</p>
+                <p class="meta">Opens: ${escapeHtml(unlockLabel)}</p>
+                <div class="capsule-actions">
+                  <button class="pill" ${locked ? "disabled" : ""} data-open="${escapeHtml(capsule.id)}">${openLabel}</button>
+                  <button class="pill danger" data-delete="${escapeHtml(capsule.id)}">Discard</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function openCapsule(capsule) {
+        activeCapsuleId = capsule.id;
+        clearTypewriter();
+
+        readerTitle.textContent = `Opening: ${capsule.title}`;
+        modal.classList.add("show");
+        envelopeStage.classList.remove("open-seq");
+
+        const text = buildLetterText(capsule);
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            envelopeStage.classList.add("open-seq");
+            playWarmChime();
+          }, 260);
+
+          setTimeout(() => {
+            typewriter(text, 21);
+          }, 1160);
+        });
+      }
+
+      function closeModal() {
+        modal.classList.remove("show");
+        envelopeStage.classList.remove("open-seq");
+        clearTypewriter();
+        activeCapsuleId = null;
+      }
+
+      function clearTypewriter() {
+        if (typeTimer) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+        typewriterEl.textContent = "";
+      }
+
+      function typewriter(text, speed) {
+        clearTypewriter();
+        let i = 0;
+
+        typeTimer = setInterval(() => {
+          typewriterEl.textContent = text.slice(0, i + 1);
+          i += 1;
+
+          if (i >= text.length) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+          }
+        }, speed);
+      }
+
+      function buildLetterText(capsule) {
+        const opened = formatReadableDate(Date.now());
+        const sealed = formatReadableDate(capsule.createdAt);
+
+        return [
+          `Dear Future Me,`,
+          "",
+          `${capsule.present}`,
+          "",
+          `What I hoped you would remember:`,
+          `${capsule.future}`,
+          "",
+          `Sealed with ${capsule.mood} on ${sealed}.`,
+          `Opened on ${opened}.`,
+          "",
+          "With care,",
+          "Your Past Self"
+        ].join("\n");
+      }
+
+      function loadCapsules() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+
+          return parsed
+            .filter((item) => item && typeof item === "object")
+            .map((item) => ({
+              id: String(item.id || cryptoRandomId()),
+              createdAt: Number(item.createdAt) || Date.now(),
+              title: String(item.title || "Untitled Capsule"),
+              present: String(item.present || ""),
+              future: String(item.future || ""),
+              mood: String(item.mood || "✨"),
+              unlockAt: Number(item.unlockAt) || Date.now()
+            }));
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCapsules() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(capsules));
+      }
+
+      function startCountdownLoop() {
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+          if (!document.hidden) {
+            renderCapsules();
+          }
+        }, 1000);
+      }
+
+      function formatCountdown(ms) {
+        if (ms <= 0) return "Now";
+
+        const totalSeconds = Math.floor(ms / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+
+        if (days > 0) {
+          return `${days}d ${pad2(hours)}h ${pad2(mins)}m`;
+        }
+        return `${pad2(hours)}:${pad2(mins)}:${pad2(secs)}`;
+      }
+
+      function formatReadableDate(timestamp) {
+        return new Date(timestamp).toLocaleString([], {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      }
+
+      function toLocalDateTimeInput(date) {
+        const pad = (n) => String(n).padStart(2, "0");
+        const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function cryptoRandomId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "id-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function playWarmChime() {
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+          }
+
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.exponentialRampToValueAtTime(0.17, now + 0.07);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 3.7);
+          master.connect(audioCtx.destination);
+
+          const partials = [
+            { freq: 392.0, type: "sine", gain: 1.0, detune: 0 },
+            { freq: 587.33, type: "triangle", gain: 0.45, detune: 3.5 },
+            { freq: 783.99, type: "sine", gain: 0.28, detune: -2.8 }
+          ];
+
+          partials.forEach((p) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+
+            osc.type = p.type;
+            osc.frequency.setValueAtTime(p.freq, now);
+            osc.detune.setValueAtTime(p.detune, now);
+
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.08 * p.gain, now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+            osc.connect(g);
+            g.connect(master);
+
+            osc.start(now);
+            osc.stop(now + 3.5);
+          });
+        } catch {
+          // Non-critical if audio cannot play.
+        }
+      }
+
+      function startStarfield() {
+        const canvas = document.getElementById("starfield");
+        const ctx = canvas.getContext("2d", { alpha: true });
+        if (!ctx) return;
+
+        let w = 0;
+        let h = 0;
+        let stars = [];
+        const STAR_COUNT_FACTOR = 0.00016;
+
+        function resize() {
+          w = canvas.width = Math.floor(window.innerWidth * devicePixelRatio);
+          h = canvas.height = Math.floor(window.innerHeight * devicePixelRatio);
+          canvas.style.width = `${window.innerWidth}px`;
+          canvas.style.height = `${window.innerHeight}px`;
+
+          const count = Math.max(130, Math.floor(window.innerWidth * window.innerHeight * STAR_COUNT_FACTOR));
+          stars = new Array(count).fill(0).map(() => createStar());
+        }
+
+        function createStar() {
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: (Math.random() ** 1.7) * 2.5 + 0.2,
+            baseA: Math.random() * 0.8 + 0.15,
+            phase: Math.random() * Math.PI * 2,
+            twinkle: Math.random() * 0.02 + 0.002,
+            driftX: (Math.random() - 0.5) * 0.08,
+            driftY: (Math.random() - 0.5) * 0.08
+          };
+        }
+
+        let t = 0;
+
+        function frame() {
+          t += 0.008;
+          ctx.clearRect(0, 0, w, h);
+
+          for (const s of stars) {
+            s.x += s.driftX + Math.sin(t + s.phase) * 0.015;
+            s.y += s.driftY + Math.cos(t * 0.8 + s.phase) * 0.015;
+
+            if (s.x < -3) s.x = w + 3;
+            if (s.x > w + 3) s.x = -3;
+            if (s.y < -3) s.y = h + 3;
+            if (s.y > h + 3) s.y = -3;
+
+            const tw = 0.55 + Math.sin(t * (1 + s.twinkle * 24) + s.phase) * 0.45;
+            const alpha = s.baseA * tw;
+
+            const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
+            glow.addColorStop(0, `rgba(255,255,255,${Math.min(1, alpha + 0.3)})`);
+            glow.addColorStop(0.35, `rgba(220,230,255,${alpha * 0.45})`);
+            glow.addColorStop(1, "rgba(180,200,255,0)");
+
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 251, 235, ${Math.min(1, alpha + 0.1)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, Math.max(0.25, s.r), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(frame);
+        }
+
+        resize();
+        requestAnimationFrame(frame);
+        window.addEventListener("resize", resize);
+      }
+    })();
+  </script>
+</body>
+</html>

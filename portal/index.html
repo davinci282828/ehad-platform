@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ehad.ai</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181b;
+    --border: #27272a;
+    --text: #fafafa;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* Header */
+  header { padding: 32px 0 8px; text-align: center; }
+  header h1 { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+  header h1 span { color: var(--blue); }
+  .tagline { font-size: 14px; color: var(--text-3); margin-top: 4px; }
+  .status-line {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text-3); margin-top: 10px;
+    padding: 4px 12px; background: var(--surface); border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .status-dot.warn { background: var(--yellow); }
+  .status-dot.down { background: var(--red); }
+
+  /* Featured Card */
+  .featured {
+    display: block; text-decoration: none; color: var(--text);
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(59,130,246,0.02));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius); padding: 20px; margin: 20px 0 24px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .featured:hover { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.06); }
+  .featured-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--blue); margin-bottom: 6px;
+  }
+  .featured-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .featured-desc { font-size: 13px; color: var(--text-2); margin-top: 4px; line-height: 1.4; }
+  .featured-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  /* Section */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-3); margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  /* Dashboard Grid */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 400px) { .dash-grid { grid-template-columns: 1fr; } }
+
+  .dash-card {
+    display: block; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dash-card:hover { border-color: var(--text-3); background: var(--surface-2); }
+  .dash-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dash-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dash-dot.up { background: var(--green); }
+  .dash-dot.down { background: var(--red); }
+  .dash-dot.unknown { background: var(--text-3); }
+  .dash-name { font-size: 14px; font-weight: 600; }
+  .dash-desc { font-size: 12px; color: var(--text-3); line-height: 1.35; }
+
+  /* Footer */
+  footer { text-align: center; padding: 24px 0 0; }
+  footer p { font-size: 12px; color: var(--text-3); }
+  footer a { color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>ehad<span>.ai</span></h1>
+    <div class="tagline">Da Vinci's control surface</div>
+    <div class="status-line" id="statusLine">
+      <span class="status-dot" id="globalDot"></span>
+      <span id="globalStatus">Checking systems...</span>
+    </div>
+  </header>
+
+  <!-- Featured: Morning Brief -->
+  <a class="featured" href="https://brief.ehad.ai" target="_blank" id="featuredCard">
+    <div class="featured-label">⚡ Primary Dashboard</div>
+    <div class="featured-title"><span class="featured-dot" id="briefDot" style="background:var(--text-3)"></span>Morning Brief</div>
+    <div class="featured-desc">Fleet health, tasks needing attention, overnight activity — your 30-second morning scan.</div>
+  </a>
+
+  <!-- Core Operations -->
+  <div class="section">
+    <div class="section-title">Core Operations</div>
+    <div class="dash-grid" id="coreGrid"></div>
+  </div>
+
+  <!-- Intelligence -->
+  <div class="section">
+    <div class="section-title">Intelligence & Tools</div>
+    <div class="dash-grid" id="intelGrid"></div>
+  </div>
+
+  <!-- Personal / Experimental -->
+  <div class="section">
+    <div class="section-title">Experimental</div>
+    <div class="dash-grid" id="expGrid"></div>
+  </div>
+
+  <footer>
+    <p id="footerInfo">Loading...</p>
+  </footer>
+
+</div>
+
+<script>
+const DASHBOARDS = {
+  core: [
+    { name: 'Mission Control', url: 'mc.ehad.ai', port: 8902, desc: 'Task board — priorities, status, blockers' },
+    { name: 'Content Factory', url: 'content.ehad.ai', port: 8903, desc: 'Instagram pipeline — review & approve posts' },
+    { name: 'System Status', url: 'status.ehad.ai', port: 8904, desc: 'Gateway health, crons, services, tunnel' },
+    { name: 'Bio Pipeline', url: 'bio.ehad.ai', port: 8905, desc: 'Therapist bio optimizer — intake to delivery' },
+    { name: 'Cron Fleet', url: 'fleet.ehad.ai', port: 8911, desc: 'Monitor all 51+ automated jobs' },
+    { name: 'Skill Registry', url: 'skills.ehad.ai', port: 8908, desc: '44 agent skills — browse capabilities' },
+  ],
+  intel: [
+    { name: 'Video Knowledge', url: 'vkg.ehad.ai', port: 8907, desc: '42-item video registry — search & analyze' },
+    { name: 'A/B Testing', url: 'abtest.ehad.ai', port: 8912, desc: 'Landing page A/B test generator' },
+    { name: 'Meeting Prep', url: 'prep.ehad.ai', port: 8914, desc: 'Meeting prep autopilot' },
+  ],
+  exp: [
+    { name: 'Time Capsule', url: 'capsule.ehad.ai', port: 8917, desc: 'Time capsule vault' },
+    { name: 'Habit Tracker', url: 'habits.ehad.ai', port: 8915, desc: 'Executive habit tracker' },
+    { name: 'Metaphor Engine', url: 'metaphor.ehad.ai', port: 8916, desc: 'Clinical metaphor generator with depth' },
+  ],
+};
+
+const healthState = {};
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+function renderGrid(containerId, items) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = items.map(d => {
+    const h = healthState[d.port];
+    const dotClass = h === true ? 'up' : h === false ? 'down' : 'unknown';
+    return `
+      <a class="dash-card" href="https://${esc(d.url)}" target="_blank">
+        <div class="dash-card-head">
+          <span class="dash-dot ${dotClass}" data-port="${d.port}"></span>
+          <span class="dash-name">${esc(d.name)}</span>
+        </div>
+        <div class="dash-desc">${esc(d.desc)}</div>
+      </a>
+    `;
+  }).join('');
+}
+
+async function probeHealth() {
+  const allDashboards = [...DASHBOARDS.core, ...DASHBOARDS.intel, ...DASHBOARDS.exp, { port: 8920, url: 'brief.ehad.ai' }];
+  const results = await Promise.allSettled(
+    allDashboards.map(d =>
+      fetch(`https://${d.url}/api/health`, { signal: AbortSignal.timeout(2000) })
+        .then(r => ({ port: d.port, ok: r.ok || r.status < 500 }))
+        .catch(() => fetch(`https://${d.url}`, { signal: AbortSignal.timeout(2000) })
+          .then(r => ({ port: d.port, ok: r.ok }))
+          .catch(() => ({ port: d.port, ok: false }))
+        )
+    )
+  );
+
+  let up = 0, total = 0;
+  results.forEach(r => {
+    if (r.status === 'fulfilled') {
+      healthState[r.value.port] = r.value.ok;
+      total++;
+      if (r.value.ok) up++;
+    }
+  });
+
+  // Update all dots
+  document.querySelectorAll('.dash-dot[data-port]').forEach(dot => {
+    const port = parseInt(dot.dataset.port);
+    const h = healthState[port];
+    dot.className = `dash-dot ${h === true ? 'up' : h === false ? 'down' : 'unknown'}`;
+  });
+
+  // Brief dot
+  const briefDot = document.getElementById('briefDot');
+  briefDot.style.background = healthState[8920] ? 'var(--green)' : 'var(--red)';
+
+  // Global status
+  const globalDot = document.getElementById('globalDot');
+  const globalStatus = document.getElementById('globalStatus');
+  if (up === total) {
+    globalDot.className = 'status-dot';
+    globalStatus.textContent = `All ${total} systems online`;
+  } else if (up > total * 0.7) {
+    globalDot.className = 'status-dot warn';
+    globalStatus.textContent = `${up}/${total} online — ${total - up} down`;
+  } else {
+    globalDot.className = 'status-dot down';
+    globalStatus.textContent = `${up}/${total} online — degraded`;
+  }
+
+  document.getElementById('footerInfo').textContent =
+    `${total} dashboards · Last checked ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+// Render grids
+renderGrid('coreGrid', DASHBOARDS.core);
+renderGrid('intelGrid', DASHBOARDS.intel);
+renderGrid('expGrid', DASHBOARDS.exp);
+
+// Probe and refresh
+probeHealth();
+setInterval(probeHealth, 60 * 1000);
+</script>
+</body>
+</html>

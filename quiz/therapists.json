@@ -1,0 +1,1277 @@
+[
+  {
+    "id": "t01",
+    "name": "Dr. Sandra Vazquez",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Anxiety",
+      "Depression",
+      "Trauma/PTSD",
+      "Life Transitions",
+      "Self-Esteem"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Healthfirst",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 12,
+    "bio_snippet": "Dr. Vazquez helps clients build calm, confidence, and emotional resilience. Her style blends practical tools with deep compassion.",
+    "therapeutic_approach": [
+      "CBT",
+      "ACT",
+      "Trauma-Informed",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "evidence-based",
+      "trauma-informed",
+      "culturally-sensitive",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t02",
+    "name": "Michael Chen",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "ADHD",
+      "Anxiety",
+      "Stress/Burnout",
+      "Career/Work Issues",
+      "Sleep Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Blue Cross Blue Shield",
+      "Healthfirst",
+      "Fidelis",
+      "Self-Pay"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "Mandarin"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 8,
+    "bio_snippet": "Michael specializes in focus, productivity, and anxiety management for high-performing New Yorkers. He offers structured, collaborative care.",
+    "therapeutic_approach": [
+      "CBT",
+      "DBT",
+      "Executive Function Coaching",
+      "ACT"
+    ],
+    "personality_tags": [
+      "direct",
+      "evidence-based",
+      "flexible",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t03",
+    "name": "Priya Raman",
+    "credentials": "LCSW",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Relationship Issues",
+      "Family Issues",
+      "Parenting",
+      "Grief/Loss",
+      "Life Transitions"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Healthfirst",
+      "Medicare",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult",
+      "Older Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 11,
+    "bio_snippet": "Priya supports individuals and couples navigating transitions, conflict, and caregiving stress. She is warm, practical, and insight-oriented.",
+    "therapeutic_approach": [
+      "Person-Centered",
+      "Psychodynamic",
+      "Emotion-Focused",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "culturally-sensitive",
+      "age-attuned",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t04",
+    "name": "Jordan Lee",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "LGBTQ+ Identity",
+      "Self-Esteem",
+      "Anxiety",
+      "Depression",
+      "Relationship Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Self-Pay",
+      "Fidelis"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Non-binary",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 3,
+    "bio_snippet": "Jordan creates a validating, identity-affirming space for clients exploring belonging, confidence, and relationships.",
+    "therapeutic_approach": [
+      "Person-Centered",
+      "Supportive",
+      "DBT",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "lgbtq-affirming",
+      "culturally-sensitive",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t05",
+    "name": "Elena Petrova",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Trauma/PTSD",
+      "Grief/Loss",
+      "Phobias",
+      "Anxiety",
+      "OCD"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Self-Pay",
+      "Medicaid"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 4,
+    "bio_snippet": "Elena focuses on trauma recovery and anxiety disorders with steady, skills-based support and careful pacing.",
+    "therapeutic_approach": [
+      "EMDR",
+      "CBT",
+      "Psychodynamic",
+      "Trauma-Informed"
+    ],
+    "personality_tags": [
+      "trauma-informed",
+      "evidence-based",
+      "direct",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t06",
+    "name": "Tasha Green",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Addiction",
+      "Anger",
+      "Family Issues",
+      "Depression",
+      "Stress/Burnout"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Healthfirst",
+      "Fidelis",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 10,
+    "bio_snippet": "Tasha helps clients break difficult cycles and rebuild trust in themselves and their relationships.",
+    "therapeutic_approach": [
+      "DBT",
+      "Motivational Interviewing",
+      "CBT",
+      "Supportive"
+    ],
+    "personality_tags": [
+      "direct",
+      "warm",
+      "experienced",
+      "trauma-informed"
+    ]
+  },
+  {
+    "id": "t07",
+    "name": "Omar Haddad",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Anxiety",
+      "Depression",
+      "Sleep Issues",
+      "Trauma/PTSD",
+      "Life Transitions"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Self-Pay",
+      "Molina"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 2,
+    "bio_snippet": "Omar provides thoughtful, structured therapy for mood and stress concerns, especially during major life changes.",
+    "therapeutic_approach": [
+      "CBT",
+      "ACT",
+      "Supportive",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "collaborative",
+      "evidence-based",
+      "flexible"
+    ]
+  },
+  {
+    "id": "t08",
+    "name": "Rebecca Stein",
+    "credentials": "LCSW",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "OCD",
+      "Anxiety",
+      "Phobias",
+      "Depression",
+      "Sleep Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "UnitedHealthcare",
+      "Oscar",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 14,
+    "bio_snippet": "Rebecca is known for evidence-based care for OCD and anxiety, blending exposure work with compassionate guidance.",
+    "therapeutic_approach": [
+      "CBT",
+      "ERP",
+      "ACT",
+      "Supportive"
+    ],
+    "personality_tags": [
+      "evidence-based",
+      "direct",
+      "warm",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t09",
+    "name": "Luis Martinez",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "ADHD",
+      "Career/Work Issues",
+      "Stress/Burnout",
+      "Anger",
+      "Self-Esteem"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Healthfirst",
+      "Fidelis",
+      "Affinity",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 7,
+    "bio_snippet": "Luis helps clients manage pressure, performance stress, and emotional regulation in work and relationships.",
+    "therapeutic_approach": [
+      "CBT",
+      "ACT",
+      "Solution-Focused",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "direct",
+      "warm",
+      "flexible",
+      "evidence-based"
+    ]
+  },
+  {
+    "id": "t10",
+    "name": "Chloe Park",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Eating Concerns",
+      "Self-Esteem",
+      "Anxiety",
+      "Depression",
+      "Life Transitions"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Self-Pay",
+      "Molina"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 3,
+    "bio_snippet": "Chloe supports clients in developing a kinder relationship with food, body image, and self-worth.",
+    "therapeutic_approach": [
+      "CBT",
+      "DBT",
+      "Person-Centered",
+      "Trauma-Informed"
+    ],
+    "personality_tags": [
+      "warm",
+      "culturally-sensitive",
+      "trauma-informed",
+      "lgbtq-affirming"
+    ]
+  },
+  {
+    "id": "t11",
+    "name": "Danielle Brooks",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Parenting",
+      "Family Issues",
+      "Relationship Issues",
+      "Anxiety",
+      "Depression"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult",
+      "Older Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 9,
+    "bio_snippet": "Danielle helps families and partners communicate more effectively while reducing conflict and overwhelm.",
+    "therapeutic_approach": [
+      "Emotion-Focused",
+      "Supportive",
+      "CBT",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "age-attuned",
+      "experienced",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t12",
+    "name": "Amir Rahman",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Trauma/PTSD",
+      "Grief/Loss",
+      "Addiction",
+      "Sleep Issues",
+      "Depression"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Fidelis",
+      "Affinity",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Arabic",
+      "French"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 4,
+    "bio_snippet": "Amir brings a trauma-informed and culturally responsive lens to healing, grief support, and relapse prevention.",
+    "therapeutic_approach": [
+      "EMDR",
+      "Motivational Interviewing",
+      "Supportive",
+      "Psychodynamic"
+    ],
+    "personality_tags": [
+      "culturally-sensitive",
+      "trauma-informed",
+      "warm",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t13",
+    "name": "Mei Wong",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Anxiety",
+      "Depression",
+      "Life Transitions",
+      "Career/Work Issues",
+      "Self-Esteem"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Self-Pay"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 6,
+    "bio_snippet": "Mei helps clients move through transitions with greater clarity, confidence, and emotional balance.",
+    "therapeutic_approach": [
+      "CBT",
+      "ACT",
+      "Psychodynamic",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "evidence-based",
+      "culturally-sensitive",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t14",
+    "name": "Grace O'Connor",
+    "credentials": "LCSW",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Grief/Loss",
+      "Sleep Issues",
+      "Depression",
+      "Life Transitions",
+      "Family Issues"
+    ],
+    "insurance_panels": [
+      "Medicare",
+      "Aetna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult",
+      "Older Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 16,
+    "bio_snippet": "Grace offers deeply compassionate support for grief, caregiving stress, and major life changes.",
+    "therapeutic_approach": [
+      "Supportive",
+      "Person-Centered",
+      "CBT",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "age-attuned",
+      "experienced",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t15",
+    "name": "Tyler James",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Bipolar",
+      "Depression",
+      "Anxiety",
+      "Addiction",
+      "Stress/Burnout"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Healthfirst",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 2,
+    "bio_snippet": "Tyler works with mood symptoms and substance use challenges using structured, nonjudgmental care.",
+    "therapeutic_approach": [
+      "DBT",
+      "CBT",
+      "Motivational Interviewing",
+      "Supportive"
+    ],
+    "personality_tags": [
+      "direct",
+      "warm",
+      "evidence-based",
+      "flexible"
+    ]
+  },
+  {
+    "id": "t16",
+    "name": "Sofia Alvarez",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Trauma/PTSD",
+      "LGBTQ+ Identity",
+      "Relationship Issues",
+      "Self-Esteem",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Blue Cross Blue Shield",
+      "Fidelis",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 13,
+    "bio_snippet": "Sofia offers affirming trauma care that helps clients feel safe, grounded, and empowered.",
+    "therapeutic_approach": [
+      "EMDR",
+      "IFS",
+      "Trauma-Informed",
+      "Person-Centered"
+    ],
+    "personality_tags": [
+      "lgbtq-affirming",
+      "trauma-informed",
+      "warm",
+      "culturally-sensitive",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t17",
+    "name": "Nina Dupont",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Anxiety",
+      "Phobias",
+      "OCD",
+      "Stress/Burnout",
+      "Career/Work Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Molina",
+      "Self-Pay"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 3,
+    "bio_snippet": "Nina helps clients challenge anxious patterns and build confidence through actionable, paced treatment.",
+    "therapeutic_approach": [
+      "CBT",
+      "ERP",
+      "ACT",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "evidence-based",
+      "direct",
+      "collaborative",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t18",
+    "name": "Kevin Patel",
+    "credentials": "LMHC",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "ADHD",
+      "Parenting",
+      "Anger",
+      "Family Issues",
+      "Career/Work Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Healthfirst",
+      "Affinity",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 9,
+    "bio_snippet": "Kevin supports families and professionals balancing focus challenges, emotional intensity, and high pressure.",
+    "therapeutic_approach": [
+      "CBT",
+      "DBT",
+      "Solution-Focused",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "direct",
+      "experienced",
+      "flexible",
+      "evidence-based"
+    ]
+  },
+  {
+    "id": "t19",
+    "name": "Rachel Kim",
+    "credentials": "LCSW",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Eating Concerns",
+      "Trauma/PTSD",
+      "Self-Esteem",
+      "Depression",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "UnitedHealthcare",
+      "Oscar",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 10,
+    "bio_snippet": "Rachel combines trauma-informed and body-aware approaches to help clients heal shame and reconnect with themselves.",
+    "therapeutic_approach": [
+      "DBT",
+      "Trauma-Informed",
+      "Person-Centered",
+      "IFS"
+    ],
+    "personality_tags": [
+      "warm",
+      "trauma-informed",
+      "lgbtq-affirming",
+      "culturally-sensitive",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t20",
+    "name": "Samuel Ortiz",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Addiction",
+      "Family Issues",
+      "Anger",
+      "Bipolar",
+      "Sleep Issues"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Fidelis",
+      "Medicaid",
+      "Self-Pay"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 4,
+    "bio_snippet": "Samuel provides direct, accountability-focused support for emotional regulation and recovery.",
+    "therapeutic_approach": [
+      "Motivational Interviewing",
+      "DBT",
+      "Supportive",
+      "CBT"
+    ],
+    "personality_tags": [
+      "direct",
+      "experienced",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t21",
+    "name": "Dr. Hannah Gold",
+    "credentials": "PsyD",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "OCD",
+      "Anxiety",
+      "Trauma/PTSD",
+      "Phobias",
+      "Depression"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "UnitedHealthcare",
+      "Oscar",
+      "Medicare",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult",
+      "Older Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 15,
+    "bio_snippet": "Dr. Gold offers precision-focused anxiety and trauma treatment with warmth and depth.",
+    "therapeutic_approach": [
+      "ERP",
+      "CBT",
+      "EMDR",
+      "Psychodynamic"
+    ],
+    "personality_tags": [
+      "evidence-based",
+      "warm",
+      "trauma-informed",
+      "experienced"
+    ]
+  },
+  {
+    "id": "t22",
+    "name": "Marcus Bell",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Stress/Burnout",
+      "Career/Work Issues",
+      "Depression",
+      "Anxiety",
+      "Other"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Self-Pay",
+      "Affinity"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Male",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 2,
+    "bio_snippet": "Marcus supports professionals feeling emotionally exhausted, disconnected, or stuck.",
+    "therapeutic_approach": [
+      "ACT",
+      "Supportive",
+      "Solution-Focused",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "warm",
+      "direct",
+      "flexible",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t23",
+    "name": "Aisha Noor",
+    "credentials": "LMFT",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Relationship Issues",
+      "Family Issues",
+      "Parenting",
+      "LGBTQ+ Identity",
+      "Life Transitions"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Healthfirst",
+      "Fidelis",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday afternoons",
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 12,
+    "bio_snippet": "Aisha helps clients improve communication, rebuild trust, and navigate identity and family dynamics.",
+    "therapeutic_approach": [
+      "Emotion-Focused",
+      "Person-Centered",
+      "Integrative",
+      "Supportive"
+    ],
+    "personality_tags": [
+      "lgbtq-affirming",
+      "culturally-sensitive",
+      "warm",
+      "experienced",
+      "collaborative"
+    ]
+  },
+  {
+    "id": "t24",
+    "name": "Leo Rivera",
+    "credentials": "MHC-LP",
+    "credential_type": "lp",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "LGBTQ+ Identity",
+      "Self-Esteem",
+      "Life Transitions",
+      "Anxiety",
+      "Other"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Fidelis",
+      "Affinity",
+      "Self-Pay"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen",
+      "Young Adult",
+      "Adult"
+    ],
+    "gender": "Non-binary",
+    "availability_general": [
+      "Weekday evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 3,
+    "bio_snippet": "Leo works with identity exploration, confidence, and transitions through affirming, collaborative therapy.",
+    "therapeutic_approach": [
+      "Person-Centered",
+      "Supportive",
+      "DBT",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "lgbtq-affirming",
+      "warm",
+      "culturally-sensitive",
+      "flexible"
+    ]
+  },
+  {
+    "id": "t25",
+    "name": "Dr. Evelyn Hart",
+    "credentials": "PhD",
+    "credential_type": "licensed",
+    "photo_url": "assets/default-avatar.svg",
+    "specialties": [
+      "Bipolar",
+      "Depression",
+      "Trauma/PTSD",
+      "Grief/Loss",
+      "Other"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "UnitedHealthcare",
+      "Oscar",
+      "Medicare",
+      "Self-Pay"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult",
+      "Older Adult"
+    ],
+    "gender": "Female",
+    "availability_general": [
+      "Weekday mornings",
+      "Weekday afternoons",
+      "Weekday evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 18,
+    "bio_snippet": "Dr. Hart offers experienced support for complex mood symptoms, trauma recovery, and life transitions.",
+    "therapeutic_approach": [
+      "Psychodynamic",
+      "CBT",
+      "Supportive",
+      "Integrative"
+    ],
+    "personality_tags": [
+      "experienced",
+      "warm",
+      "trauma-informed",
+      "direct",
+      "age-attuned"
+    ]
+  }
+]

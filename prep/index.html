@@ -1,0 +1,2170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Prep Autopilot</title>
+  <style>
+    :root {
+      --bg-1: #060b16;
+      --bg-2: #0d1a35;
+      --bg-3: #1c2c5b;
+      --glass: rgba(255, 255, 255, 0.1);
+      --glass-strong: rgba(255, 255, 255, 0.15);
+      --border: rgba(255, 255, 255, 0.24);
+      --text: #eef4ff;
+      --muted: #adc0e4;
+      --muted-strong: #d8e5ff;
+      --accent: #7da5ff;
+      --today: #43d7a5;
+      --shadow: 0 20px 60px rgba(2, 8, 24, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --team: #68b6ff;
+      --external: #8f9bff;
+      --one-on-one: #44d7b6;
+      --board: #e899ff;
+      --internal: #6ec7f8;
+      --personal: #d5b56e;
+      --row-label-width: 92px;
+      --lane-height: 44px;
+      --lane-gap: 6px;
+      --grid-min-width: 780px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(47, 77, 165, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(58, 47, 144, 0.85) 0%, transparent 46%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
+      min-height: 100vh;
+      padding: clamp(14px, 2.2vw, 28px);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(292px, 368px) 1fr;
+      gap: 18px;
+    }
+
+    .glass {
+      background: linear-gradient(145deg, #121e3d, #0d1730);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: calc(100vh - 56px);
+      position: sticky;
+      top: 18px;
+    }
+
+    .title {
+      margin: 4px 0 2px;
+      font-size: 1.38rem;
+      font-weight: 720;
+      letter-spacing: 0.015em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.76rem;
+      color: #e4eeff;
+      white-space: nowrap;
+    }
+
+    .next-up {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(140deg, rgba(125, 165, 255, 0.18), rgba(40, 73, 158, 0.12));
+      border-radius: var(--radius-md);
+      padding: 14px;
+      min-height: 102px;
+    }
+
+    .next-up-label {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid rgba(124, 255, 210, 0.35);
+      color: #c4ffe9;
+      background: rgba(66, 213, 164, 0.12);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .next-up h2 {
+      margin: 10px 0 2px;
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+
+    .next-up p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .next-up strong {
+      display: inline-block;
+      margin-top: 10px;
+      color: #f1f7ff;
+      font-size: 0.92rem;
+    }
+
+    .meetings {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .meeting-card {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #111d3a;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .meeting-card:hover {
+      transform: translateY(-2px);
+      background: #162548;
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 28px rgba(5, 15, 40, 0.35);
+    }
+
+    .meeting-card.active {
+      border-color: rgba(139, 177, 255, 0.95);
+      background: linear-gradient(140deg, rgba(125, 165, 255, 0.22), rgba(77, 112, 220, 0.15));
+      box-shadow: 0 14px 30px rgba(12, 30, 75, 0.45);
+    }
+
+    .meeting-card.next {
+      border-color: rgba(95, 255, 195, 0.42);
+      box-shadow: inset 0 0 0 1px rgba(95, 255, 195, 0.15);
+    }
+
+    .meeting-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+    }
+
+    .meeting-title {
+      font-size: 0.95rem;
+      font-weight: 620;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .meeting-time {
+      color: #d6e3ff;
+      font-size: 0.8rem;
+      opacity: 0.92;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .meeting-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      border-radius: 999px;
+      padding: 4px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #e8f1ff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .type-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent 78%);
+    }
+
+    .meta-owner {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .countdown {
+      color: #c2ffe7;
+      font-weight: 600;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .timeline-panel {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      letter-spacing: 0.015em;
+    }
+
+    .panel-head p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .today-chip {
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(64, 214, 160, 0.18);
+      border: 1px solid rgba(95, 255, 195, 0.45);
+      color: #bcffe9;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .timeline {
+      border-radius: var(--radius-md);
+      background: rgba(5, 13, 33, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: auto;
+      position: relative;
+    }
+
+    .time-axis {
+      min-width: var(--grid-min-width);
+      position: relative;
+      padding: 10px 12px 12px;
+    }
+
+    .hour-labels {
+      display: grid;
+      margin-bottom: 10px;
+      color: #bdd0f3;
+      font-size: 0.72rem;
+      opacity: 0.95;
+    }
+
+    .hour-labels span {
+      text-align: center;
+    }
+
+    .hour-labels span:first-child {
+      text-align: left;
+      padding-left: 4px;
+    }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row {
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: var(--row-label-width) 1fr;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .row.today {
+      border-color: rgba(95, 255, 195, 0.58);
+      background: linear-gradient(90deg, rgba(64, 214, 160, 0.12), rgba(255, 255, 255, 0.04));
+      box-shadow: inset 0 0 0 1px rgba(130, 255, 213, 0.3);
+    }
+
+    .day-label {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10px 10px 10px 12px;
+      font-size: 0.79rem;
+      color: #d4e3ff;
+      background: rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.11);
+      line-height: 1.2;
+    }
+
+    .day-label strong {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .day-label small {
+      color: #96aed8;
+      margin-top: 4px;
+      font-size: 0.71rem;
+    }
+
+    .day-track {
+      position: relative;
+      isolation: isolate;
+      background-image:
+        repeating-linear-gradient(
+          to right,
+          rgba(255, 255, 255, 0.09) 0,
+          rgba(255, 255, 255, 0.09) 1px,
+          transparent 1px,
+          transparent calc(100% / 10)
+        );
+      min-height: 74px;
+      padding: 6px;
+    }
+
+    .all-day-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .all-day-chip {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eaf1ff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .all-day-chip strong {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #c3d6ff;
+    }
+
+    .timed-layer {
+      position: relative;
+      min-height: 52px;
+    }
+
+    .event {
+      --event-color: var(--accent);
+      position: absolute;
+      top: 0;
+      height: var(--lane-height);
+      border-radius: 10px;
+      padding: 5px 8px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 0.74rem;
+      line-height: 1.2;
+      z-index: 1;
+      border: 1px solid color-mix(in srgb, var(--event-color) 65%, white 35%);
+      background: linear-gradient(145deg, color-mix(in srgb, var(--event-color) 66%, white 5%), color-mix(in srgb, var(--event-color) 58%, black 16%));
+      color: #f3f7ff;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--event-color) 30%, transparent 70%);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .event strong {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .event small {
+      opacity: 0.92;
+      font-size: 0.68rem;
+    }
+
+    .empty-day {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      color: rgba(190, 205, 233, 0.52);
+      font-size: 0.76rem;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .brief-wrap,
+    .checklist-wrap {
+      min-height: 0;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brief {
+      background: linear-gradient(180deg, #0e1a34 0%, #0b1528 100%);
+      color: #eef4ff;
+      border-radius: 20px;
+      padding: 22px 22px 20px;
+      height: 100%;
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 16px 38px rgba(2, 8, 24, 0.4);
+      position: relative;
+    }
+
+    .brief::before {
+      content: "CONFIDENTIAL PREP BRIEF";
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      letter-spacing: 0.18em;
+      font-size: 0.55rem;
+      color: rgba(39, 70, 121, 0.26);
+      font-weight: 700;
+    }
+
+    .brief-header {
+      border-bottom: 1px solid rgba(16, 33, 63, 0.12);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brief-header h3 {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 1.26rem;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .brief-sub {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #96aed8;
+      font-size: 0.78rem;
+    }
+
+    .doc-chip {
+      border: 1px solid rgba(125, 165, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(125, 165, 255, 0.1);
+      color: #c8daff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 560;
+    }
+
+    .brief-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 122px;
+    }
+
+    .refresh-btn {
+      border: 1px solid rgba(125, 165, 255, 0.25);
+      background: rgba(125, 165, 255, 0.1);
+      color: #c8daff;
+      border-radius: 999px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .freshness {
+      color: #96aed8;
+      font-size: 0.74rem;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .brief-sec {
+      margin-top: 12px;
+    }
+
+    .brief-sec h4 {
+      margin: 0 0 7px;
+      font-size: 0.79rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7da5ff;
+    }
+
+    .brief-sec p {
+      margin: 0;
+      color: #e0e9ff;
+      line-height: 1.47;
+      font-size: 0.92rem;
+    }
+
+    .brief-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .brief-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: #e0e9ff;
+      font-size: 0.9rem;
+      line-height: 1.43;
+    }
+
+    .brief-list li::before {
+      content: "+";
+      color: #7da5ff;
+      margin-top: 1px;
+      flex: 0 0 auto;
+      font-weight: 700;
+    }
+
+    .loading-note,
+    .empty-state,
+    .error-state {
+      color: #96aed8;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .checklist-wrap h3 {
+      margin: 0;
+      font-size: 1.01rem;
+    }
+
+    .checklist-wrap p {
+      margin: 6px 0 14px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.45;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      max-height: calc(100% - 104px);
+      overflow: auto;
+    }
+
+    .check-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .check-item:has(input:checked) {
+      background: rgba(72, 214, 160, 0.18);
+      border-color: rgba(124, 255, 210, 0.5);
+    }
+
+    .check-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: #64e3b8;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .check-item label {
+      font-size: 0.88rem;
+      line-height: 1.32;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .progress {
+      margin-top: 12px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #4ac9a0, #7ce3ff);
+      transition: width 0.28s ease;
+    }
+
+    .status-row {
+      margin-top: 6px;
+      min-height: 18px;
+      color: rgba(238, 244, 255, 0.64);
+      font-size: 0.72rem;
+    }
+
+    .panel-animate {
+      animation: panelIn 0.38s cubic-bezier(0.2, 0.72, 0.2, 1);
+      transform-origin: center top;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+        filter: blur(2px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* === METRIC DASHBOARD CARDS === */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      background: #0f1b38;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      text-align: center;
+      border-top: 3px solid var(--metric-color, var(--accent));
+      animation: slideUp .4s cubic-bezier(.2,.72,.2,1) both;
+    }
+    .metric-card:nth-child(2) { animation-delay: .06s }
+    .metric-card:nth-child(3) { animation-delay: .12s }
+    .metric-card:nth-child(4) { animation-delay: .18s }
+    .metric-num {
+      font-size: 1.7rem;
+      font-weight: 760;
+      line-height: 1;
+      color: var(--metric-color, var(--accent));
+    }
+    .metric-label {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* === VOLUME ALERT BANNER === */
+    .volume-banner {
+      background: linear-gradient(135deg, #2a0f0f, #1f0a0a);
+      border: 1px solid rgba(239,68,68,0.45);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp .35s cubic-bezier(.2,.72,.2,1) both;
+    }
+    .volume-banner-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .volume-banner-text {
+      font-size: .88rem;
+      color: #ffe0e0;
+      font-weight: 500;
+    }
+    .volume-banner-count {
+      font-weight: 720;
+      color: #ff6b6b;
+      font-size: 1.05rem;
+    }
+
+    /* === CONTEXT CARDS (colored left border) === */
+    .ctx-card {
+      background: #0f1b38;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-left: 3px solid var(--ctx-color, var(--accent));
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      animation: slideUp .4s cubic-bezier(.2,.72,.2,1) both;
+    }
+    .ctx-card h4 {
+      margin: 0 0 8px;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--ctx-color, var(--accent));
+      font-weight: 680;
+    }
+    .ctx-card p {
+      margin: 0 0 6px;
+      font-size: .84rem;
+      color: #ffffff;
+      line-height: 1.5;
+    }
+    .ctx-card ul {
+      margin: 0;
+      padding-left: 18px;
+      list-style: disc;
+    }
+    .ctx-card li {
+      font-size: .84rem;
+      color: #ffffff;
+      line-height: 1.55;
+      margin-bottom: 5px;
+    }
+    .ctx-card li strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .ctx-expand-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: .78rem;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 4px;
+    }
+    .ctx-expand-btn:hover { text-decoration: underline }
+
+    /* === SECTION HEADERS (small-caps, divider) === */
+    .sec-head {
+      margin: 0 0 10px;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-weight: 680;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(125,165,255,0.18);
+    }
+
+    /* === ALERT CHIP (for talking point indicators) === */
+    .alert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 620;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .alert-chip.red { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25) }
+    .alert-chip.amber { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25) }
+    .alert-chip.blue { background: rgba(125,165,255,0.15); color: #93bbff; border: 1px solid rgba(125,165,255,0.25) }
+
+    /* === FRESHNESS DOT === */
+    .freshness-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .freshness-dot.fresh { background: #43d7a5; box-shadow: 0 0 6px rgba(67,215,165,0.5) }
+    .freshness-dot.aging { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.5) }
+    .freshness-dot.stale { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.5) }
+
+    /* === PRINT === */
+    .print-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .78rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .print-btn:hover { background: rgba(255,255,255,0.14); color: var(--text) }
+
+    /* === EMPTY STATE === */
+    .empty-state-box {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state-box .empty-icon { font-size: 2.2rem; margin-bottom: 12px; opacity: .6 }
+    .empty-state-box h4 { margin: 0 0 6px; font-size: 1rem; color: var(--muted-strong) }
+    .empty-state-box p { margin: 0; font-size: .84rem; line-height: 1.5 }
+
+    /* === MOBILE SELECT === */
+    .mobile-select-wrap { display: none }
+    .mobile-select-label {
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 4px;
+      display: block;
+      font-weight: 600;
+    }
+    .mobile-meeting-select {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: .9rem;
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23adc0e4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    .mobile-meeting-select option { background: #0d1a35; color: var(--text) }
+
+    /* === ANIMATIONS === */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px) }
+      to { opacity: 1; transform: translateY(0) }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0 }
+      to { opacity: 1 }
+    }
+    .brief-sec {
+      animation: slideUp .4s cubic-bezier(.2,.72,.2,1) both;
+    }
+    .brief-sec:nth-child(2) { animation-delay: .05s }
+    .brief-sec:nth-child(3) { animation-delay: .1s }
+    .brief-sec:nth-child(4) { animation-delay: .15s }
+    .brief-sec:nth-child(5) { animation-delay: .2s }
+    .brief-sec:nth-child(6) { animation-delay: .25s }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 1140px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        min-height: unset;
+        position: static;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .checklist-wrap {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .sidebar {
+        min-height: unset;
+        position: static;
+        max-height: none;
+        padding: 14px;
+        gap: 10px;
+        border-radius: var(--radius-md);
+      }
+      .sidebar .title { font-size: 1.1rem; margin: 0 }
+      .sidebar .subtitle { display: none }
+      .timeline-panel { display: none }
+      .mobile-select-wrap { display: block }
+      .legend { display: none }
+      .next-up { display: none }
+      .meetings {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .meetings .meeting-card {
+        min-width: 200px;
+        flex-shrink: 0;
+        padding: 10px;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .brief-wrap, .checklist-wrap {
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+      .metric-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .metric-card { padding: 10px 14px }
+      .metric-num { font-size: 1.4rem }
+      .brief-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .brief-header h3 { font-size: 1.1rem }
+      .brief-sub { gap: 6px }
+      .doc-chip { font-size: .72rem; padding: 3px 7px }
+      .brief-actions { align-items: flex-start; gap: 8px }
+      .brief-sec { padding: 0 }
+      .brief-sec p, .brief-sec li { font-size: .88rem }
+      .ctx-card { padding: 12px 14px }
+      .volume-banner { padding: 10px 14px }
+      .checklist-wrap { padding: 14px }
+      .checklist-wrap h3 { font-size: .95rem; margin-top: 0 }
+      .checklist-wrap > p { font-size: .78rem }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 8px }
+      .shell { gap: 8px }
+      .sidebar {
+        padding: 12px;
+        gap: 8px;
+        border-radius: 14px;
+      }
+      .sidebar .title { font-size: 1rem }
+      .sidebar > a { display: none }
+      .meetings { display: none }
+      .mobile-select-wrap { display: block }
+      .bottom-grid { gap: 8px }
+      .brief-wrap {
+        padding: 14px;
+        border-radius: 14px;
+      }
+      .checklist-wrap {
+        padding: 12px;
+        border-radius: 14px;
+      }
+      .metric-row { grid-template-columns: repeat(2, 1fr); gap: 6px }
+      .metric-card { padding: 8px 10px; border-radius: 10px }
+      .metric-num { font-size: 1.25rem }
+      .metric-label { font-size: .68rem }
+      .brief-header h3 { font-size: 1.05rem }
+      .sec-head { font-size: .72rem; margin-bottom: 8px; padding-bottom: 5px }
+      .ctx-card { padding: 10px 12px; border-radius: 10px }
+      .ctx-card h4 { font-size: .76rem }
+      .ctx-card p, .ctx-card li { font-size: .82rem }
+      .volume-banner { padding: 8px 12px; border-radius: 10px }
+      .volume-banner-text { font-size: .82rem }
+      .brief-sec p { font-size: .86rem }
+      .brief-sec li { font-size: .84rem }
+      .brief-list { padding-left: 16px }
+      .empty-state-box { padding: 24px 16px }
+      .empty-state-box .empty-icon { font-size: 1.8rem }
+      .meeting-top { flex-direction: column }
+      .meeting-time { text-align: left }
+    }
+
+    /* 640px consolidated into 768px + 480px breakpoints */
+
+    @media print {
+      body {
+        background: white !important;
+        color: #1a1a1a !important;
+        padding: 20px !important;
+      }
+      .shell { display: block !important }
+      .sidebar, .timeline-panel, .checklist-wrap, .print-btn, .refresh-btn,
+      .freshness, .mobile-meeting-select, .legend, .status-row { display: none !important }
+      .main { display: block !important }
+      .bottom-grid { display: block !important }
+      .brief-wrap {
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+      .glass { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important }
+      .brief-header h3 { color: #1a1a1a !important }
+      .brief-sub, .doc-chip { color: #555 !important; border-color: #ccc !important; background: #f5f5f5 !important }
+      .sec-head, .ctx-card h4 { color: #333 !important; border-color: #ddd !important }
+      .ctx-card { border-color: #ddd !important; background: #fafafa !important }
+      .metric-card { border-color: #ddd !important; background: #fafafa !important }
+      .volume-banner { background: #fff3f3 !important; border-color: #fca5a5 !important }
+      .brief-sec h4, .brief-sec p, .brief-sec li { color: #333 !important }
+      * { animation: none !important }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar glass">
+      <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:2px;-webkit-tap-highlight-color:transparent">
+        <span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#7da5ff,#8f9bff);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span>
+        <span style="font-size:12px;font-weight:600;color:#96aed8;letter-spacing:0.3px">ehad.ai</span>
+      </a>
+      <h1 class="title">Meeting Prep Autopilot</h1>
+      <p class="subtitle">MMHC CEO dashboard with weekly context and fresh, meeting-specific prep</p>
+      <div class="legend" id="legend"></div>
+      <section class="next-up" id="nextUp" aria-live="polite"></section>
+      <div id="mobileSelectWrap" class="mobile-select-wrap">
+        <label for="mobileMeetingSelect" class="mobile-select-label" id="mobileSelectLabel">Select Meeting</label>
+        <select class="mobile-meeting-select" id="mobileMeetingSelect" aria-label="Select meeting"></select>
+      </div>
+      <section class="meetings" id="meetingList" aria-label="Meeting list"></section>
+      <div class="status-row" id="statusRow"></div>
+    </aside>
+
+    <main class="main">
+      <section class="timeline-panel glass">
+        <div class="panel-head">
+          <div>
+            <h2>Weekly Timeline</h2>
+            <p>Seven fixed ET day rows with all-day banners and overlap-safe lanes</p>
+          </div>
+          <div class="today-chip" id="todayChip"></div>
+        </div>
+        <div class="timeline">
+          <div class="time-axis" id="timeline"></div>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="brief-wrap glass">
+          <div class="brief panel-animate" id="brief"></div>
+        </article>
+
+        <!-- Checklist removed: redundant with talking points and agenda -->
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CHECKLIST_STORAGE_KEY = 'meetingPrepChecklist.v2';
+    const REFRESH_MS = 5 * 60 * 1000;
+    const COUNTDOWN_MS = 60 * 1000;
+
+    const TYPE_META = {
+      '1:1': { label: '1:1', color: 'var(--one-on-one)' },
+      Team: { label: 'Team', color: 'var(--team)' },
+      External: { label: 'External', color: 'var(--external)' },
+      Internal: { label: 'Internal', color: 'var(--internal)' },
+      Board: { label: 'Board', color: 'var(--board)' },
+      Personal: { label: 'Personal', color: 'var(--personal)' }
+    };
+
+    const formatterCache = new Map();
+    const state = {
+      timezone: 'America/New_York',
+      todayDateKey: '',
+      meetings: [],
+      meetingMap: new Map(),
+      details: new Map(),
+      detailRequests: new Map(),
+      selectedId: null,
+      checks: loadChecks(),
+      now: new Date(),
+      source: 'loading',
+      lastError: null
+    };
+
+    function getFormatter(timeZone, options) {
+      const key = `${timeZone}:${JSON.stringify(options)}`;
+      if (!formatterCache.has(key)) {
+        formatterCache.set(key, new Intl.DateTimeFormat('en-US', { timeZone, ...options }));
+      }
+      return formatterCache.get(key);
+    }
+
+    function getDatePartsInZone(date, timeZone) {
+      const parts = getFormatter(timeZone, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(date);
+
+      const values = {};
+      for (const part of parts) {
+        if (part.type !== 'literal') {
+          values[part.type] = part.value;
+        }
+      }
+
+      return {
+        year: Number(values.year),
+        month: Number(values.month),
+        day: Number(values.day),
+        hour: Number(values.hour),
+        minute: Number(values.minute),
+        second: Number(values.second)
+      };
+    }
+
+    function getCurrentDateKey() {
+      const parts = getDatePartsInZone(state.now, state.timezone);
+      return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(dateKey) {
+      const match = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) {
+        return null;
+      }
+
+      return {
+        year: Number(match[1]),
+        month: Number(match[2]),
+        day: Number(match[3])
+      };
+    }
+
+    function addDaysToDateKey(dateKey, days) {
+      const parts = parseDateKey(dateKey);
+      if (!parts) {
+        return dateKey;
+      }
+      const utcDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days));
+      return `${utcDate.getUTCFullYear()}-${String(utcDate.getUTCMonth() + 1).padStart(2, '0')}-${String(utcDate.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function compareDateKeys(left, right) {
+      return String(left || '').localeCompare(String(right || ''));
+    }
+
+    function formatDateKey(dateKey, options) {
+      const parts = parseDateKey(dateKey);
+      if (!parts) {
+        return dateKey;
+      }
+      const noonUtc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0));
+      return getFormatter(state.timezone, options).format(noonUtc);
+    }
+
+    function formatMeetingTime(meeting) {
+      if (meeting.isAllDay) {
+        return 'All day';
+      }
+      return `${formatIsoTime(meeting.start)}-${formatIsoTime(meeting.end)}`;
+    }
+
+    function formatIsoTime(iso) {
+      return getFormatter(state.timezone, {
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(new Date(iso));
+    }
+
+    function formatFreshness(iso) {
+      if (!iso) {
+        return 'No freshness metadata';
+      }
+      const date = new Date(iso);
+      const nowKey = getCurrentDateKey();
+      const generatedKey = getDatePartsInZone(date, state.timezone);
+      const generatedDateKey = `${generatedKey.year}-${String(generatedKey.month).padStart(2, '0')}-${String(generatedKey.day).padStart(2, '0')}`;
+      const dayLabel = generatedDateKey === nowKey ? 'Updated today' : `Updated ${formatDateKey(generatedDateKey, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      const timeLabel = getFormatter(state.timezone, {
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(date);
+      return `${dayLabel} at ${timeLabel}`;
+    }
+
+    function formatCountdown(meeting) {
+      const startMs = new Date(meeting.start).getTime();
+      const deltaMs = startMs - state.now.getTime();
+      if (Number.isNaN(deltaMs)) {
+        return '';
+      }
+      if (deltaMs <= 0) {
+        const endMs = new Date(meeting.end).getTime();
+        if (!Number.isNaN(endMs) && endMs > state.now.getTime()) {
+          return 'In progress';
+        }
+        return '';
+      }
+
+      const totalMinutes = Math.round(deltaMs / 60000);
+      if (totalMinutes < 60) {
+        return `Starts in ${totalMinutes}m`;
+      }
+
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours < 24) {
+        return minutes ? `Starts in ${hours}h ${minutes}m` : `Starts in ${hours}h`;
+      }
+      const days = Math.floor(hours / 24);
+      const remHours = hours % 24;
+      return remHours ? `Starts in ${days}d ${remHours}h` : `Starts in ${days}d`;
+    }
+
+    function getTypeMeta(type) {
+      return TYPE_META[type] || TYPE_META.Internal;
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    function loadChecks() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY)) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveChecks() {
+      localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state.checks));
+    }
+
+    function getChecklistKey(item) {
+      return String(item || '').trim().toLowerCase();
+    }
+
+    function ensureChecklistShape(meetingId, checklistItems) {
+      if (!state.checks[meetingId]) {
+        state.checks[meetingId] = {};
+      }
+      checklistItems.forEach((item) => {
+        const key = getChecklistKey(item);
+        if (typeof state.checks[meetingId][key] !== 'boolean') {
+          state.checks[meetingId][key] = false;
+        }
+      });
+    }
+
+    function getNextUpcomingMeeting() {
+      const nowMs = state.now.getTime();
+      return state.meetings.find((meeting) => new Date(meeting.end).getTime() >= nowMs) || null;
+    }
+
+    function getWeekKeys() {
+      const startKey = state.todayDateKey || getCurrentDateKey();
+      return Array.from({ length: 7 }, (_, index) => addDaysToDateKey(startKey, index));
+    }
+
+    function buildWeekRows() {
+      const weekKeys = getWeekKeys();
+      return weekKeys.map((dateKey) => {
+        const allDayEvents = [];
+        const timedEvents = [];
+
+        state.meetings.forEach((meeting) => {
+          if (meeting.isAllDay) {
+            const inRange =
+              compareDateKeys(dateKey, meeting.startDateKey) >= 0 &&
+              compareDateKeys(dateKey, meeting.endDateKeyExclusive) < 0;
+            if (inRange) {
+              allDayEvents.push(meeting);
+            }
+            return;
+          }
+
+          const segment = getSegmentForDate(meeting, dateKey);
+          if (segment) {
+            timedEvents.push(segment);
+          }
+        });
+
+        return {
+          dateKey,
+          isToday: dateKey === (state.todayDateKey || getCurrentDateKey()),
+          allDayEvents,
+          timedEvents
+        };
+      });
+    }
+
+    function getSegmentForDate(meeting, dateKey) {
+      const startKey = meeting.startDateKey;
+      const endKey = meeting.endDateKey;
+      if (!startKey || !endKey) {
+        return null;
+      }
+
+      if (startKey === endKey) {
+        if (dateKey !== startKey) {
+          return null;
+        }
+        return {
+          id: `${meeting.id}:${dateKey}`,
+          meetingId: meeting.id,
+          title: meeting.title,
+          type: meeting.type,
+          startMinute: meeting.startMinuteOfDay,
+          endMinute: Math.max(meeting.endMinuteOfDay, meeting.startMinuteOfDay + 1),
+          continuesFromPrev: false,
+          continuesToNext: false,
+          sourceMeeting: meeting
+        };
+      }
+
+      if (compareDateKeys(dateKey, startKey) < 0 || compareDateKeys(dateKey, endKey) > 0) {
+        return null;
+      }
+
+      if (dateKey === startKey) {
+        return {
+          id: `${meeting.id}:${dateKey}`,
+          meetingId: meeting.id,
+          title: meeting.title,
+          type: meeting.type,
+          startMinute: meeting.startMinuteOfDay,
+          endMinute: 1440,
+          continuesFromPrev: false,
+          continuesToNext: true,
+          sourceMeeting: meeting
+        };
+      }
+
+      if (dateKey === endKey) {
+        if (meeting.endMinuteOfDay === 0) {
+          return null;
+        }
+        return {
+          id: `${meeting.id}:${dateKey}`,
+          meetingId: meeting.id,
+          title: meeting.title,
+          type: meeting.type,
+          startMinute: 0,
+          endMinute: meeting.endMinuteOfDay,
+          continuesFromPrev: true,
+          continuesToNext: false,
+          sourceMeeting: meeting
+        };
+      }
+
+      return {
+        id: `${meeting.id}:${dateKey}`,
+        meetingId: meeting.id,
+        title: meeting.title,
+        type: meeting.type,
+        startMinute: 0,
+        endMinute: 1440,
+        continuesFromPrev: true,
+        continuesToNext: true,
+        sourceMeeting: meeting
+      };
+    }
+
+    function assignLanes(events, spanMinutes) {
+      const minimumVisualMinutes = Math.max(30, Math.round(spanMinutes * 0.07));
+      const sorted = [...events].sort((left, right) => left.startMinute - right.startMinute);
+      const laneEnds = [];
+      const laneMap = new Map();
+
+      sorted.forEach((event) => {
+        const visualEnd = Math.max(event.endMinute, event.startMinute + minimumVisualMinutes);
+        let placedLane = -1;
+
+        for (let laneIndex = 0; laneIndex < laneEnds.length; laneIndex += 1) {
+          if (event.startMinute >= laneEnds[laneIndex]) {
+            placedLane = laneIndex;
+            laneEnds[laneIndex] = visualEnd;
+            break;
+          }
+        }
+
+        if (placedLane === -1) {
+          placedLane = laneEnds.length;
+          laneEnds.push(visualEnd);
+        }
+
+        laneMap.set(event.id, placedLane);
+      });
+
+      return {
+        laneMap,
+        laneCount: laneEnds.length || 1
+      };
+    }
+
+    function renderLegend() {
+      const container = document.getElementById('legend');
+      container.innerHTML = Object.keys(TYPE_META)
+        .map((key) => {
+          const type = TYPE_META[key];
+          return `<span class="pill"><span class="type-dot" style="--accent:${type.color};background:${type.color}"></span>${escapeHtml(type.label)}</span>`;
+        })
+        .join('');
+    }
+
+    function renderNextUp() {
+      const container = document.getElementById('nextUp');
+      const nextMeeting = getNextUpcomingMeeting();
+      if (!nextMeeting) {
+        container.innerHTML = `
+          <span class="next-up-label">Week in View</span>
+          <h2>No upcoming meetings</h2>
+          <p>The timeline is still showing the next seven ET days, including empty rows.</p>
+        `;
+        return;
+      }
+
+      const type = getTypeMeta(nextMeeting.type);
+      const countdown = formatCountdown(nextMeeting);
+      container.innerHTML = `
+        <span class="next-up-label">Next Up</span>
+        <h2>${escapeHtml(nextMeeting.title)}</h2>
+        <p>${escapeHtml(formatDateKey(nextMeeting.startDateKey, { weekday: 'long', month: 'long', day: 'numeric' }))} at ${escapeHtml(formatMeetingTime(nextMeeting))}</p>
+        <strong>${escapeHtml(type.label)}${countdown ? ` - ${escapeHtml(countdown)}` : ''}</strong>
+      `;
+    }
+
+    function renderStatusRow() {
+      const container = document.getElementById('statusRow');
+      const sourceText = state.source === 'fallback' ? 'Showing fallback data because calendar fetch failed.' : 'Auto-refreshing meetings every 5 minutes.';
+      const errorText = state.lastError ? ` Last issue: ${state.lastError}` : '';
+      container.textContent = `${sourceText}${errorText}`;
+    }
+
+    function renderMeetingList() {
+      const container = document.getElementById('meetingList');
+      const nextMeeting = getNextUpcomingMeeting();
+
+      container.innerHTML = state.meetings.map((meeting) => {
+        const type = getTypeMeta(meeting.type);
+        const active = state.selectedId === meeting.id ? 'active' : '';
+        const nextClass = nextMeeting && nextMeeting.id === meeting.id ? 'next' : '';
+        const countdown = nextMeeting && nextMeeting.id === meeting.id ? formatCountdown(meeting) : '';
+        return `
+          <article class="meeting-card ${active} ${nextClass}" data-meeting-id="${escapeAttr(meeting.id)}" role="button" tabindex="0" aria-label="${escapeAttr(meeting.title)}">
+            <div class="meeting-top">
+              <h3 class="meeting-title">${escapeHtml(meeting.title)}</h3>
+              <span class="meeting-time">${escapeHtml(formatMeetingTime(meeting))}</span>
+            </div>
+            <div class="meeting-meta">
+              <span class="tag"><span class="type-dot" style="--accent:${type.color};background:${type.color}"></span>${escapeHtml(type.label)}</span>
+              <span class="meta-owner">
+                <span>${escapeHtml(formatDateKey(meeting.startDateKey, { weekday: 'short', month: 'short', day: 'numeric' }))}</span>
+                ${countdown ? `<span class="countdown">${escapeHtml(countdown)}</span>` : ''}
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.meeting-card').forEach((card) => {
+        const select = () => selectMeeting(card.dataset.meetingId);
+        card.addEventListener('click', select);
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            select();
+          }
+        });
+      });
+
+      // Mobile dropdown sync
+      const mobileSelect = document.getElementById('mobileMeetingSelect');
+      const mobileWrap = document.getElementById('mobileSelectWrap');
+      const mobileLabel = document.getElementById('mobileSelectLabel');
+      if (mobileSelect) {
+        mobileSelect.innerHTML = state.meetings.map((meeting) => {
+          const type = getTypeMeta(meeting.type);
+          const dateLabel = formatDateKey(meeting.startDateKey, { weekday: 'short', month: 'short', day: 'numeric' });
+          const timeLabel = formatMeetingTime(meeting);
+          const selected = state.selectedId === meeting.id ? ' selected' : '';
+          return '<option value="' + escapeAttr(meeting.id) + '"' + selected + '>' + escapeHtml(type.label) + ' · ' + escapeHtml(meeting.title) + ' — ' + escapeHtml(dateLabel) + ' ' + escapeHtml(timeLabel) + '</option>';
+        }).join('');
+        mobileSelect.onchange = function() { selectMeeting(this.value); };
+        if (mobileLabel) mobileLabel.textContent = 'Select Meeting (' + state.meetings.length + ' this week)';
+      }
+    }
+
+    function renderTimeline() {
+      const timeline = document.getElementById('timeline');
+      const rows = buildWeekRows();
+
+      const timedSegments = rows.flatMap((row) => row.timedEvents);
+      let minMinute = 24 * 60;
+      let maxMinute = 0;
+
+      timedSegments.forEach((event) => {
+        minMinute = Math.min(minMinute, event.startMinute);
+        maxMinute = Math.max(maxMinute, event.endMinute);
+      });
+
+      if (!timedSegments.length) {
+        minMinute = 8 * 60;
+        maxMinute = 18 * 60;
+      } else {
+        minMinute = Math.max(0, (Math.floor(minMinute / 60) - 1) * 60);
+        maxMinute = Math.min(24 * 60, (Math.ceil(maxMinute / 60) + 1) * 60);
+      }
+
+      const spanMinutes = Math.max(60, maxMinute - minMinute);
+      const hourMarks = [];
+      for (let minute = minMinute; minute <= maxMinute; minute += 60) {
+        hourMarks.push(minute);
+      }
+      if (hourMarks[hourMarks.length - 1] !== maxMinute) {
+        hourMarks.push(maxMinute);
+      }
+
+      const hourLabels = `
+        <div class="hour-labels" style="grid-template-columns: var(--row-label-width) repeat(${hourMarks.length}, 1fr);">
+          <span></span>
+          ${hourMarks.map((minute) => {
+            const hours = Math.floor(minute / 60);
+            const remainder = minute % 60;
+            const date = new Date(Date.UTC(2026, 0, 1, hours, remainder, 0));
+            const label = new Intl.DateTimeFormat('en-US', { hour: 'numeric', timeZone: 'UTC' }).format(date);
+            return `<span>${escapeHtml(label)}</span>`;
+          }).join('')}
+        </div>
+      `;
+
+      const rowsMarkup = rows.map((row) => {
+        const { laneMap, laneCount } = assignLanes(row.timedEvents, spanMinutes);
+        const timedHeight = row.timedEvents.length
+          ? (laneCount * 44) + ((laneCount - 1) * 6)
+          : 52;
+        const rowHeight = Math.max(74, timedHeight + (row.allDayEvents.length ? 34 : 0) + 12);
+
+        const allDayMarkup = row.allDayEvents.length
+          ? `<div class="all-day-stack">${row.allDayEvents.map((meeting) => {
+            const type = getTypeMeta(meeting.type);
+            return `
+              <button
+                type="button"
+                class="all-day-chip"
+                data-meeting-id="${escapeAttr(meeting.id)}"
+                title="${escapeAttr(meeting.title)}"
+              >
+                <strong>All Day</strong>
+                <span class="type-dot" style="--accent:${type.color};background:${type.color}"></span>
+                <span>${escapeHtml(meeting.title)}</span>
+              </button>
+            `;
+          }).join('')}</div>`
+          : '';
+
+        const timedMarkup = row.timedEvents.length
+          ? row.timedEvents
+              .sort((left, right) => left.startMinute - right.startMinute)
+              .map((event) => {
+                const meeting = state.meetingMap.get(event.meetingId);
+                const type = getTypeMeta(event.type);
+                const lane = laneMap.get(event.id) || 0;
+                const left = ((event.startMinute - minMinute) / spanMinutes) * 100;
+                const width = ((event.endMinute - event.startMinute) / spanMinutes) * 100;
+                const top = lane * (44 + 6);
+                return `
+                  <button
+                    type="button"
+                    class="event"
+                    data-meeting-id="${escapeAttr(event.meetingId)}"
+                    title="${escapeAttr(meeting.title)}"
+                    style="left:${left}%;width:${Math.max(width, 7)}%;top:${top}px;--event-color:${type.color}"
+                  >
+                    <strong>${escapeHtml(meeting.title)}</strong>
+                    <small>${escapeHtml(formatMeetingTime(meeting))}</small>
+                  </button>
+                `;
+              }).join('')
+          : '<div class="empty-day">No timed meetings on this day.</div>';
+
+        return `
+          <div class="row ${row.isToday ? 'today' : ''}" style="height:${rowHeight}px">
+            <div class="day-label">
+              <strong>${escapeHtml(formatDateKey(row.dateKey, { weekday: 'short' }))}</strong>
+              <small>${escapeHtml(formatDateKey(row.dateKey, { month: 'short', day: 'numeric' }))}${row.isToday ? ' - TODAY' : ''}</small>
+            </div>
+            <div class="day-track">
+              ${allDayMarkup}
+              <div class="timed-layer" style="height:${timedHeight}px">${timedMarkup}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      timeline.innerHTML = `${hourLabels}<div class="rows">${rowsMarkup}</div>`;
+      document.getElementById('todayChip').textContent = `Today: ${formatDateKey(state.todayDateKey || getCurrentDateKey(), { weekday: 'long', month: 'long', day: 'numeric' })}`;
+
+      timeline.querySelectorAll('[data-meeting-id]').forEach((element) => {
+        element.addEventListener('click', () => selectMeeting(element.dataset.meetingId));
+      });
+    }
+
+    function getSelectedMeeting() {
+      return state.meetingMap.get(state.selectedId) || null;
+    }
+
+    function renderMetricCards(ctx) {
+      if (!ctx) return '';
+      var cards = [];
+      if (ctx.openItems && ctx.openItems.total > 0) {
+        cards.push('<div class="metric-card" style="--metric-color:#7da5ff;cursor:pointer" onclick="var el=document.getElementById(\'ctx-open-items\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><div class="metric-num">' + ctx.openItems.total + '</div><div class="metric-label">Open Items</div></div>');
+      }
+      if (ctx.fromLastMeeting && ctx.fromLastMeeting.total > 0) {
+        cards.push('<div class="metric-card" style="--metric-color:#43d7a5;cursor:pointer" onclick="var el=document.getElementById(\'ctx-since-last\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><div class="metric-num">' + ctx.fromLastMeeting.total + '</div><div class="metric-label">From Last Meeting</div></div>');
+      }
+      if (ctx.overdueItems && ctx.overdueItems.total > 0) {
+        cards.push('<div class="metric-card" style="--metric-color:#ef4444;cursor:pointer" onclick="var el=document.getElementById(\'ctx-overdue\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><div class="metric-num">' + ctx.overdueItems.total + '</div><div class="metric-label">Overdue</div></div>');
+      }
+      if (ctx.staleItems && ctx.staleItems.total > 0) {
+        var staleLabel = ctx.staleItems.stuckCount > 0 ? ctx.staleItems.stuckCount + ' Stuck &gt;30d' : 'Stale / No Date';
+        cards.push('<div class="metric-card" style="--metric-color:#f59e0b;cursor:pointer" onclick="var el=document.getElementById(\'ctx-stale\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><div class="metric-num">' + ctx.staleItems.total + '</div><div class="metric-label">' + staleLabel + '</div></div>');
+      }
+      if (!cards.length) return '';
+      return '<div class="metric-row">' + cards.join('') + '</div>';
+    }
+
+    function renderVolumeBanner(ctx) {
+      if (!ctx || !ctx.volumeAlert) return '';
+      return '<div class="volume-banner"><span class="volume-banner-icon">🔴</span><span class="volume-banner-text"><span class="volume-banner-count">' + ctx.volumeAlert.total + ' open items</span> — ' + escapeHtml(ctx.volumeAlert.message) + '</span></div>';
+    }
+
+    function formatTalkingPoint(text) {
+      if (text.startsWith('🔴 ')) return '<span class="alert-chip red">🔴 ALERT</span>' + escapeHtml(text.substring(2));
+      if (text.startsWith('🟠 ')) return '<span class="alert-chip amber">🟠 TRIAGE</span>' + escapeHtml(text.substring(2));
+      if (text.startsWith('⚠️ ')) return '<span class="alert-chip red">⚠️ OVERDUE</span>' + escapeHtml(text.substring(3));
+      if (text.startsWith('Follow up on:')) return '<span class="alert-chip blue">↩ FOLLOW UP</span>' + escapeHtml(text);
+      return escapeHtml(text);
+    }
+
+    function getFreshnessDot(generatedAt) {
+      if (!generatedAt) return '<span class="freshness-dot stale"></span>Stale';
+      var ageMs = Date.now() - new Date(generatedAt).getTime();
+      if (ageMs < 30 * 60 * 1000) return '<span class="freshness-dot fresh"></span>Fresh';
+      if (ageMs < 60 * 60 * 1000) return '<span class="freshness-dot aging"></span>Aging';
+      return '<span class="freshness-dot stale"></span>Stale';
+    }
+
+    function formatSheetFreshness(sheetLastFetchedAt) {
+      if (!sheetLastFetchedAt) return '';
+      var ageMs = Date.now() - new Date(sheetLastFetchedAt).getTime();
+      var mins = Math.floor(ageMs / 60000);
+      var label = mins < 1 ? 'just now' : mins + 'm ago';
+      var dot = mins < 30 ? 'fresh' : mins < 60 ? 'aging' : 'stale';
+      return ' · <span class="freshness-dot ' + dot + '"></span>Sheets ' + label;
+    }
+
+    function renderContextSection(detail) {
+      var ctx = detail && detail.context;
+      if (!ctx) return '';
+
+      var html = '';
+
+      // Overdue Items (red)
+      if (ctx.overdueItems && ctx.overdueItems.total > 0) {
+        html += '<div class="ctx-card" id="ctx-overdue" style="--ctx-color:#ef4444">';
+        html += '<h4>⚠️ Overdue Items (' + ctx.overdueItems.total + ')</h4>';
+        html += '<ul>';
+        ctx.overdueItems.items.forEach(function(item) {
+          html += '<li><strong style="color:#fff">' + escapeHtml(item.owner || '') + ':</strong> ' + escapeHtml(item.item.substring(0, 80)) + (item.dueDate ? ' <em style="color:#fca5a5;font-size:.78rem;font-style:normal;font-weight:600">(due ' + escapeHtml(item.dueDate) + ')</em>' : '') + '</li>';
+        });
+        html += '</ul>';
+        if (ctx.overdueItems.total > 5) html += '<p style="font-size:.78rem"><a href="https://docs.google.com/spreadsheets/d/1aWQ9N8bJHAR9ZecxNOoEC9CqLvaIWfH5Z0M6v4Bs-TI" target="_blank" rel="noopener" style="color:#fca5a5;text-decoration:underline">→ ' + (ctx.overdueItems.total - 5) + ' more overdue — open Action Tracker</a></p>';
+        html += '</div>';
+      }
+
+      // Stale Items (amber) — two tiers: aging (7-30d) and stuck (>30d)
+      if (ctx.staleItems && ctx.staleItems.total > 0) {
+        html += '<div class="ctx-card" id="ctx-stale" style="--ctx-color:#f59e0b">';
+        var staleHeading = '🟠 Undated Items Aging (' + ctx.staleItems.total + ')';
+        if (ctx.staleItems.stuckCount > 0) staleHeading += ' — <span style="color:#ef4444;font-weight:700">' + ctx.staleItems.stuckCount + ' stuck >30d</span>';
+        html += '<h4>' + staleHeading + '</h4>';
+        html += '<p>Open items with no due date — need a deadline set or closure.</p>';
+        html += '<ul>';
+        ctx.staleItems.items.forEach(function(item) {
+          var ageColor = item.tier === 'stuck' ? '#fca5a5' : '#fde68a';
+          html += '<li><strong style="color:#fff">' + escapeHtml(item.owner || '') + ':</strong> ' + escapeHtml(item.item.substring(0, 80)) + ' <em style="color:' + ageColor + ';font-size:.78rem;font-style:normal;font-weight:600">(' + item.ageDays + 'd' + (item.tier === 'stuck' ? ' — stuck' : '') + ')</em></li>';
+        });
+        html += '</ul>';
+        if (ctx.staleItems.total > 5) html += '<p style="font-size:.78rem"><a href="https://docs.google.com/spreadsheets/d/1aWQ9N8bJHAR9ZecxNOoEC9CqLvaIWfH5Z0M6v4Bs-TI" target="_blank" rel="noopener" style="color:#fbbf24;text-decoration:underline">→ ' + (ctx.staleItems.total - 5) + ' more undated items — open Action Tracker</a></p>';
+        html += '</div>';
+      }
+
+      if (!ctx.sheetAvailable) return html;
+
+      // Since Last Time (green)
+      if (ctx.lastMeeting) {
+        var lm = ctx.lastMeeting;
+        html += '<div class="ctx-card" id="ctx-since-last" style="--ctx-color:#43d7a5">';
+        html += '<h4>Since Last Time</h4>';
+        html += '<p style="color:#eef4ff">Last met <strong style="color:#8fffda">' + escapeHtml(lm.date || '') + '</strong> — ' + escapeHtml(lm.duration || '') + ', ' + lm.totalItems + ' action items</p>';
+        if (ctx.fromLastMeeting && ctx.fromLastMeeting.total > 0) {
+          html += '<p style="font-size:.82rem">' + ctx.fromLastMeeting.total + ' items still open from that meeting:</p>';
+          var showCount = Math.min(ctx.fromLastMeeting.items.length, 5);
+          html += '<ul id="fromLastList">';
+          ctx.fromLastMeeting.items.forEach(function(item, i) {
+            var hidden = i >= showCount ? ' style="display:none" data-extra="1"' : '';
+            html += '<li' + hidden + '>' + escapeHtml(item.item.substring(0, 90)) + (item.item.length > 90 ? '…' : '') + '</li>';
+          });
+          html += '</ul>';
+          if (ctx.fromLastMeeting.total > showCount) {
+            html += '<button class="ctx-expand-btn" onclick="this.previousElementSibling.querySelectorAll(\'[data-extra]\').forEach(function(el){el.style.display=\'\'});this.remove()">Show all ' + ctx.fromLastMeeting.total + ' items →</button>';
+          }
+        }
+        html += '</div>';
+      }
+
+      // Open Action Items (blue)
+      if (ctx.openItems && ctx.openItems.total > 0) {
+        html += '<div class="ctx-card" id="ctx-open-items" style="--ctx-color:#7da5ff">';
+        html += '<h4>Open Action Items (' + ctx.openItems.total + ' actionable' + (ctx.openItems.observationCount > 0 ? ', ' + ctx.openItems.observationCount + ' meeting notes filtered' : '') + ')</h4>';
+        html += '<ul>';
+        ctx.openItems.items.forEach(function(item) {
+          html += '<li><strong style="color:#fff">' + escapeHtml(item.owner || '') + ':</strong> ' + escapeHtml(item.item.substring(0, 85)) + (item.item.length > 85 ? '…' : '') + '</li>';
+        });
+        html += '</ul>';
+        if (ctx.openItems.total > 8) html += '<p style="font-size:.78rem"><a href="https://docs.google.com/spreadsheets/d/1aWQ9N8bJHAR9ZecxNOoEC9CqLvaIWfH5Z0M6v4Bs-TI" target="_blank" rel="noopener" style="color:#96aed8;text-decoration:underline">→ ' + (ctx.openItems.total - 8) + ' more items — open Action Tracker</a></p>';
+        html += '</div>';
+      }
+
+      // Recent Slack Activity (purple)
+      if (ctx.slackThreads && ctx.slackThreads.total > 0) {
+        html += '<div class="ctx-card" style="--ctx-color:#a855f7">';
+        html += '<h4>💬 Recent Slack Activity (' + ctx.slackThreads.total + ')</h4>';
+        html += '<ul>';
+        ctx.slackThreads.items.forEach(function(item) {
+          var ago = '';
+          if (item.timestamp) {
+            var ms = Date.now() - new Date(item.timestamp).getTime();
+            var hours = Math.floor(ms / 3600000);
+            if (hours < 24) ago = hours + 'h ago';
+            else ago = Math.floor(hours / 24) + 'd ago';
+          }
+          var preview = item.text.length > 100 ? item.text.substring(0, 100) + '…' : item.text;
+          html += '<li>';
+          if (item.channel) html += '<span style="color:#c084fc;font-size:.78rem">#' + escapeHtml(item.channel) + '</span> ';
+          html += '<strong>' + escapeHtml(item.author) + ':</strong> ' + escapeHtml(preview);
+          if (ago) html += ' <span style="color:#71717a;font-size:.75rem">(' + ago + ')</span>';
+          html += '</li>';
+        });
+        html += '</ul>';
+        html += '</div>';
+      }
+
+      return html;
+    }
+
+    function renderBrief() {
+      const brief = document.getElementById('brief');
+      const meeting = getSelectedMeeting();
+
+      if (!meeting) {
+        brief.innerHTML = '<div class="empty-state-box"><div class="empty-icon">📋</div><h4>Select a meeting</h4><p>Choose a meeting from the sidebar to see your prep brief with real intelligence from your Action Tracker, past meetings, and Slack activity.</p></div>';
+        return;
+      }
+
+      const detail = state.details.get(meeting.id);
+      const type = getTypeMeta(meeting.type);
+
+      if (!detail) {
+        brief.innerHTML = `
+          <header class="brief-header">
+            <div>
+              <h3>${escapeHtml(meeting.title)}</h3>
+              <div class="brief-sub">
+                <span class="doc-chip">${escapeHtml(type.label)}</span>
+                <span class="doc-chip">${escapeHtml(formatDateKey(meeting.startDateKey, { weekday: 'short', month: 'short', day: 'numeric' }))}</span>
+                <span class="doc-chip">${escapeHtml(formatMeetingTime(meeting))}</span>
+              </div>
+            </div>
+          </header>
+          <div class="loading-note" style="animation:fadeIn .5s ease">Loading a fresh, meeting-specific prep brief...</div>
+        `;
+        animatePanel(brief);
+        ensureMeetingDetail(meeting.id).catch((error) => {
+          brief.innerHTML = `<div class="empty-state-box"><div class="empty-icon">⚠️</div><h4>Unable to load prep brief</h4><p>${escapeHtml(error.message || 'Unknown error')}</p></div>`;
+        });
+        return;
+      }
+
+      const prep = detail.prepBrief || {};
+      const freshness = detail.freshness || {};
+      const ctx = detail.context || {};
+      const hasContextData = ctx.sheetAvailable && (
+        (ctx.openItems && ctx.openItems.total > 0) ||
+        (ctx.overdueItems && ctx.overdueItems.total > 0) ||
+        (ctx.staleItems && ctx.staleItems.total > 0) ||
+        ctx.lastMeeting
+      );
+
+      brief.innerHTML = `
+        <header class="brief-header">
+          <div>
+            <h3>${escapeHtml(meeting.title)}</h3>
+            <div class="brief-sub">
+              <span class="doc-chip">${escapeHtml(type.label)}</span>
+              <span class="doc-chip">${escapeHtml(formatDateKey(meeting.startDateKey, { weekday: 'short', month: 'short', day: 'numeric' }))}</span>
+              <span class="doc-chip">${escapeHtml(formatMeetingTime(meeting))}</span>
+              <span class="doc-chip">Lead: ${escapeHtml(meeting.leadLabel || meeting.organizer || 'TBD')}</span>
+              <span class="doc-chip">Prep Domain: ${escapeHtml(prep.domain || 'internal')}</span>
+            </div>
+          </div>
+          <div class="brief-actions">
+            <button type="button" class="print-btn" onclick="window.print()">🖨 Print</button>
+            <button type="button" class="refresh-btn" id="refreshBriefButton">Refresh Brief</button>
+            <div class="freshness">${getFreshnessDot(freshness.generatedAt)} ${escapeHtml(formatFreshness(freshness.generatedAt))}${formatSheetFreshness(freshness.sheetLastFetchedAt)}</div>
+          </div>
+        </header>
+
+        ${renderMetricCards(ctx)}
+        ${renderVolumeBanner(ctx)}
+
+        <section class="brief-sec">
+          <h4 class="sec-head">Executive Objective</h4>
+          <p>${escapeHtml(prep.objective || 'No objective available.')}</p>
+        </section>
+
+        ${renderContextSection(detail)}
+
+        ${!hasContextData ? '<div class="ctx-card" style="--ctx-color:rgba(255,255,255,0.15)"><p style="margin:0;font-size:.82rem;color:var(--muted);font-style:italic">No action tracker data for this meeting. Intelligence cards appear when action items, meeting history, or Slack activity exist for the counterpart.</p></div>' : ''}
+
+        <section class="brief-sec">
+          <h4 class="sec-head">Context Snapshot</h4>
+          <p>${escapeHtml(prep.context || 'No meeting context available.')}</p>
+        </section>
+
+        <section class="brief-sec">
+          <h4 class="sec-head">Priority Talking Points</h4>
+          <ul class="brief-list">${(prep.talkingPoints || []).map((item) => `<li>${formatTalkingPoint(item)}</li>`).join('')}</ul>
+        </section>
+
+        <section class="brief-sec">
+          <h4 class="sec-head">Suggested Agenda</h4>
+          <ul class="brief-list">${(prep.agenda || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        </section>
+
+        <section class="brief-sec">
+          <h4 class="sec-head">Risk To Manage</h4>
+          <p>${escapeHtml(prep.risk || 'No risk summary available.')}</p>
+        </section>
+      `;
+
+      brief.querySelector('#refreshBriefButton')?.addEventListener('click', () => {
+        refreshSelectedMeetingBrief();
+      });
+
+      animatePanel(brief);
+    }
+
+    function renderChecklist() {
+      const list = document.getElementById('checklist');
+      if (!list) return;
+      const meeting = getSelectedMeeting();
+      if (!meeting) {
+        list.innerHTML = '';
+        updateProgress([], meeting?.id);
+        return;
+      }
+
+      const detail = state.details.get(meeting.id);
+      const checklistItems = detail?.prepBrief?.checklist || [];
+      if (!detail) {
+        list.innerHTML = '<li class="empty-state">Checklist will appear once the prep brief loads.</li>';
+        updateProgress([], meeting.id);
+        return;
+      }
+
+      ensureChecklistShape(meeting.id, checklistItems);
+
+      list.innerHTML = checklistItems.map((item, index) => {
+        const key = getChecklistKey(item);
+        const inputId = `${meeting.id}-check-${index}`;
+        const checked = state.checks[meeting.id][key] ? 'checked' : '';
+        return `
+          <li class="check-item">
+            <input id="${escapeAttr(inputId)}" type="checkbox" data-key="${escapeAttr(key)}" ${checked} />
+            <label for="${escapeAttr(inputId)}">${escapeHtml(item)}</label>
+          </li>
+        `;
+      }).join('');
+
+      list.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          state.checks[meeting.id][input.dataset.key] = input.checked;
+          saveChecks();
+          updateProgress(checklistItems, meeting.id);
+        });
+      });
+
+      updateProgress(checklistItems, meeting.id);
+      animatePanel(list);
+    }
+
+    function updateProgress(checklistItems, meetingId) {
+      const checks = state.checks[meetingId] || {};
+      const total = checklistItems.length;
+      const done = checklistItems.filter((item) => checks[getChecklistKey(item)]).length;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      const bar = document.getElementById('progressBar');
+      if (bar) bar.style.width = `${percent}%`;
+    }
+
+    function animatePanel(element) {
+      element.classList.remove('panel-animate');
+      void element.offsetWidth;
+      element.classList.add('panel-animate');
+    }
+
+    async function fetchMeetings() {
+      const response = await fetch('/api/meetings', { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Meetings API failed with ${response.status}`);
+      }
+      return response.json();
+    }
+
+    function getMeetingSignature(meeting) {
+      return [meeting.title, meeting.start, meeting.end, meeting.organizer, meeting.type].join('|');
+    }
+
+    async function refreshMeetings(options = {}) {
+      const data = await fetchMeetings();
+      const previousMap = state.meetingMap;
+      const nextMeetings = (data.meetings || []).slice().sort((left, right) => new Date(left.start) - new Date(right.start));
+      const nextMap = new Map(nextMeetings.map((meeting) => [meeting.id, meeting]));
+
+      state.timezone = data.timezone || state.timezone;
+      state.todayDateKey = data.todayDateKey || getCurrentDateKey();
+      state.source = data.source || 'gog';
+      state.lastError = data.lastError || null;
+      state.meetings = nextMeetings;
+      state.meetingMap = nextMap;
+
+      for (const [meetingId, oldMeeting] of previousMap.entries()) {
+        const nextMeeting = nextMap.get(meetingId);
+        if (!nextMeeting || getMeetingSignature(oldMeeting) !== getMeetingSignature(nextMeeting)) {
+          state.details.delete(meetingId);
+        }
+      }
+
+      if (!state.selectedId || !nextMap.has(state.selectedId)) {
+        state.selectedId = (getNextUpcomingMeeting() || nextMeetings[0] || {}).id || null;
+      }
+
+      renderNextUp();
+      renderMeetingList();
+      renderTimeline();
+      renderBrief();
+      renderChecklist();
+      renderStatusRow();
+
+      if (state.selectedId) {
+        ensureMeetingDetail(state.selectedId).catch(() => {});
+      }
+
+      const nextMeeting = getNextUpcomingMeeting();
+      if (nextMeeting && nextMeeting.id !== state.selectedId) {
+        ensureMeetingDetail(nextMeeting.id).catch(() => {});
+      }
+    }
+
+    async function ensureMeetingDetail(meetingId, options = {}) {
+      if (!meetingId) {
+        return null;
+      }
+      if (!options.forceRefresh && state.details.has(meetingId)) {
+        return state.details.get(meetingId);
+      }
+      if (state.detailRequests.has(meetingId)) {
+        return state.detailRequests.get(meetingId);
+      }
+
+      const request = (async () => {
+        const encodedId = encodeURIComponent(meetingId);
+        const response = options.forceRefresh
+          ? await fetch(`/api/meetings/${encodedId}/refresh`, { method: 'POST', cache: 'no-store' })
+          : await fetch(`/api/meetings/${encodedId}`, { cache: 'no-store' });
+
+        if (!response.ok) {
+          throw new Error(`Prep brief request failed with ${response.status}`);
+        }
+
+        const detail = await response.json();
+        state.details.set(meetingId, detail);
+        if (state.selectedId === meetingId) {
+          renderBrief();
+          renderChecklist();
+        }
+        return detail;
+      })();
+
+      state.detailRequests.set(meetingId, request);
+
+      try {
+        return await request;
+      } finally {
+        state.detailRequests.delete(meetingId);
+      }
+    }
+
+    async function refreshSelectedMeetingBrief() {
+      if (!state.selectedId) {
+        return;
+      }
+      await ensureMeetingDetail(state.selectedId, { forceRefresh: true });
+    }
+
+    function selectMeeting(meetingId) {
+      if (!meetingId || !state.meetingMap.has(meetingId)) {
+        return;
+      }
+      state.selectedId = meetingId;
+      renderMeetingList();
+      renderBrief();
+      renderChecklist();
+      ensureMeetingDetail(meetingId).catch(() => {});
+    }
+
+    async function init() {
+      renderLegend();
+      await refreshMeetings();
+      setInterval(() => {
+        state.now = new Date();
+        state.todayDateKey = getCurrentDateKey();
+        renderNextUp();
+        renderMeetingList();
+        renderTimeline();
+      }, COUNTDOWN_MS);
+
+      setInterval(() => {
+        refreshMeetings().catch((error) => {
+          state.lastError = error.message || 'Refresh failed';
+          renderStatusRow();
+        });
+      }, REFRESH_MS);
+
+      window.addEventListener('focus', () => {
+        state.now = new Date();
+        refreshMeetings().catch(() => {});
+      });
+    }
+
+    init().catch((error) => {
+      document.getElementById('brief').innerHTML = `<div class="error-state">Unable to load dashboard: ${escapeHtml(error.message || 'Unknown error')}</div>`;
+      document.getElementById('statusRow').textContent = `Dashboard failed to load: ${error.message || 'Unknown error'}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+{
+  "skills": [
+    {
+      "name": "agent-deep-research",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "agent-memory-architecture",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "agent-ops-playbook",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "agent-self-reflection",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "api-bug-hunter",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "automation-playbook",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "awwwards-design",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "browser-qa",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "build-planner",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "byterover",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "charts",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "code-factory",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "code-health",
+      "count": 2,
+      "lastUsed": "2026-04-12",
+      "installed": false
+    },
+    {
+      "name": "coding-agent-loops",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "content-repurposing-engine",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "council",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "design-system-generator",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "ehad-platform-deploy",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "email-fortress",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "firefly",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "geo-aeo",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "geo-page-builder",
+      "count": 3,
+      "lastUsed": "2026-04-12",
+      "installed": true
+    },
+    {
+      "name": "google-ads",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-ads-audit",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-ads-intent-map",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-ads-negatives",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-ads-search-terms",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-ads-tracking",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "google-analytics-api",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "homepage-audit",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "mmhc-brand-design",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "mmhc-content-factory",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "mmhc-ops",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "openclaw-update",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "polyclaw",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "polymarket-odds",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "quant-toolbox",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "quora-growth",
+      "count": 1,
+      "lastUsed": "2026-04-12",
+      "installed": true
+    },
+    {
+      "name": "reddit-growth",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "skill-capture",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "take-the-wheel",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "therapist-bio-optimizer",
+      "count": 4,
+      "lastUsed": "2026-04-12",
+      "installed": true
+    },
+    {
+      "name": "voice-humanizer",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "word-docx",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "workflow-builder",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "x-twitter-agent",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "youtube-content-suite",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    },
+    {
+      "name": "youtube-full",
+      "count": 0,
+      "lastUsed": null,
+      "installed": true
+    }
+  ],
+  "updated": "2026-04-12T15:27:43.808Z"
+}

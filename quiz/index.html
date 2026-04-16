@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Your Perfect Therapist Match | Manhattan Mental Health Counseling</title>
+  <meta name="description" content="Take our 3-minute therapist match quiz and get personalized recommendations from Manhattan Mental Health Counseling." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&family=Bitter:wght@400;500&display=swap');
+
+    :root {
+      --green-700: #1e4129;
+      --green-500: #a1e681;
+      --gold-500: #fcd503;
+      --bg: #ffffff;
+      --bg-soft: #effaf3;
+      --bg-soft-2: #d9f5cd;
+      --text: #2b2b2b;
+      --muted: #4d4d4d;
+      --danger: #a72d2d;
+      --card-shadow: rgba(0, 0, 0, 0.15) 0px 3px 25px 0px;
+      --radius: 5px;
+      --pill-radius: 28.8px;
+      --focus: #1e4129;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Archivo", "Avenir Next", "Segoe UI", Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text);
+      background: #ffffff;
+      line-height: 1.55;
+    }
+
+    p { font-family: "Bitter", Georgia, serif; }
+    a { color: var(--green-700); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e4efe7;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-soft);
+      border: 1px solid #d7e8d9;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: "Archivo", sans-serif;
+      font-size: 24px;
+      line-height: 1.1;
+      color: var(--green-700);
+      font-weight: 500;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 80px 16px;
+    }
+
+    .progress-wrap {
+      margin: 0 0 20px;
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #edf3ee;
+      border-radius: var(--pill-radius);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #1e4129 0%, #a1e681 100%);
+      width: 0;
+      transition: width 150ms ease;
+    }
+
+    .progress-label {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-family: "Archivo", sans-serif;
+      font-size: 16px;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      padding: 30px;
+      border: 1px solid #e6efe8;
+    }
+
+    .title {
+      font-family: "Archivo", sans-serif;
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 500;
+      line-height: 1.08;
+      margin: 0 0 14px;
+      color: var(--green-700);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-family: "Bitter", Georgia, serif;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .tiny {
+      font-family: "Archivo", sans-serif;
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .privacy-note {
+      background: var(--bg-soft);
+      border: 1px solid var(--bg-soft-2);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .label {
+      display: block;
+      font-family: "Archivo", sans-serif;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--green-700);
+      font-size: 16px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid #cfdccf;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 18px;
+      color: var(--text);
+      background: #fff;
+      font-family: "Archivo", sans-serif;
+    }
+
+    .textarea { min-height: 130px; resize: vertical; }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 10px 0 2px;
+    }
+
+    .opt {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border: 1px solid #dce8de;
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px;
+      font-family: "Archivo", sans-serif;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .opt input { margin-top: 3px; accent-color: var(--green-700); }
+    .opt.active { border-color: #a1e681; background: var(--bg-soft); }
+
+    .error {
+      color: var(--danger);
+      font-size: 16px;
+      font-family: "Archivo", sans-serif;
+      margin-top: 6px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--pill-radius);
+      padding: 11px 18px;
+      font-family: "Archivo", sans-serif;
+      font-weight: 500;
+      font-size: 14.4px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--green-500);
+      color: var(--green-700);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #b4ef90;
+      box-shadow: 0 6px 18px rgba(161, 230, 129, 0.4);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--green-700);
+      border-color: #cfe2d2;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: 0;
+      color: var(--green-700);
+      text-decoration: underline;
+      padding: 4px 6px;
+      font-family: "Archivo", sans-serif;
+      font-size: 14.4px;
+      cursor: pointer;
+    }
+
+    .result-grid { display: grid; gap: 14px; }
+
+    .therapist-card {
+      border: 1px solid #e0ece2;
+      border-radius: var(--radius);
+      padding: 16px;
+      background: #fff;
+      box-shadow: var(--card-shadow);
+    }
+
+    .therapist-head {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: var(--bg-soft);
+      border: 1px solid #d9e8db;
+    }
+
+    .name {
+      margin: 0;
+      font-family: "Archivo", sans-serif;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--green-700);
+      font-weight: 500;
+    }
+
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-family: "Bitter", Georgia, serif;
+      font-size: 18px;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .badge {
+      border-radius: var(--pill-radius);
+      padding: 5px 12px;
+      font-family: "Archivo", sans-serif;
+      font-size: 14.4px;
+      font-weight: 500;
+    }
+
+    .badge.match-great { background: var(--bg-soft-2); color: var(--green-700); }
+    .badge.match-strong { background: #eff6f1; color: var(--green-700); }
+    .badge.match-good { background: #fff8db; color: #6f5a00; }
+    .badge.ins-in { background: var(--bg-soft-2); color: var(--green-700); }
+    .badge.ins-out { background: #fef9ee; color: #7a6520; }
+    .badge.ins-neutral { background: #f3f5f4; color: #444; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid #dce8de;
+      border-radius: var(--pill-radius);
+      font-family: "Archivo", sans-serif;
+      font-size: 14.4px;
+      padding: 4px 9px;
+      background: #f8fbf9;
+    }
+
+    .chip.hit {
+      background: var(--bg-soft);
+      border-color: #b4e39d;
+      color: var(--green-700);
+    }
+
+    .cta-row { display: grid; gap: 8px; margin-top: 12px; }
+    .more-toggle { margin-top: 12px; }
+
+    .small-card {
+      border: 1px solid #e1ebe3;
+      border-radius: var(--radius);
+      padding: 10px;
+      background: #fbfdfb;
+    }
+
+    .support-box {
+      margin-top: 20px;
+      background: var(--bg-soft);
+      border: 1px solid var(--bg-soft-2);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .support-box strong {
+      color: var(--green-700);
+      font-family: "Archivo", sans-serif;
+      font-weight: 500;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding: 18px 8px 8px;
+      border-top: 1px solid #e5eee6;
+      color: var(--muted);
+      font-size: 16px;
+      display: none;
+      font-family: "Archivo", sans-serif;
+    }
+
+    .footer a { margin-right: 12px; }
+
+    @media (min-width: 720px) {
+      .card { padding: 36px; }
+      .cta-row { grid-template-columns: 1fr 1fr; }
+      .nav { flex-wrap: nowrap; }
+    }
+  </style>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];
+      w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],
+          j=d.createElement(s),
+          dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;
+      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WZJ4TDT5');
+  </script>
+</head>
+<body>
+  <a href="#app" class="skip-link" style="position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:999;">Skip to content</a>
+  <a href="#app" class="skip-link-focus" style="display:none;"></a>
+  <style>.skip-link:focus{position:fixed!important;left:8px;top:8px;width:auto;height:auto;padding:8px 16px;background:var(--green-700);color:#fff;border-radius:6px;font-weight:600;z-index:9999;text-decoration:none;}</style>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WZJ4TDT5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <header class="header">
+    <div class="header-inner">
+      <img class="header-logo" src="assets/logo-placeholder.svg" alt="Manhattan Mental Health Counseling logo" />
+      <div class="brand">
+        <h1>Manhattan Mental Health Counseling</h1>
+        <p>Find Your Perfect Therapist Match</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="progress-wrap" id="progressWrap" aria-hidden="true">
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <p class="progress-label" id="progressLabel"></p>
+    </div>
+    <section class="card" id="app" role="region" aria-live="polite"></section>
+    <footer class="footer" id="resultsFooter">
+      <strong>Manhattan Mental Health Counseling</strong><br />
+      <a href="https://manhattanmentalhealthcounseling.com" target="_blank" rel="noopener noreferrer">Back to main site</a>
+      <a href="https://manhattanmentalhealthcounseling.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy notice</a>
+    </footer>
+  </main>
+
+  <script>
+    const WEBHOOK_ENDPOINT = '/api/lead';
+    const EMBEDDED_THERAPISTS = [{"id": "t01", "name": "Dr. Sandra Vazquez", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Anxiety", "Depression", "Trauma/PTSD", "Life Transitions", "Self-Esteem"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Blue Cross Blue Shield", "Empire BCBS", "Healthfirst", "Self-Pay"], "modalities": "telehealth", "languages": ["English", "Spanish"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 12, "bio_snippet": "Dr. Vazquez helps clients build calm, confidence, and emotional resilience. Her style blends practical tools with deep compassion.", "therapeutic_approach": ["CBT", "ACT", "Trauma-Informed", "Integrative"], "personality_tags": ["warm", "evidence-based", "trauma-informed", "culturally-sensitive", "experienced"]}, {"id": "t02", "name": "Michael Chen", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["ADHD", "Anxiety", "Stress/Burnout", "Career/Work Issues", "Sleep Issues"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Blue Cross Blue Shield", "Healthfirst", "Fidelis", "Self-Pay"], "modalities": "telehealth", "languages": ["English", "Mandarin"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday mornings", "Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 8, "bio_snippet": "Michael specializes in focus, productivity, and anxiety management for high-performing New Yorkers. He offers structured, collaborative care.", "therapeutic_approach": ["CBT", "DBT", "Executive Function Coaching", "ACT"], "personality_tags": ["direct", "evidence-based", "flexible", "experienced"]}, {"id": "t03", "name": "Priya Raman", "credentials": "LCSW", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Relationship Issues", "Family Issues", "Parenting", "Grief/Loss", "Life Transitions"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Empire BCBS", "Healthfirst", "Medicare", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult", "Older Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 11, "bio_snippet": "Priya supports individuals and couples navigating transitions, conflict, and caregiving stress. She is warm, practical, and insight-oriented.", "therapeutic_approach": ["Person-Centered", "Psychodynamic", "Emotion-Focused", "Integrative"], "personality_tags": ["warm", "culturally-sensitive", "age-attuned", "experienced"]}, {"id": "t04", "name": "Jordan Lee", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["LGBTQ+ Identity", "Self-Esteem", "Anxiety", "Depression", "Relationship Issues"], "insurance_panels": ["Aetna", "Cigna", "Self-Pay", "Fidelis"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Non-binary", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 3, "bio_snippet": "Jordan creates a validating, identity-affirming space for clients exploring belonging, confidence, and relationships.", "therapeutic_approach": ["Person-Centered", "Supportive", "DBT", "Integrative"], "personality_tags": ["warm", "lgbtq-affirming", "culturally-sensitive", "collaborative"]}, {"id": "t05", "name": "Elena Petrova", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Trauma/PTSD", "Grief/Loss", "Phobias", "Anxiety", "OCD"], "insurance_panels": ["Cigna", "Blue Cross Blue Shield", "Self-Pay", "Medicaid"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday afternoons"], "accepting_new_patients": false, "years_experience": 4, "bio_snippet": "Elena focuses on trauma recovery and anxiety disorders with steady, skills-based support and careful pacing.", "therapeutic_approach": ["EMDR", "CBT", "Psychodynamic", "Trauma-Informed"], "personality_tags": ["trauma-informed", "evidence-based", "direct", "experienced"]}, {"id": "t07", "name": "Omar Haddad", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Anxiety", "Depression", "Sleep Issues", "Trauma/PTSD", "Life Transitions"], "insurance_panels": ["Aetna", "Cigna", "Self-Pay", "Molina"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday mornings", "Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 2, "bio_snippet": "Omar provides thoughtful, structured therapy for mood and stress concerns, especially during major life changes.", "therapeutic_approach": ["CBT", "ACT", "Supportive", "Integrative"], "personality_tags": ["collaborative", "evidence-based", "flexible"]}, {"id": "t08", "name": "Rebecca Stein", "credentials": "LCSW", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["OCD", "Anxiety", "Phobias", "Depression", "Sleep Issues"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Empire BCBS", "UnitedHealthcare", "Oscar", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday afternoons"], "accepting_new_patients": true, "years_experience": 14, "bio_snippet": "Rebecca is known for evidence-based care for OCD and anxiety, blending exposure work with compassionate guidance.", "therapeutic_approach": ["CBT", "ERP", "ACT", "Supportive"], "personality_tags": ["evidence-based", "direct", "warm", "experienced"]}, {"id": "t09", "name": "Luis Martinez", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["ADHD", "Career/Work Issues", "Stress/Burnout", "Anger", "Self-Esteem"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Healthfirst", "Fidelis", "Affinity", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 7, "bio_snippet": "Luis helps clients manage pressure, performance stress, and emotional regulation in work and relationships.", "therapeutic_approach": ["CBT", "ACT", "Solution-Focused", "Integrative"], "personality_tags": ["direct", "warm", "flexible", "evidence-based"]}, {"id": "t10", "name": "Chloe Park", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Eating Concerns", "Self-Esteem", "Anxiety", "Depression", "Life Transitions"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Self-Pay", "Molina"], "modalities": "telehealth", "languages": ["English", "Korean"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 3, "bio_snippet": "Chloe supports clients in developing a kinder relationship with food, body image, and self-worth.", "therapeutic_approach": ["CBT", "DBT", "Person-Centered", "Trauma-Informed"], "personality_tags": ["warm", "culturally-sensitive", "trauma-informed", "lgbtq-affirming"]}, {"id": "t12", "name": "Amir Rahman", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Trauma/PTSD", "Grief/Loss", "Addiction", "Sleep Issues", "Depression"], "insurance_panels": ["Cigna", "Fidelis", "Affinity", "Medicaid", "Self-Pay"], "modalities": "telehealth", "languages": ["English", "Arabic", "French"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 4, "bio_snippet": "Amir brings a trauma-informed and culturally responsive lens to healing, grief support, and relapse prevention.", "therapeutic_approach": ["EMDR", "Motivational Interviewing", "Supportive", "Psychodynamic"], "personality_tags": ["culturally-sensitive", "trauma-informed", "warm", "collaborative"]}, {"id": "t13", "name": "Mei Wong", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Anxiety", "Depression", "Life Transitions", "Career/Work Issues", "Self-Esteem"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Blue Cross Blue Shield", "Empire BCBS", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 6, "bio_snippet": "Mei helps clients move through transitions with greater clarity, confidence, and emotional balance.", "therapeutic_approach": ["CBT", "ACT", "Psychodynamic", "Integrative"], "personality_tags": ["warm", "evidence-based", "culturally-sensitive", "experienced"]}, {"id": "t14", "name": "Grace O'Connor", "credentials": "LCSW", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Grief/Loss", "Sleep Issues", "Depression", "Life Transitions", "Family Issues"], "insurance_panels": ["Medicare", "Aetna", "Blue Cross Blue Shield", "Empire BCBS", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Adult", "Older Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday afternoons"], "accepting_new_patients": false, "years_experience": 16, "bio_snippet": "Grace offers deeply compassionate support for grief, caregiving stress, and major life changes.", "therapeutic_approach": ["Supportive", "Person-Centered", "CBT", "Integrative"], "personality_tags": ["warm", "age-attuned", "experienced", "collaborative"]}, {"id": "t15", "name": "Tyler James", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Bipolar", "Depression", "Anxiety", "Addiction", "Stress/Burnout"], "insurance_panels": ["Cigna", "Healthfirst", "Medicaid", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 2, "bio_snippet": "Tyler works with mood symptoms and substance use challenges using structured, nonjudgmental care.", "therapeutic_approach": ["DBT", "CBT", "Motivational Interviewing", "Supportive"], "personality_tags": ["direct", "warm", "evidence-based", "flexible"]}, {"id": "t16", "name": "Sofia Alvarez", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Trauma/PTSD", "LGBTQ+ Identity", "Relationship Issues", "Self-Esteem", "Anxiety"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Blue Cross Blue Shield", "Fidelis", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 13, "bio_snippet": "Sofia offers affirming trauma care that helps clients feel safe, grounded, and empowered.", "therapeutic_approach": ["EMDR", "IFS", "Trauma-Informed", "Person-Centered"], "personality_tags": ["lgbtq-affirming", "trauma-informed", "warm", "culturally-sensitive", "experienced"]}, {"id": "t18", "name": "Kevin Patel", "credentials": "LMHC", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["ADHD", "Parenting", "Anger", "Family Issues", "Career/Work Issues"], "insurance_panels": ["Aetna", "Cigna", "UnitedHealthcare", "Oscar", "Healthfirst", "Affinity", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 9, "bio_snippet": "Kevin supports families and professionals balancing focus challenges, emotional intensity, and high pressure.", "therapeutic_approach": ["CBT", "DBT", "Solution-Focused", "Integrative"], "personality_tags": ["direct", "experienced", "flexible", "evidence-based"]}, {"id": "t19", "name": "Rachel Kim", "credentials": "LCSW", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Eating Concerns", "Trauma/PTSD", "Self-Esteem", "Depression", "Anxiety"], "insurance_panels": ["Aetna", "Blue Cross Blue Shield", "Empire BCBS", "UnitedHealthcare", "Oscar", "Medicaid", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 10, "bio_snippet": "Rachel combines trauma-informed and body-aware approaches to help clients heal shame and reconnect with themselves.", "therapeutic_approach": ["DBT", "Trauma-Informed", "Person-Centered", "IFS"], "personality_tags": ["warm", "trauma-informed", "lgbtq-affirming", "culturally-sensitive", "experienced"]}, {"id": "t21", "name": "Dr. Hannah Gold", "credentials": "PsyD", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["OCD", "Anxiety", "Trauma/PTSD", "Phobias", "Depression"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Empire BCBS", "UnitedHealthcare", "Oscar", "Medicare", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult", "Older Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday afternoons", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 15, "bio_snippet": "Dr. Gold offers precision-focused anxiety and trauma treatment with warmth and depth.", "therapeutic_approach": ["ERP", "CBT", "EMDR", "Psychodynamic"], "personality_tags": ["evidence-based", "warm", "trauma-informed", "experienced"]}, {"id": "t22", "name": "Marcus Bell", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["Stress/Burnout", "Career/Work Issues", "Depression", "Anxiety", "Other"], "insurance_panels": ["Aetna", "Cigna", "Self-Pay", "Affinity"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Young Adult", "Adult"], "gender": "Male", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": false, "years_experience": 2, "bio_snippet": "Marcus supports professionals feeling emotionally exhausted, disconnected, or stuck.", "therapeutic_approach": ["ACT", "Supportive", "Solution-Focused", "Integrative"], "personality_tags": ["warm", "direct", "flexible", "collaborative"]}, {"id": "t23", "name": "Aisha Noor", "credentials": "LMFT", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Relationship Issues", "Family Issues", "Parenting", "LGBTQ+ Identity", "Life Transitions"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Empire BCBS", "Healthfirst", "Fidelis", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Female", "availability_general": ["Weekday afternoons", "Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 12, "bio_snippet": "Aisha helps clients improve communication, rebuild trust, and navigate identity and family dynamics.", "therapeutic_approach": ["Emotion-Focused", "Person-Centered", "Integrative", "Supportive"], "personality_tags": ["lgbtq-affirming", "culturally-sensitive", "warm", "experienced", "collaborative"]}, {"id": "t24", "name": "Leo Rivera", "credentials": "MHC-LP", "credential_type": "lp", "photo_url": "assets/default-avatar.svg", "specialties": ["LGBTQ+ Identity", "Self-Esteem", "Life Transitions", "Anxiety", "Other"], "insurance_panels": ["Cigna", "Fidelis", "Affinity", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Teen", "Young Adult", "Adult"], "gender": "Non-binary", "availability_general": ["Weekday evenings", "Weekends"], "accepting_new_patients": true, "years_experience": 3, "bio_snippet": "Leo works with identity exploration, confidence, and transitions through affirming, collaborative therapy.", "therapeutic_approach": ["Person-Centered", "Supportive", "DBT", "Integrative"], "personality_tags": ["lgbtq-affirming", "warm", "culturally-sensitive", "flexible"]}, {"id": "t25", "name": "Dr. Evelyn Hart", "credentials": "PhD", "credential_type": "licensed", "photo_url": "assets/default-avatar.svg", "specialties": ["Bipolar", "Depression", "Trauma/PTSD", "Grief/Loss", "Other"], "insurance_panels": ["Aetna", "Cigna", "Blue Cross Blue Shield", "Empire BCBS", "UnitedHealthcare", "Oscar", "Medicare", "Self-Pay"], "modalities": "telehealth", "languages": ["English"], "age_groups_served": ["Adult", "Older Adult"], "gender": "Female", "availability_general": ["Weekday mornings", "Weekday afternoons", "Weekday evenings"], "accepting_new_patients": true, "years_experience": 18, "bio_snippet": "Dr. Hart offers experienced support for complex mood symptoms, trauma recovery, and life transitions.", "therapeutic_approach": ["Psychodynamic", "CBT", "Supportive", "Integrative"], "personality_tags": ["experienced", "warm", "trauma-informed", "direct", "age-attuned"]}];
+
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        name: 'concerns',
+        prompt: "What's been on your mind lately?",
+        hint: '(Select all that apply)',
+        type: 'checkbox',
+        required: true,
+        options: ['Anxiety', 'Depression', 'Stress/Burnout', 'Relationship Issues', 'Trauma/PTSD', 'Grief/Loss', 'ADHD', 'Life Transitions', 'Self-Esteem', 'Eating Concerns', 'OCD', 'Anger', 'Family Issues', 'Addiction', 'LGBTQ+ Identity', 'Bipolar', 'Phobias', 'Career/Work Issues', 'Parenting', 'Sleep Issues', 'Other']
+      },
+      {
+        id: 'q2',
+        name: 'insurance',
+        prompt: 'What insurance do you have?',
+        type: 'select',
+        required: true,
+        options: ['Aetna', 'Cigna', 'UnitedHealthcare', 'Blue Cross Blue Shield', 'Oscar', 'Empire BCBS', 'Healthfirst', 'Fidelis', 'Affinity', 'Molina', 'Medicare', 'Medicaid', 'Self-Pay', 'Other', "I'm not sure"]
+      },
+      {
+        id: 'q3',
+        name: 'availability',
+        prompt: 'When are you typically available?',
+        type: 'checkbox',
+        required: false,
+        skipAllowed: true,
+        options: ['Weekday mornings', 'Weekday afternoons', 'Weekday evenings', 'Weekends', "I'm flexible"]
+      },
+      {
+        id: 'q4',
+        name: 'gender_preference',
+        prompt: "Do you have a preference for your therapist's gender?",
+        type: 'radio',
+        required: true,
+        options: ['Female', 'Male', 'Non-binary', 'No preference']
+      },
+      {
+        id: 'q5',
+        name: 'language',
+        prompt: 'What language would you prefer for sessions?',
+        type: 'radio',
+        required: true,
+        options: ['English', 'Spanish', 'French', 'Mandarin', 'Korean', 'Russian', 'Arabic', 'Hebrew', 'Creole', 'No preference']
+      },
+      {
+        id: 'q6',
+        name: 'age_group',
+        prompt: 'Which age group do you fall into?',
+        type: 'radio',
+        required: true,
+        options: ['Teen (13-17)', 'Young Adult (18-25)', 'Adult (26-64)', 'Older Adult (65+)']
+      },
+      {
+        id: 'q7',
+        name: 'therapy_style',
+        prompt: 'What kind of support are you looking for?',
+        type: 'radio',
+        required: true,
+        options: [
+          'I want practical tools and strategies I can use right away',
+          'I want to understand the deeper patterns behind how I feel',
+          'I want someone who mostly listens and helps me process',
+          "I'd like a mix of different approaches",
+          "I'm not sure yet — I'm open to learning what works"
+        ]
+      },
+      {
+        id: 'q8',
+        name: 'priorities',
+        prompt: 'What matters most to you in a therapist?',
+        hint: '(Pick up to 3)',
+        type: 'checkbox',
+        required: false,
+        skipAllowed: true,
+        max: 3,
+        options: ['Warmth and empathy', 'Direct and honest', 'Culturally sensitive', 'Experienced with my specific concerns', 'Flexible scheduling', 'Uses evidence-based methods', 'LGBTQ+ affirming', 'Trauma-informed', 'Works well with my age group']
+      },
+      {
+        id: 'q9',
+        name: 'anything_else',
+        prompt: "Is there anything else you'd like us to know?",
+        hint: '(Optional)',
+        type: 'textarea',
+        required: false,
+        skipAllowed: true,
+        maxLength: 500
+      }
+    ];
+
+    const STYLE_MAP = {
+      'I want practical tools and strategies I can use right away': ['CBT', 'DBT', 'ACT'],
+      'I want to understand the deeper patterns behind how I feel': ['Psychodynamic', 'IFS', 'EMDR'],
+      'I want someone who mostly listens and helps me process': ['Person-Centered', 'Supportive'],
+      "I'd like a mix of different approaches": ['Integrative', 'Eclectic'],
+      "I'm not sure yet — I'm open to learning what works": null
+    };
+
+    const PRIORITY_CHECKS = {
+      'Warmth and empathy': (t) => hasAnyTag(t, ['warm', 'empathic', 'compassionate']),
+      'Direct and honest': (t) => hasAnyTag(t, ['direct', 'straightforward']),
+      'Culturally sensitive': (t) => hasAnyTag(t, ['culturally-sensitive']),
+      'Experienced with my specific concerns': (t) => hasAnyTag(t, ['experienced']) || Number(t.years_experience || 0) >= 7,
+      'Flexible scheduling': (t) => hasAnyTag(t, ['flexible']) || (Array.isArray(t.availability_general) && t.availability_general.length >= 3),
+      'Uses evidence-based methods': (t) => hasAnyTag(t, ['evidence-based']),
+      'LGBTQ+ affirming': (t) => hasAnyTag(t, ['lgbtq-affirming']),
+      'Trauma-informed': (t) => hasAnyTag(t, ['trauma-informed']),
+      'Works well with my age group': (t, answers) => hasAnyTag(t, ['age-attuned']) || (Array.isArray(t.age_groups_served) && t.age_groups_served.includes(canonicalAgeGroup(answers.q6 || '')))
+    };
+
+    const WEIGHTS = {
+      specialty: 35,
+      insurance: 20,
+      style: 15,
+      priorities: 10,
+      language: 10,
+      availability: 10,
+      gender: 15
+    };
+
+    const appEl = document.getElementById('app');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const progressLabel = document.getElementById('progressLabel');
+    const resultsFooter = document.getElementById('resultsFooter');
+
+    const state = {
+      screen: 0,
+      answers: {
+        q1: [],
+        q2: '',
+        q2_other: '',
+        q3: [],
+        q4: '',
+        q5: '',
+        q6: '',
+        q7: '',
+        q8: [],
+        q9: ''
+      },
+      lead: { firstName: '', email: '', phone: '', consent: false, submitted: false },
+      therapists: [],
+      matches: [],
+      utm: getUtmParams(),
+      resultsTracked: false,
+      noMatchLeadSent: false
+    };
+
+    let internalHashUpdate = false;
+
+    const IN_PERSON_ONLY_IDS = new Set(['t06', 't11', 't17', 't20']);
+
+    function sanitizeTherapists(records) {
+      return (records || [])
+        .filter((item) => item && !IN_PERSON_ONLY_IDS.has(item.id))
+        .map((item) => ({ ...item, modalities: 'telehealth' }));
+    }
+
+    init();
+
+    async function init() {
+      restoreLocalState();
+      restoreHashState();
+      await loadTherapists();
+      render();
+    }
+
+    function getUtmParams() {
+      const params = new URLSearchParams(window.location.search);
+      const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+      const out = {};
+      for (const key of keys) {
+        const value = params.get(key);
+        if (value) out[key] = value;
+      }
+      return out;
+    }
+
+    function safeDataLayer(payload) {
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push(payload);
+      } catch (err) {
+        console.warn('dataLayer push failed', err);
+      }
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem('mmhc_quiz_progress', JSON.stringify({
+          version: 2,
+          screen: state.screen,
+          answers: state.answers,
+          utm: state.utm,
+          _expires: Date.now() + 24 * 60 * 60 * 1000
+        }));
+      } catch (err) {
+        console.warn('Could not save local progress', err);
+      }
+    }
+
+    function restoreLocalState() {
+      try {
+        const raw = localStorage.getItem('mmhc_quiz_progress');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.version !== 2 || (parsed._expires && Date.now() > parsed._expires)) {
+          localStorage.removeItem('mmhc_quiz_progress');
+          return;
+        }
+        if (parsed.answers) state.answers = { ...state.answers, ...parsed.answers };
+        if (Number.isInteger(parsed.screen)) state.screen = clampScreen(parsed.screen);
+      } catch (err) {
+        localStorage.removeItem('mmhc_quiz_progress');
+        console.warn('Could not restore local progress', err);
+      }
+    }
+
+    function serializeHashState() {
+      const payload = { screen: state.screen, answers: state.answers };
+      try {
+        return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      } catch (_err) {
+        return '';
+      }
+    }
+
+    function restoreHashState() {
+      const hash = window.location.hash || '';
+      const token = hash.startsWith('#state=') ? hash.slice(7) : '';
+      if (!token) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(token))));
+        if (decoded.answers && ('q10' in decoded.answers || 'session_format' in (decoded.answers.q3 || ''))) {
+          window.location.hash = '';
+          return;
+        }
+        if (decoded.answers) state.answers = { ...state.answers, ...decoded.answers };
+        if (Number.isInteger(decoded.screen)) state.screen = clampScreen(decoded.screen);
+      } catch (err) {
+        window.location.hash = '';
+        console.warn('Invalid hash state ignored', err);
+      }
+    }
+
+    function updateHashState() {
+      const payload = serializeHashState();
+      if (!payload) return;
+      internalHashUpdate = true;
+      window.location.hash = 'state=' + payload;
+      setTimeout(() => { internalHashUpdate = false; }, 0);
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (internalHashUpdate) return;
+      restoreHashState();
+      render();
+    });
+
+    function clampScreen(num) {
+      if (num < 0) return 0;
+      if (num > 11) return 11;
+      return num;
+    }
+
+    async function loadTherapists() {
+      try {
+        const response = await fetch('therapists.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('therapists.json fetch failed');
+        const text = await response.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (parseErr) {
+          console.warn('therapists.json parse failed; using embedded fallback', parseErr);
+          parsed = EMBEDDED_THERAPISTS;
+        }
+        const records = sanitizeTherapists(Array.isArray(parsed) ? parsed : EMBEDDED_THERAPISTS);
+        const validated = validateTherapists(records);
+        state.therapists = validated.length ? validated : validateTherapists(sanitizeTherapists(EMBEDDED_THERAPISTS));
+      } catch (err) {
+        console.warn('Using embedded therapists fallback', err);
+        state.therapists = validateTherapists(sanitizeTherapists(EMBEDDED_THERAPISTS));
+      }
+    }
+
+    function validateTherapists(records) {
+      const required = ['id', 'name', 'credentials', 'credential_type', 'specialties', 'insurance_panels', 'modalities', 'languages', 'age_groups_served', 'gender', 'availability_general', 'accepting_new_patients', 'years_experience', 'bio_snippet', 'therapeutic_approach', 'personality_tags'];
+      let skipped = 0;
+      const valid = records.filter((item) => {
+        const ok = required.every((field) => item[field] !== undefined && item[field] !== null);
+        if (!ok) skipped += 1;
+        return ok;
+      });
+      if (skipped > 0) console.warn('Skipped malformed therapist records:', skipped);
+      return valid;
+    }
+
+    function render() {
+      renderProgress();
+      if (state.screen === 0) renderIntro();
+      else if (state.screen >= 1 && state.screen <= 9) renderQuestion(state.screen - 1);
+      else if (state.screen === 10) renderGate();
+      else renderResults();
+      persistLocalState();
+      updateHashState();
+    }
+
+    function renderProgress() {
+      const inFlow = state.screen >= 1 && state.screen <= 9;
+      progressWrap.style.display = inFlow ? 'block' : 'none';
+      if (!inFlow) return;
+      const total = 9;
+      const current = Math.min(state.screen, 9);
+      progressBar.style.width = ((current / total) * 100).toFixed(1) + '%';
+      progressLabel.textContent = `Question ${current} of 9`;
+    }
+
+    function renderIntro() {
+      resultsFooter.style.display = 'none';
+      appEl.innerHTML = `
+        <h2 class="title">Find Your Perfect Therapist Match</h2>
+        <p class="subtitle">Take our 3-minute quiz for personalized therapist recommendations based on what matters most to you.</p>
+        <div class="privacy-note">
+          <p class="tiny" style="margin:0;">Your answers help us find your best therapist match. We don't share your information with third parties.
+            <a href="https://manhattanmentalhealthcounseling.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          </p>
+        </div>
+        <div class="nav" style="margin-top:18px;justify-content:flex-end;">
+          <button class="btn btn-primary" id="startBtn">Find Your Perfect Match — Take Our 3-Minute Quiz →</button>
+        </div>
+      `;
+      document.getElementById('startBtn').addEventListener('click', () => {
+        state.screen = 1;
+        safeDataLayer({ event: 'quiz_start' });
+        render();
+      });
+    }
+
+    function renderQuestion(questionIndex) {
+      resultsFooter.style.display = 'none';
+      const q = QUESTIONS[questionIndex];
+      const existing = state.answers[q.id];
+      let html = `<form id="questionForm" novalidate>`;
+      html += `<h2 class="title">${q.prompt}</h2>`;
+      if (q.hint) html += `<p class="subtitle">${q.hint}</p>`;
+
+      if (q.type === 'checkbox' || q.type === 'radio') {
+        html += `<fieldset class="field" style="border:0;padding:0;margin:0;">`;
+        html += `<legend class="sr-only" style="position:absolute;left:-9999px;">${q.prompt}</legend>`;
+        html += `<div class="options">`;
+        for (const option of q.options || []) {
+          const inputType = q.type === 'checkbox' ? 'checkbox' : 'radio';
+          const checked = Array.isArray(existing) ? existing.includes(option) : existing === option;
+          html += `
+            <label class="opt ${checked ? 'active' : ''}">
+              <input type="${inputType}" name="${q.id}" value="${escapeHtml(option)}" ${checked ? 'checked' : ''} />
+              <span>${escapeHtml(option)}</span>
+            </label>
+          `;
+        }
+        html += `</div></fieldset>`;
+      } else if (q.type === 'select') {
+        html += `<div class="field"><label class="label" for="${q.id}">Select one</label>`;
+        html += `<select class="select" id="${q.id}" name="${q.id}"><option value="">Choose...</option>`;
+        for (const option of q.options || []) {
+          const selected = existing === option ? 'selected' : '';
+          html += `<option value="${escapeHtml(option)}" ${selected}>${escapeHtml(option === 'Other' ? 'Other (text field)' : option)}</option>`;
+        }
+        html += `</select></div>`;
+        const showOther = existing === 'Other';
+        html += `<div class="field" id="q2OtherWrap" style="display:${showOther ? 'block' : 'none'};">
+          <label class="label" for="q2_other">Please tell us your insurance</label>
+          <input class="input" id="q2_other" name="q2_other" value="${escapeHtml(state.answers.q2_other || '')}" />
+        </div>`;
+      } else if (q.type === 'textarea') {
+        html += `
+          <div class="field">
+            <label class="label" for="${q.id}">Optional note (max ${q.maxLength || 500} chars)</label>
+            <textarea class="textarea" id="${q.id}" maxlength="${q.maxLength || 500}">${escapeHtml(existing || '')}</textarea>
+          </div>
+        `;
+      }
+
+      html += `<p class="error" id="questionError" role="alert" style="display:none;"></p>`;
+      html += `<div class="nav">`;
+      html += `<button type="button" class="btn btn-secondary" id="backBtn" ${state.screen === 1 ? 'style="visibility:hidden"' : ''}>Back</button>`;
+      html += `<div style="display:flex;gap:8px;align-items:center;">`;
+      if (q.skipAllowed) html += `<button type="button" class="btn-link" id="skipBtn">Skip this question</button>`;
+      html += `<button type="submit" class="btn btn-primary">${state.screen === 9 ? 'Continue' : 'Next'}</button>`;
+      html += `</div></div></form>`;
+      appEl.innerHTML = html;
+
+      const form = document.getElementById('questionForm');
+      const error = document.getElementById('questionError');
+      const backBtn = document.getElementById('backBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      if (backBtn) backBtn.addEventListener('click', () => {
+        state.screen = Math.max(0, state.screen - 1);
+        render();
+      });
+
+      if (skipBtn) skipBtn.addEventListener('click', () => {
+        if (q.type === 'checkbox') state.answers[q.id] = [];
+        if (q.type === 'textarea') state.answers[q.id] = '';
+        advanceQuestion(q);
+      });
+
+      if (q.id === 'q2') {
+        const select = document.getElementById('q2');
+        const otherWrap = document.getElementById('q2OtherWrap');
+        select.addEventListener('change', () => {
+          otherWrap.style.display = select.value === 'Other' ? 'block' : 'none';
+        });
+      }
+
+      if (q.id === 'q3') {
+        form.addEventListener('change', (ev) => {
+          const target = ev.target;
+          if (!(target instanceof HTMLInputElement)) return;
+          if (target.value === "I'm flexible" && target.checked) {
+            form.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+              if (cb !== target) cb.checked = false;
+            });
+          } else if (target.value !== "I'm flexible" && target.checked) {
+            const flex = form.querySelector('input[value="I\'m flexible"]');
+            if (flex) flex.checked = false;
+          }
+        });
+      }
+
+      if (q.id === 'q8') {
+        form.addEventListener('change', () => {
+          const checks = Array.from(form.querySelectorAll('input[type="checkbox"]'));
+          const checked = checks.filter((i) => i.checked);
+          const limit = q.max || 3;
+          if (checked.length >= limit) {
+            checks.forEach((box) => { if (!box.checked) box.disabled = true; });
+          } else {
+            checks.forEach((box) => { box.disabled = false; });
+          }
+        });
+      }
+
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        error.style.display = 'none';
+        error.textContent = '';
+
+        const value = extractAnswer(q, form);
+        const validationError = validateAnswer(q, value);
+        if (validationError) {
+          error.textContent = validationError;
+          error.style.display = 'block';
+          return;
+        }
+        state.answers[q.id] = value;
+
+        if (q.id === 'q2') {
+          const otherVal = (document.getElementById('q2_other')?.value || '').trim();
+          state.answers.q2_other = state.answers.q2 === 'Other' ? otherVal : '';
+          if (state.answers.q2 === 'Other' && !state.answers.q2_other) {
+            error.textContent = 'Please tell us your insurance if you selected Other.';
+            error.style.display = 'block';
+            return;
+          }
+        }
+
+        advanceQuestion(q);
+      });
+    }
+
+    function extractAnswer(q, form) {
+      if (q.type === 'checkbox') {
+        return Array.from(form.querySelectorAll(`input[name="${q.id}"]:checked`)).map((i) => i.value);
+      }
+      if (q.type === 'radio') {
+        return form.querySelector(`input[name="${q.id}"]:checked`)?.value || '';
+      }
+      if (q.type === 'select') {
+        return form.querySelector(`#${q.id}`)?.value || '';
+      }
+      if (q.type === 'textarea') {
+        return (form.querySelector(`#${q.id}`)?.value || '').trim();
+      }
+      return '';
+    }
+
+    function validateAnswer(q, value) {
+      if (q.required) {
+        if (q.type === 'checkbox' && (!Array.isArray(value) || value.length === 0)) return 'Please select at least one option.';
+        if ((q.type === 'radio' || q.type === 'select') && !value) return 'Please select an option to continue.';
+      }
+      if (q.id === 'q8' && Array.isArray(value) && value.length > 3) return 'Please select up to 3 options.';
+      if (q.id === 'q9' && typeof value === 'string' && value.length > 500) return 'Please keep your response under 500 characters.';
+      return '';
+    }
+
+    function advanceQuestion(questionObj) {
+      safeDataLayer({ event: 'quiz_question_answered', question_id: questionObj.id, question_name: questionObj.name });
+      if (state.screen === 9) safeDataLayer({ event: 'quiz_complete', total_questions: 9 });
+      state.screen = Math.min(10, state.screen + 1);
+      render();
+    }
+
+    function renderGate() {
+      resultsFooter.style.display = 'none';
+      appEl.innerHTML = `
+        <h2 class="title">Your matches are ready!</h2>
+        <p class="subtitle">Enter your email to see which of our therapists is the best fit for you. Our intake team will also reach out within 24 hours to help you get started.</p>
+        <form id="leadForm" novalidate>
+          <div class="field">
+            <label class="label" for="firstName">First name</label>
+            <input class="input" id="firstName" required value="${escapeHtml(state.lead.firstName || '')}" />
+          </div>
+          <div class="field">
+            <label class="label" for="email">Email</label>
+            <input class="input" id="email" type="email" required value="${escapeHtml(state.lead.email || '')}" />
+          </div>
+          <div class="field">
+            <label class="label" for="phone">Phone <span class="tiny">(optional — add your phone for faster follow-up)</span></label>
+            <input class="input" id="phone" type="tel" value="${escapeHtml(state.lead.phone || '')}" />
+          </div>
+          <label class="opt" style="align-items:flex-start;">
+            <input id="consent" type="checkbox" ${state.lead.consent ? 'checked' : ''} />
+            <span>I agree to receive communications from Manhattan Mental Health Counseling about my therapy options.</span>
+          </label>
+          <p class="error" id="leadError" role="alert" style="display:none;"></p>
+          <div class="nav" style="margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="backToQ">Back</button>
+            <button type="submit" class="btn btn-primary">See My Matches</button>
+          </div>
+        </form>
+      `;
+
+      document.getElementById('backToQ').addEventListener('click', () => {
+        state.screen = 9;
+        render();
+      });
+
+      document.getElementById('leadForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const error = document.getElementById('leadError');
+        const firstName = (document.getElementById('firstName').value || '').trim();
+        const email = (document.getElementById('email').value || '').trim();
+        const phone = (document.getElementById('phone').value || '').trim();
+        const consent = document.getElementById('consent').checked;
+
+        if (!firstName || !email || !consent) {
+          error.textContent = 'Please enter your first name, a valid email, and confirm consent.';
+          error.style.display = 'block';
+          return;
+        }
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          error.textContent = 'Please enter a valid email address.';
+          error.style.display = 'block';
+          return;
+        }
+
+        state.lead = { firstName, email, phone, consent, submitted: true };
+        await submitLead('gate');
+        safeDataLayer({ event: 'lead_submitted', has_phone: Boolean(phone) });
+        state.screen = 11;
+        render();
+      });
+    }
+
+    async function submitLead(source) {
+      const payload = {
+        source,
+        timestamp: new Date().toISOString(),
+        lead: {
+          first_name: state.lead.firstName,
+          email: state.lead.email,
+          phone: state.lead.phone,
+          consent: state.lead.consent,
+          consent_version: '1.0',
+          consent_timestamp: new Date().toISOString()
+        },
+        quiz_answers: state.answers,
+        utm: state.utm
+      };
+
+      try {
+        const storable = { ...payload, _expires: Date.now() + 7 * 24 * 60 * 60 * 1000 };
+        localStorage.setItem('mmhc_quiz_lead', JSON.stringify(storable));
+      } catch (err) {
+        console.warn('Could not store lead payload', err);
+      }
+
+      if (!WEBHOOK_ENDPOINT) return;
+
+      try {
+        await fetch(WEBHOOK_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (err) {
+        console.warn('Webhook submit failed (non-blocking)', err);
+      }
+    }
+
+    function renderResults() {
+      resultsFooter.style.display = 'block';
+      state.matches = calculateMatches(state.therapists, state.answers);
+
+      if (!state.resultsTracked && state.matches.length) {
+        safeDataLayer({
+          event: 'results_viewed',
+          top_match: state.matches[0].therapist.name,
+          match_score: state.matches[0].score
+        });
+        state.resultsTracked = true;
+      }
+
+      if (!state.matches.length) {
+        renderNoMatches();
+        return;
+      }
+
+      const top = state.matches.slice(0, 3);
+      const rest = state.matches.slice(3);
+
+      appEl.innerHTML = `
+        <h2 class="title">Your Top Therapist Matches</h2>
+        <p class="subtitle">Based on your answers, here are the therapists who fit your goals and preferences best.</p>
+        <div class="result-grid" id="topMatches"></div>
+        <div class="more-toggle">
+          <button class="btn btn-secondary" id="toggleMore" ${rest.length ? '' : 'style="display:none;"'}>See More Therapists (${rest.length})</button>
+          <div id="moreList" style="display:none;margin-top:10px;"></div>
+        </div>
+        <div class="support-box">
+          <strong>Not seeing the right fit?</strong>
+          <p style="margin:6px 0 0;">Judy or another member of our intake team can help you find someone who fits. They'll already have your quiz answers to work from. Call <a href="tel:2129608626" target="_blank" rel="noopener noreferrer">212-960-8626</a> or <a href="mailto:support@manhattanmhc.com" target="_blank" rel="noopener noreferrer">email us</a>.</p>
+        </div>
+      `;
+
+      const topWrap = document.getElementById('topMatches');
+      top.forEach((match, index) => {
+        topWrap.appendChild(buildTherapistCard(match, index));
+      });
+
+      const toggleMore = document.getElementById('toggleMore');
+      const moreList = document.getElementById('moreList');
+      if (toggleMore) {
+        toggleMore.addEventListener('click', () => {
+          const open = moreList.style.display === 'block';
+          if (open) {
+            moreList.style.display = 'none';
+            toggleMore.textContent = `See More Therapists (${rest.length})`;
+            return;
+          }
+          moreList.style.display = 'block';
+          toggleMore.textContent = 'Hide Additional Therapists';
+          if (!moreList.dataset.loaded) {
+            moreList.dataset.loaded = '1';
+            rest.forEach((match) => {
+              const div = document.createElement('div');
+              div.className = 'small-card';
+              div.innerHTML = `
+                <strong>${escapeHtml(match.therapist.name)}, ${escapeHtml(match.therapist.credentials)}</strong>
+                <div class="tiny">${matchLabel(match.score)}</div>
+                <div class="tiny">${escapeHtml((match.therapist.specialties || []).slice(0, 3).join(', '))}</div>
+              `;
+              moreList.appendChild(div);
+            });
+          }
+        });
+      }
+    }
+
+    function renderNoMatches() {
+      appEl.innerHTML = `
+        <h2 class="title">We couldn't find an exact match yet</h2>
+        <p class="subtitle">We couldn't find an exact match based on your preferences, but Judy or another member of our intake team can help. They'll use your quiz answers to find the right fit.</p>
+        <div class="support-box">
+          <p style="margin:0;">Call <a href="tel:2129608626" target="_blank" rel="noopener noreferrer">212-960-8626</a> or <a href="mailto:support@manhattanmhc.com" target="_blank" rel="noopener noreferrer">email support@manhattanmhc.com</a>.</p>
+        </div>
+        <h3 style="margin-top:16px;color:var(--green-700);">Share your info so our intake team can follow up</h3>
+        <form id="noMatchLeadForm" novalidate>
+          <div class="field">
+            <label class="label" for="nm_name">First name</label>
+            <input class="input" id="nm_name" required value="${escapeHtml(state.lead.firstName || '')}" />
+          </div>
+          <div class="field">
+            <label class="label" for="nm_email">Email</label>
+            <input class="input" id="nm_email" type="email" required value="${escapeHtml(state.lead.email || '')}" />
+          </div>
+          <div class="field">
+            <label class="label" for="nm_phone">Phone (optional)</label>
+            <input class="input" id="nm_phone" type="tel" value="${escapeHtml(state.lead.phone || '')}" />
+          </div>
+          <label class="opt" style="align-items:flex-start;">
+            <input id="nm_consent" type="checkbox" ${state.lead.consent ? 'checked' : ''} />
+            <span>I agree to receive communications from Manhattan Mental Health Counseling about my therapy options.</span>
+          </label>
+          <p class="error" id="nm_error" role="alert" style="display:none;"></p>
+          <div class="nav" style="justify-content:flex-end;">
+            <button class="btn btn-primary" type="submit">Send to Intake Team</button>
+          </div>
+          <p id="nm_success" class="tiny" style="display:none;color:#1f6b24;">Thank you — someone from our intake team will reach out within 24 hours.</p>
+        </form>
+      `;
+
+      const form = document.getElementById('noMatchLeadForm');
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const name = (document.getElementById('nm_name').value || '').trim();
+        const email = (document.getElementById('nm_email').value || '').trim();
+        const phone = (document.getElementById('nm_phone').value || '').trim();
+        const consent = document.getElementById('nm_consent').checked;
+        const err = document.getElementById('nm_error');
+        const ok = document.getElementById('nm_success');
+        ok.style.display = 'none';
+
+        if (!name || !email || !consent || !/^\S+@\S+\.\S+$/.test(email)) {
+          err.textContent = 'Please provide name, valid email, and consent.';
+          err.style.display = 'block';
+          return;
+        }
+        err.style.display = 'none';
+
+        state.lead = { firstName: name, email, phone, consent, submitted: true };
+        await submitLead('no_match_results');
+        safeDataLayer({ event: 'lead_submitted', has_phone: Boolean(phone) });
+        ok.style.display = 'block';
+      });
+    }
+
+    function buildTherapistCard(match, index) {
+      const t = match.therapist;
+      const div = document.createElement('article');
+      div.className = 'therapist-card';
+
+      const concernHits = intersection(state.answers.q1 || [], t.specialties || []);
+      const insurance = getInsuranceStatus(state.answers.q2, t);
+      const insuranceClass = insurance === 'In-Network' ? 'ins-in' : insurance === 'Out-of-Network' ? 'ins-out' : 'ins-neutral';
+
+      div.innerHTML = `
+        <div class="therapist-head">
+          <img class="avatar" src="${escapeHtml(t.photo_url || 'assets/default-avatar.svg')}" alt="Photo of ${escapeHtml(t.name)}" />
+          <div>
+            <h3 class="name">${escapeHtml(t.name)}, ${escapeHtml(t.credentials)}</h3>
+            <p class="meta">Telehealth • ${escapeHtml((t.languages || []).join(', '))}</p>
+          </div>
+        </div>
+        <div class="badges">
+          <span class="badge ${matchBadgeClass(match.score)}">${matchLabel(match.score)}</span>
+          <span class="badge ${insuranceClass}">${insurance}</span>
+        </div>
+        <p style="margin:8px 0;"><strong>Why you matched:</strong> ${escapeHtml(match.explanation)}</p>
+        <div class="tiny"><strong>Specialties</strong></div>
+        <div class="chips">${(t.specialties || []).slice(0, 6).map((s) => `<span class="chip ${concernHits.includes(s) ? 'hit' : ''}">${escapeHtml(s)}</span>`).join('')}</div>
+        <div class="tiny" style="margin-top:8px;"><strong>Approach:</strong> ${escapeHtml((t.therapeutic_approach || []).slice(0, 4).join(', '))}</div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://manhattanmentalhealthcounseling.com/contact/?therapist=${encodeURIComponent(t.name)}&source=quiz" target="_blank" rel="noopener noreferrer" data-cta="book">Book a Free Consultation</a>
+          <a class="btn btn-secondary" href="tel:2129608626" target="_blank" rel="noopener noreferrer" data-cta="call">Call Us: 212-960-8626</a>
+        </div>
+      `;
+
+      const links = div.querySelectorAll('[data-cta]');
+      links.forEach((link) => {
+        link.addEventListener('click', () => {
+          safeDataLayer({
+            event: 'cta_clicked',
+            cta_type: link.dataset.cta === 'book' ? 'book_consultation' : 'call',
+            therapist: t.name
+          });
+        });
+      });
+
+      return div;
+    }
+
+    function calculateMatches(therapists, answers) {
+      const filtered = [];
+      const insuranceChoice = answers.q2 || '';
+      const ageGroup = canonicalAgeGroup(answers.q6 || '');
+
+      for (const therapist of therapists) {
+        if (!therapist.accepting_new_patients) continue;
+        if (ageGroup && !(therapist.age_groups_served || []).includes(ageGroup)) continue;
+
+        const skipInsuranceHardFilter = ['Self-Pay', "I'm not sure", 'Other', 'UnitedHealthcare', 'Oscar'].includes(insuranceChoice);
+        if (!skipInsuranceHardFilter && insuranceChoice && !insuranceMatch(insuranceChoice, therapist.insurance_panels || [])) continue;
+
+        filtered.push(therapist);
+      }
+
+      return filtered.map((therapist, idx) => scoreTherapist(therapist, answers, idx)).sort((a, b) => b.score - a.score);
+    }
+
+    function scoreTherapist(therapist, answers, idx) {
+      const components = {};
+      const inactive = new Set();
+
+      const concerns = answers.q1 || [];
+      const specialtyMatches = intersection(concerns, therapist.specialties || []).length;
+      let specialtyScore = concerns.length ? (specialtyMatches / concerns.length) * 100 : 0;
+      if (specialtyMatches >= 3) specialtyScore += 10;
+      components.specialty = clampPercent(specialtyScore);
+
+      components.insurance = insuranceScore(answers.q2, therapist);
+
+      const styleAnswer = answers.q7;
+      const styleTargets = STYLE_MAP[styleAnswer] || null;
+      if (!styleTargets) {
+        inactive.add('style');
+      } else {
+        const approachHit = intersection(styleTargets, therapist.therapeutic_approach || []).length > 0;
+        components.style = approachHit ? 100 : 0;
+      }
+
+      const priorities = answers.q8 || [];
+      if (!priorities.length) {
+        inactive.add('priorities');
+      } else {
+        let hits = 0;
+        priorities.forEach((p) => {
+          const tester = PRIORITY_CHECKS[p];
+          if (typeof tester === 'function' && tester(therapist, answers)) hits += 1;
+        });
+        components.priorities = (hits / priorities.length) * 100;
+      }
+
+      const language = answers.q5;
+      if (language === 'No preference') {
+        inactive.add('language');
+      } else {
+        components.language = (therapist.languages || []).includes(language) ? 100 : 0;
+      }
+
+      const availability = answers.q3 || [];
+      if (!availability.length || availability.includes("I'm flexible")) {
+        inactive.add('availability');
+      } else {
+        const overlap = intersection(availability, therapist.availability_general || []).length;
+        components.availability = (overlap / availability.length) * 100;
+      }
+
+      const genderPref = answers.q4;
+      if (genderPref === 'No preference') {
+        inactive.add('gender');
+      } else {
+        components.gender = therapist.gender === genderPref ? 100 : 0;
+      }
+
+      const activeKeys = Object.keys(WEIGHTS).filter((k) => !inactive.has(k));
+      const totalWeight = activeKeys.reduce((sum, key) => sum + WEIGHTS[key], 0);
+      let totalScore = 0;
+      for (const key of activeKeys) {
+        const adjustedWeight = WEIGHTS[key] / totalWeight;
+        totalScore += (components[key] || 0) * adjustedWeight;
+      }
+
+      const rounded = Math.round(clampPercent(totalScore));
+      return {
+        therapist,
+        score: rounded,
+        breakdown: Object.fromEntries(Object.entries(WEIGHTS).map(([k]) => [k, inactive.has(k) ? null : Math.round(clampPercent(components[k] || 0))])),
+        explanation: buildExplanation(therapist, answers, idx)
+      };
+    }
+
+    function buildExplanation(therapist, answers, idx) {
+      const concerns = intersection(answers.q1 || [], therapist.specialties || []);
+      const topConcerns = concerns.slice(0, 2).join(' and ') || (therapist.specialties || [])[0] || 'your goals';
+      const topConcernSingle = concerns[0] || (therapist.specialties || [])[0] || 'your concerns';
+      const styleText = answers.q7 || 'a thoughtful therapy style';
+      const approach = (therapist.therapeutic_approach || [])[0] || 'integrative';
+      const preferredLanguage = answers.q5 && answers.q5 !== 'No preference' ? answers.q5 : (therapist.languages || [])[0] || 'English';
+      const priorities = (answers.q8 || []).slice(0, 2).join(', ') || 'the qualities you highlighted';
+      const matchedTags = (therapist.personality_tags || []).slice(0, 2).join(' and ') || 'warm and supportive';
+
+      const templates = [
+        () => `${therapist.name} focuses on ${topConcerns} and may be a good fit based on your answers.`,
+        () => `With ${therapist.years_experience} years of experience in ${topConcernSingle}, ${therapist.name} works with concerns like yours.`,
+        () => `Looking for ${styleText.toLowerCase()}? ${therapist.name} uses a ${approach} approach that leans in that direction.`,
+        () => `${therapist.name} offers sessions in ${preferredLanguage} and works with ${topConcernSingle}.`,
+        () => `Your priorities included ${priorities}, which overlap with ${therapist.name}'s approach.`,
+        () => `${therapist.name} is described as ${matchedTags}, which lines up with what you're looking for.`,
+        () => `Based on your availability and preferences, ${therapist.name} could be a good match.`,
+        () => `${therapist.name} scored well across several of your preferences.`
+      ];
+      return templates[idx % templates.length]();
+    }
+
+    function insuranceScore(insuranceChoice, therapist) {
+      if (!insuranceChoice) return 50;
+      if (insuranceChoice === 'Self-Pay' || insuranceChoice === "I'm not sure" || insuranceChoice === 'Other') return 50;
+      if (insuranceChoice === 'UnitedHealthcare' || insuranceChoice === 'Oscar') return therapist.credential_type === 'licensed' ? 100 : 30;
+      return insuranceMatch(insuranceChoice, therapist.insurance_panels || []) ? 100 : 30;
+    }
+
+    function getInsuranceStatus(insuranceChoice, therapist) {
+      if (insuranceChoice === 'UnitedHealthcare' || insuranceChoice === 'Oscar') return therapist.credential_type === 'licensed' ? 'In-Network' : 'Out-of-Network';
+      if (insuranceChoice === 'Self-Pay' || insuranceChoice === "I'm not sure" || insuranceChoice === 'Other' || !insuranceChoice) return 'Self-Pay / Verify';
+      return insuranceMatch(insuranceChoice, therapist.insurance_panels || []) ? 'In-Network' : 'Out-of-Network';
+    }
+
+    function insuranceMatch(selected, panels) {
+      const selectedNorm = normalizeInsurance(selected);
+      if (!selectedNorm) return true;
+      return (panels || []).some((panel) => normalizeInsurance(panel) === selectedNorm);
+    }
+
+    function normalizeInsurance(value) {
+      const v = (value || '').toLowerCase().trim();
+      if (!v) return '';
+      if (v.includes('aetna')) return 'aetna';
+      if (v.includes('cigna')) return 'cigna';
+      if (v.includes('united')) return 'unitedhealthcare';
+      if (v.includes('oscar')) return 'oscar';
+      if (v.includes('blue cross') || v.includes('empire') || v.includes('bcbs')) return 'bcbs';
+      if (v.includes('healthfirst')) return 'healthfirst';
+      if (v.includes('fidelis')) return 'fidelis';
+      if (v.includes('affinity')) return 'affinity';
+      if (v.includes('molina')) return 'molina';
+      if (v.includes('medicare')) return 'medicare';
+      if (v.includes('medicaid')) return 'medicaid';
+      if (v.includes('self-pay')) return 'self-pay';
+      return v;
+    }
+
+    function canonicalAgeGroup(value) {
+      const v = String(value || '').toLowerCase();
+      if (v.startsWith('teen')) return 'Teen';
+      if (v.startsWith('young adult')) return 'Young Adult';
+      if (v.startsWith('adult')) return 'Adult';
+      if (v.startsWith('older adult')) return 'Older Adult';
+      return value || '';
+    }
+
+    function intersection(a, b) {
+      const setB = new Set(b || []);
+      return (a || []).filter((x) => setB.has(x));
+    }
+
+    function hasAnyTag(therapist, tags) {
+      const own = new Set((therapist.personality_tags || []).map((t) => String(t).toLowerCase()));
+      return tags.some((t) => own.has(String(t).toLowerCase()));
+    }
+
+    function clampPercent(value) {
+      return Math.max(0, Math.min(100, Number(value) || 0));
+    }
+
+    function matchLabel(score) {
+      if (score >= 80) return 'Great Match ✨';
+      if (score >= 60) return 'Strong Match';
+      return 'Good Match';
+    }
+
+    function matchBadgeClass(score) {
+      if (score >= 80) return 'match-great';
+      if (score >= 60) return 'match-strong';
+      return 'match-good';
+    }
+
+    function formatModality() {
+      return 'Telehealth';
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

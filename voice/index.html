@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Note Action Item Pipeline</title>
+  <style>
+    :root {
+      --bg-0: #090b14;
+      --bg-1: #121629;
+      --bg-2: #1b2140;
+      --glass: rgba(20, 26, 48, 0.56);
+      --glass-strong: rgba(20, 26, 48, 0.82);
+      --text: #eaf0ff;
+      --muted: #9da8c8;
+      --border: rgba(176, 198, 255, 0.22);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+      --radius: 18px;
+      --urgent-1: #ff5e45;
+      --urgent-2: #ff9e4d;
+      --follow-up-1: #00c6ff;
+      --follow-up-2: #4af0ff;
+      --decision-1: #7f63ff;
+      --decision-2: #cc6dff;
+      --informational-1: #16c47f;
+      --informational-2: #8cf6aa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(circle at 15% 10%, rgba(127, 99, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 0%, rgba(0, 198, 255, 0.16), transparent 34%),
+        linear-gradient(145deg, var(--bg-0), var(--bg-1) 50%, var(--bg-2));
+      padding: clamp(14px, 2vw, 24px);
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .glass {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: var(--shadow);
+    }
+
+    header.glass {
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    header.glass::before {
+      content: "";
+      position: absolute;
+      inset: -35% -30% auto;
+      height: 90%;
+      background: linear-gradient(90deg, rgba(127, 99, 255, 0.16), rgba(0, 198, 255, 0.18), rgba(22, 196, 127, 0.16));
+      filter: blur(24px);
+      z-index: -1;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 2.2vw, 1.7rem);
+      letter-spacing: 0.2px;
+    }
+
+    .title-wrap p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .pill {
+      border: 1px solid rgba(127, 99, 255, 0.45);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      color: #d9ccff;
+      background: rgba(128, 101, 255, 0.15);
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr auto;
+      gap: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid rgba(174, 194, 255, 0.2);
+      background: rgba(12, 18, 35, 0.7);
+      color: var(--text);
+      padding: 14px;
+      font: inherit;
+      line-height: 1.45;
+    }
+
+    textarea:focus,
+    select:focus,
+    button:focus-visible,
+    .chip:focus-visible {
+      outline: 2px solid rgba(74, 240, 255, 0.55);
+      outline-offset: 1px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select,
+    button,
+    .chip {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(174, 194, 255, 0.2);
+      background: rgba(17, 25, 45, 0.75);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:hover,
+    .chip:hover { border-color: rgba(74, 240, 255, 0.45); }
+    button:active,
+    .chip:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(127, 99, 255, 0.85), rgba(0, 198, 255, 0.82));
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-subtle {
+      background: rgba(19, 27, 49, 0.66);
+      color: #d9e3ff;
+    }
+
+    .stats {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .stat-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+    }
+
+    .stat-card {
+      border: 1px solid rgba(174, 194, 255, 0.22);
+      border-radius: 14px;
+      background: linear-gradient(170deg, rgba(30, 39, 68, 0.76), rgba(20, 25, 48, 0.74));
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(127, 99, 255, 0.95), rgba(0, 198, 255, 0.95));
+      opacity: 0.85;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.2px;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: clamp(1.2rem, 2vw, 1.75rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-wrap {
+      border: 1px solid rgba(174, 194, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(25, 33, 59, 0.76), rgba(19, 24, 44, 0.75));
+    }
+
+    .chart-inner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    canvas {
+      width: 150px;
+      height: 150px;
+      max-width: 150px;
+      max-height: 150px;
+      margin-inline: auto;
+      display: block;
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #dfe7ff;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 14px;
+      min-height: 320px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .transcript-preview {
+      border: 1px solid rgba(174, 194, 255, 0.18);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(13, 19, 37, 0.68);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 540px;
+      font-size: 0.96rem;
+    }
+
+    mark.hl {
+      border-radius: 0.35em;
+      padding: 0.04em 0.08em;
+      color: inherit;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      border: 1px solid transparent;
+    }
+
+    mark.hl.urgent {
+      background: rgba(255, 99, 71, 0.19);
+      border-color: rgba(255, 162, 122, 0.35);
+    }
+
+    mark.hl.follow-up {
+      background: rgba(0, 198, 255, 0.16);
+      border-color: rgba(90, 226, 255, 0.34);
+    }
+
+    mark.hl.decision {
+      background: rgba(144, 107, 255, 0.17);
+      border-color: rgba(191, 142, 255, 0.34);
+    }
+
+    mark.hl.informational {
+      background: rgba(40, 210, 135, 0.15);
+      border-color: rgba(124, 245, 157, 0.28);
+    }
+
+    .actions-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filters,
+    .copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 40px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      border-radius: 999px;
+    }
+
+    .chip.active {
+      background: rgba(74, 240, 255, 0.18);
+      border-color: rgba(74, 240, 255, 0.48);
+    }
+
+    #actionList {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .action-card {
+      --a1: var(--informational-1);
+      --a2: var(--informational-2);
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid rgba(174, 194, 255, 0.2);
+      border-radius: 14px;
+      background: linear-gradient(170deg, rgba(31, 40, 69, 0.72), rgba(19, 24, 44, 0.76));
+      padding: 12px 12px 12px 14px;
+      overflow: hidden;
+    }
+
+    .action-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--a1), var(--a2));
+    }
+
+    .action-card.cat-urgent { --a1: var(--urgent-1); --a2: var(--urgent-2); }
+    .action-card.cat-follow-up { --a1: var(--follow-up-1); --a2: var(--follow-up-2); }
+    .action-card.cat-decision { --a1: var(--decision-1); --a2: var(--decision-2); }
+    .action-card.cat-informational { --a1: var(--informational-1); --a2: var(--informational-2); }
+
+    .card-check {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      margin-top: 2px;
+      border: 1px solid rgba(201, 217, 255, 0.5);
+      background: rgba(10, 14, 26, 0.62);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .card-check:checked {
+      background: linear-gradient(135deg, rgba(127, 99, 255, 0.95), rgba(0, 198, 255, 0.9));
+      border-color: transparent;
+    }
+
+    .card-check:checked::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 5px;
+      width: 6px;
+      height: 12px;
+      border: 2px solid #fff;
+      border-top: 0;
+      border-left: 0;
+      transform: rotate(45deg);
+    }
+
+    .card-main {
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      line-height: 1.35;
+      font-size: 0.96rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .card-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      border: 1px solid rgba(174, 194, 255, 0.25);
+      background: rgba(255, 255, 255, 0.03);
+      color: #dce7ff;
+    }
+
+    .tag.category {
+      font-weight: 600;
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .tag.urgent { background: linear-gradient(135deg, var(--urgent-1), var(--urgent-2)); }
+    .tag.follow-up { background: linear-gradient(135deg, var(--follow-up-1), var(--follow-up-2)); color: #07253f; }
+    .tag.decision { background: linear-gradient(135deg, var(--decision-1), var(--decision-2)); }
+    .tag.informational { background: linear-gradient(135deg, var(--informational-1), var(--informational-2)); color: #082516; }
+
+    .card-tools {
+      display: grid;
+      gap: 6px;
+    }
+
+    .tiny {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .done .card-title {
+      text-decoration: line-through;
+      color: #9ea8c8;
+    }
+
+    .empty {
+      border: 1px dashed rgba(174, 194, 255, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(14, 20, 38, 0.52);
+    }
+
+    .toast {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 10;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(174, 194, 255, 0.28);
+      background: rgba(10, 16, 31, 0.85);
+      color: #deecff;
+      font-size: 0.85rem;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: 220ms ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1140px) {
+      .stats { grid-template-columns: 1fr; }
+      .content { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .toolbar { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+      .chart-inner { grid-template-columns: 1fr; }
+      canvas { width: 128px; height: 128px; }
+    }
+
+    @media (max-width: 860px) {
+      #actionList {
+        display: flex;
+        overflow-x: auto;
+        gap: 12px;
+        padding-bottom: 8px;
+        scroll-snap-type: x mandatory;
+      }
+
+      #actionList::-webkit-scrollbar {
+        height: 8px;
+      }
+
+      #actionList::-webkit-scrollbar-thumb {
+        background: rgba(174, 194, 255, 0.35);
+        border-radius: 999px;
+      }
+
+      .action-card {
+        min-width: 88%;
+        scroll-snap-align: start;
+      }
+
+      .copy-row,
+      .filters { width: 100%; }
+      .copy-row button,
+      .filters .chip { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="glass">
+      <div class="title-wrap">
+        <h1>Voice Note Action Item Pipeline</h1>
+        <p>Extract, categorize, track, and share action items from meeting transcripts.</p>
+      </div>
+      <div class="pill">Premium Dark Workspace</div>
+    </header>
+
+    <section class="toolbar glass">
+      <div>
+        <textarea id="transcriptInput" placeholder="Paste or dictate transcript text here..."></textarea>
+      </div>
+      <div class="controls">
+        <div class="row">
+          <select id="demoSelect" aria-label="Select demo transcript"></select>
+          <button id="loadDemoBtn" class="btn-subtle">Load Demo</button>
+        </div>
+        <div class="row">
+          <button id="processBtn" class="btn-primary">Process Transcript</button>
+          <button id="clearBtn" class="btn-subtle">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats glass" id="statsPanel">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Items</div>
+          <div class="stat-value" data-counter="total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" data-counter="pending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" data-counter="completed">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Urgent</div>
+          <div class="stat-value" data-counter="urgent">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Decision</div>
+          <div class="stat-value" data-counter="decision">0</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="small">Category Breakdown</div>
+        <div class="chart-inner">
+          <canvas id="donutChart" width="160" height="160" aria-label="Category breakdown chart"></canvas>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <article class="panel glass">
+        <h2>Transcript with Context Highlights</h2>
+        <div class="small">Subtle category tinting marks the lines that generated action items.</div>
+        <div id="transcriptPreview" class="transcript-preview">No transcript processed yet.</div>
+      </article>
+
+      <article class="panel glass">
+        <div class="actions-top">
+          <h2>Extracted Action Items</h2>
+          <div class="copy-row">
+            <button id="copyTextBtn" class="btn-subtle tiny">Copy as Text</button>
+            <button id="copyJsonBtn" class="btn-subtle tiny">Copy as JSON</button>
+            <button id="copySlackBtn" class="btn-subtle tiny">Copy as Slack message</button>
+          </div>
+        </div>
+        <div class="filters" id="filters"></div>
+        <ul id="actionList" aria-live="polite"></ul>
+      </article>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CATEGORY_META = {
+      urgent: {
+        label: 'Urgent',
+        emoji: '🚨',
+        gradient: ['#ff5e45', '#ff9e4d'],
+        keywords: ['urgent', 'asap', 'immediately', 'critical', 'blocker', 'today', 'eod', 'end of day']
+      },
+      'follow-up': {
+        label: 'Follow-up',
+        emoji: '🔁',
+        gradient: ['#00c6ff', '#4af0ff'],
+        keywords: ['follow up', 'follow-up', 'check in', 'remind', 'schedule', 'send', 'share', 'review', 'next week', 'later']
+      },
+      decision: {
+        label: 'Decision',
+        emoji: '🟣',
+        gradient: ['#7f63ff', '#cc6dff'],
+        keywords: ['decide', 'decision', 'approve', 'agree', 'choose', 'vote', 'finalize']
+      },
+      informational: {
+        label: 'Informational',
+        emoji: '✅',
+        gradient: ['#16c47f', '#8cf6aa'],
+        keywords: ['fyi', 'note', 'update', 'inform', 'status']
+      }
+    };
+
+    const DEMO_TRANSCRIPTS = [
+      {
+        name: 'Demo 1 — Product Weekly Sync',
+        text:
+`Quick recap from today: Sarah will send the revised onboarding flow to design by EOD, this is urgent because launch is Friday.
+Alex needs to follow up with legal tomorrow about the data retention clause.
+We need a decision on whether to ship feature flags enabled by default; leadership will decide by Thursday.
+Mina will schedule customer interviews next week and share notes in Slack.
+FYI support volume is up 18% and the team added two new triage macros.`
+      },
+      {
+        name: 'Demo 2 — Ops Handoff',
+        text:
+`Ops handoff notes: Please update the incident runbook today and mark the new rollback steps.
+Jordan will call the vendor immediately to resolve the billing blocker.
+Can you review the open tickets and follow up with owners by tomorrow morning?
+Decision needed: choose between regional failover A or B before Monday.
+FYI audit logs are now retained for 365 days.`
+      },
+      {
+        name: 'Demo 3 — Partnership Standup',
+        text:
+`Partnership team standup: Priya will draft the revised contract and send it to finance next Tuesday.
+Need to decide if we approve co-marketing budget increase this month.
+Lee should follow up with APAC leads and confirm attendance by Friday.
+Please publish the launch checklist today.
+Informational: campaign CTR improved by 12% week over week.`
+      }
+    ];
+
+    const storageKeys = {
+      firstVisit: 'vnap_first_visit_loaded',
+      savedState: 'vnap_saved_state'
+    };
+
+    const state = {
+      transcript: '',
+      items: [],
+      filter: 'all'
+    };
+
+    const el = {
+      transcriptInput: document.getElementById('transcriptInput'),
+      processBtn: document.getElementById('processBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      demoSelect: document.getElementById('demoSelect'),
+      loadDemoBtn: document.getElementById('loadDemoBtn'),
+      transcriptPreview: document.getElementById('transcriptPreview'),
+      actionList: document.getElementById('actionList'),
+      filters: document.getElementById('filters'),
+      legend: document.getElementById('legend'),
+      donutChart: document.getElementById('donutChart'),
+      copyTextBtn: document.getElementById('copyTextBtn'),
+      copyJsonBtn: document.getElementById('copyJsonBtn'),
+      copySlackBtn: document.getElementById('copySlackBtn'),
+      toast: document.getElementById('toast')
+    };
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 9);
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function normalizeWhitespace(text) {
+      return text.replace(/\r/g, '').replace(/[\t ]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function sentenceParts(text) {
+      return text
+        .split(/\n+/)
+        .flatMap((line) => line.split(/(?<=[.!?])\s+/))
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function isActionable(sentence) {
+      const s = sentence.toLowerCase();
+      const patterns = [
+        /\b(will|needs to|need to|should|must|please|can you|could you|let's|assign|follow up|follow-up|review|send|share|schedule|call|update|draft|publish|confirm)\b/,
+        /^\w+\s+(will|to)\b/,
+        /\bdecision\b/,
+        /\bby\s+(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|eod|end of day|next week)\b/
+      ];
+      return patterns.some((rx) => rx.test(s));
+    }
+
+    function categorize(sentence) {
+      const s = sentence.toLowerCase();
+      for (const category of ['urgent', 'decision', 'follow-up', 'informational']) {
+        if (CATEGORY_META[category].keywords.some((kw) => s.includes(kw))) return category;
+      }
+      return 'follow-up';
+    }
+
+    function extractAssignee(sentence) {
+      const trimmed = sentence.trim();
+      const lower = trimmed.toLowerCase();
+      if (lower.startsWith('please ') || lower.startsWith('can you') || lower.startsWith('could you')) return 'You';
+      const match = trimmed.match(/^([A-Z][a-z]+)\s+(will|needs to|should|must|can|to)\b/);
+      if (match) return match[1];
+      const iWill = trimmed.match(/^I\s+will\b/i);
+      if (iWill) return 'Speaker';
+      return 'Unassigned';
+    }
+
+    function extractDue(sentence) {
+      const match = sentence.match(/\b(today|tomorrow|EOD|end of day|this week|next week|next month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?)\b/i);
+      return match ? match[0] : 'Not specified';
+    }
+
+    function cleanActionText(sentence) {
+      return sentence
+        .replace(/^quick recap from today:\s*/i, '')
+        .replace(/^ops handoff notes:\s*/i, '')
+        .replace(/^partnership team standup:\s*/i, '')
+        .replace(/^informational:\s*/i, '')
+        .replace(/^fyi\s*/i, '')
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    function confidenceFor(sentence, category) {
+      let score = 55;
+      const s = sentence.toLowerCase();
+      if (isActionable(sentence)) score += 20;
+      if (extractDue(sentence) !== 'Not specified') score += 10;
+      if (extractAssignee(sentence) !== 'Unassigned') score += 10;
+      if (category === 'urgent' || category === 'decision') score += 5;
+      return Math.min(score, 99);
+    }
+
+    function extractActionItems(rawText) {
+      const text = normalizeWhitespace(rawText);
+      const parts = sentenceParts(text);
+      const items = [];
+      const seen = new Set();
+
+      for (const part of parts) {
+        if (!isActionable(part)) continue;
+        const sentence = cleanActionText(part);
+        if (sentence.length < 12) continue;
+        const key = sentence.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const category = categorize(sentence);
+        items.push({
+          id: uid(),
+          text: sentence,
+          source: part,
+          category,
+          assignee: extractAssignee(sentence),
+          due: extractDue(sentence),
+          confidence: confidenceFor(sentence, category),
+          done: false
+        });
+      }
+
+      if (!items.length && text) {
+        items.push({
+          id: uid(),
+          text: cleanActionText(parts[0] || text),
+          source: parts[0] || text,
+          category: 'informational',
+          assignee: 'Unassigned',
+          due: 'Not specified',
+          confidence: 55,
+          done: false
+        });
+      }
+
+      return items;
+    }
+
+    function processTranscript() {
+      const transcript = normalizeWhitespace(el.transcriptInput.value || '');
+      state.transcript = transcript;
+      state.items = transcript ? extractActionItems(transcript) : [];
+      state.filter = 'all';
+      renderAll();
+      persistState();
+    }
+
+    function clearAll() {
+      state.transcript = '';
+      state.items = [];
+      state.filter = 'all';
+      el.transcriptInput.value = '';
+      renderAll();
+      persistState();
+    }
+
+    function loadDemo(index) {
+      const demo = DEMO_TRANSCRIPTS[index] || DEMO_TRANSCRIPTS[0];
+      el.transcriptInput.value = demo.text;
+      processTranscript();
+      toast('Demo loaded and processed');
+    }
+
+    function categoryCounts(items) {
+      const counts = { urgent: 0, 'follow-up': 0, decision: 0, informational: 0 };
+      for (const item of items) counts[item.category] += 1;
+      return counts;
+    }
+
+    function animateCounter(node, value) {
+      const start = Number(node.dataset.value || 0);
+      const end = Number(value || 0);
+      if (start === end) return;
+      const duration = 420;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const p = Math.min((now - t0) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const n = Math.round(start + (end - start) * eased);
+        node.textContent = n;
+        if (p < 1) requestAnimationFrame(frame);
+      }
+
+      node.dataset.value = String(end);
+      requestAnimationFrame(frame);
+    }
+
+    function renderStats() {
+      const total = state.items.length;
+      const completed = state.items.filter((i) => i.done).length;
+      const pending = total - completed;
+      const category = categoryCounts(state.items);
+      const counters = {
+        total,
+        pending,
+        completed,
+        urgent: category.urgent,
+        decision: category.decision
+      };
+
+      for (const [key, value] of Object.entries(counters)) {
+        const node = document.querySelector(`[data-counter="${key}"]`);
+        if (node) animateCounter(node, value);
+      }
+
+      renderDonut(category, total);
+      renderLegend(category, total);
+    }
+
+    function renderDonut(counts, total) {
+      const canvas = el.donutChart;
+      const ctx = canvas.getContext('2d');
+      const size = Math.min(canvas.width, canvas.height);
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size * 0.42;
+      const inner = size * 0.25;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const categories = ['urgent', 'follow-up', 'decision', 'informational'];
+      const safeTotal = total || 1;
+      let start = -Math.PI / 2;
+
+      categories.forEach((cat) => {
+        const value = counts[cat] || 0;
+        const angle = (value / safeTotal) * Math.PI * 2;
+        if (angle <= 0) return;
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, CATEGORY_META[cat].gradient[0]);
+        grad.addColorStop(1, CATEGORY_META[cat].gradient[1]);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        start += angle;
+      });
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+
+      ctx.fillStyle = '#dce9ff';
+      ctx.font = '700 22px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(total), cx, cy + 7);
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillStyle = '#9db0d8';
+      ctx.fillText('items', cx, cy + 22);
+
+      if (total === 0) {
+        ctx.strokeStyle = 'rgba(173, 197, 255, 0.3)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius - 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function renderLegend(counts, total) {
+      const categories = ['urgent', 'follow-up', 'decision', 'informational'];
+      el.legend.innerHTML = categories
+        .map((cat) => {
+          const val = counts[cat] || 0;
+          const pct = total ? Math.round((val / total) * 100) : 0;
+          return `
+            <div class="legend-item">
+              <span class="dot" style="background: linear-gradient(135deg, ${CATEGORY_META[cat].gradient[0]}, ${CATEGORY_META[cat].gradient[1]});"></span>
+              <span>${CATEGORY_META[cat].label}</span>
+              <span>${val} (${pct}%)</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderFilters() {
+      const options = [
+        { key: 'all', label: 'All' },
+        { key: 'urgent', label: 'Urgent' },
+        { key: 'follow-up', label: 'Follow-up' },
+        { key: 'decision', label: 'Decision' },
+        { key: 'informational', label: 'Informational' },
+        { key: 'done', label: 'Completed' }
+      ];
+
+      el.filters.innerHTML = options
+        .map((opt) => `<button class="chip ${state.filter === opt.key ? 'active' : ''}" data-filter="${opt.key}">${opt.label}</button>`)
+        .join('');
+
+      el.filters.querySelectorAll('[data-filter]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.filter = button.dataset.filter;
+          renderActionList();
+          renderFilters();
+        });
+      });
+    }
+
+    function filteredItems() {
+      if (state.filter === 'all') return state.items;
+      if (state.filter === 'done') return state.items.filter((i) => i.done);
+      return state.items.filter((i) => i.category === state.filter);
+    }
+
+    function categoryTag(category) {
+      return `<span class="tag category ${category}">${CATEGORY_META[category].label}</span>`;
+    }
+
+    function renderActionList() {
+      const items = filteredItems();
+      if (!items.length) {
+        el.actionList.innerHTML = '<li class="empty">No action items in this view.</li>';
+        return;
+      }
+
+      el.actionList.innerHTML = items
+        .map((item) => `
+          <li class="action-card cat-${item.category} ${item.done ? 'done' : ''}" data-id="${item.id}">
+            <input class="card-check" type="checkbox" ${item.done ? 'checked' : ''} aria-label="Mark complete" />
+            <div class="card-main">
+              <p class="card-title">${escapeHTML(item.text)}</p>
+              <div class="card-meta">
+                ${categoryTag(item.category)}
+                <span class="tag">Owner: ${escapeHTML(item.assignee)}</span>
+                <span class="tag">Due: ${escapeHTML(item.due)}</span>
+                <span class="tag">Confidence: ${item.confidence}%</span>
+              </div>
+            </div>
+            <div class="card-tools">
+              <button class="btn-subtle tiny" data-copy="${item.id}">Copy</button>
+              <button class="btn-subtle tiny" data-delete="${item.id}">Delete</button>
+            </div>
+          </li>
+        `)
+        .join('');
+
+      el.actionList.querySelectorAll('.action-card').forEach((card) => {
+        const id = card.dataset.id;
+        const cb = card.querySelector('.card-check');
+        const copyBtn = card.querySelector('[data-copy]');
+        const delBtn = card.querySelector('[data-delete]');
+
+        cb?.addEventListener('change', () => {
+          const item = state.items.find((i) => i.id === id);
+          if (!item) return;
+          item.done = cb.checked;
+          renderActionList();
+          renderStats();
+          persistState();
+        });
+
+        copyBtn?.addEventListener('click', () => {
+          const item = state.items.find((i) => i.id === id);
+          if (!item) return;
+          copyToClipboard(formatSingleItem(item));
+        });
+
+        delBtn?.addEventListener('click', () => {
+          state.items = state.items.filter((i) => i.id !== id);
+          renderActionList();
+          renderStats();
+          renderTranscript();
+          persistState();
+        });
+      });
+    }
+
+    function renderTranscript() {
+      if (!state.transcript) {
+        el.transcriptPreview.textContent = 'No transcript processed yet.';
+        return;
+      }
+
+      let html = escapeHTML(state.transcript);
+      const ordered = [...state.items].sort((a, b) => (b.source?.length || 0) - (a.source?.length || 0));
+
+      ordered.forEach((item) => {
+        const source = item.source ? item.source.trim() : '';
+        if (!source) return;
+        const safeSource = escapeHTML(source);
+        const regex = new RegExp(escapeRegExp(safeSource), 'gi');
+        html = html.replace(regex, (m) => `<mark class="hl ${item.category}">${m}</mark>`);
+      });
+
+      html = html.replace(/\n/g, '<br>');
+      el.transcriptPreview.innerHTML = html;
+    }
+
+    function formatSingleItem(item) {
+      return `${CATEGORY_META[item.category].emoji} [${CATEGORY_META[item.category].label}] ${item.text} (Owner: ${item.assignee}; Due: ${item.due})`;
+    }
+
+    function formatText(items) {
+      if (!items.length) return 'No action items available.';
+      return items
+        .map((item, idx) => `${idx + 1}. [${CATEGORY_META[item.category].label}] ${item.text} — Owner: ${item.assignee}; Due: ${item.due}; ${item.done ? 'Completed' : 'Pending'}`)
+        .join('\n');
+    }
+
+    function formatSlack(items) {
+      if (!items.length) return '• No action items available';
+      const lines = items.map((item) => {
+        const status = item.done ? '✅' : '⬜';
+        return `• ${CATEGORY_META[item.category].emoji} *[${CATEGORY_META[item.category].label.toUpperCase()}]* ${item.text} — _Owner: ${item.assignee}_ · _Due: ${item.due}_ ${status}`;
+      });
+      return `*Action Items*\n${lines.join('\n')}`;
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Copied to clipboard');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast('Copied to clipboard');
+      }
+    }
+
+    function toast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.toast.classList.remove('show'), 1400);
+    }
+
+    function persistState() {
+      const payload = {
+        transcript: state.transcript,
+        items: state.items,
+        filter: state.filter,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(storageKeys.savedState, JSON.stringify(payload));
+    }
+
+    function restoreState() {
+      const raw = localStorage.getItem(storageKeys.savedState);
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return false;
+        state.transcript = parsed.transcript || '';
+        state.items = Array.isArray(parsed.items) ? parsed.items : [];
+        state.filter = parsed.filter || 'all';
+        el.transcriptInput.value = state.transcript;
+        return Boolean(state.transcript || state.items.length);
+      } catch {
+        return false;
+      }
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderActionList();
+      renderTranscript();
+      renderStats();
+    }
+
+    function populateDemos() {
+      el.demoSelect.innerHTML = DEMO_TRANSCRIPTS
+        .map((demo, i) => `<option value="${i}">${escapeHTML(demo.name)}</option>`)
+        .join('');
+    }
+
+    function bindEvents() {
+      el.processBtn.addEventListener('click', processTranscript);
+      el.clearBtn.addEventListener('click', clearAll);
+      el.loadDemoBtn.addEventListener('click', () => {
+        const index = Number(el.demoSelect.value || 0);
+        loadDemo(index);
+      });
+
+      el.copyTextBtn.addEventListener('click', () => copyToClipboard(formatText(state.items)));
+      el.copyJsonBtn.addEventListener('click', () => copyToClipboard(JSON.stringify(state.items, null, 2)));
+      el.copySlackBtn.addEventListener('click', () => copyToClipboard(formatSlack(state.items)));
+
+      el.transcriptInput.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'enter') {
+          event.preventDefault();
+          processTranscript();
+        }
+      });
+    }
+
+    function init() {
+      populateDemos();
+      bindEvents();
+
+      const restored = restoreState();
+      const firstVisitLoaded = localStorage.getItem(storageKeys.firstVisit);
+
+      if (!firstVisitLoaded) {
+        loadDemo(0);
+        localStorage.setItem(storageKeys.firstVisit, '1');
+      } else if (restored) {
+        renderAll();
+      } else {
+        renderAll();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

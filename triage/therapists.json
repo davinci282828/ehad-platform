@@ -1,0 +1,1110 @@
+[
+  {
+    "id": "t001",
+    "name": "Dr. Maya Stein",
+    "credentials": "PsyD",
+    "photo_url": "placeholder-maya-stein.jpg",
+    "specialties": [
+      "Depression",
+      "Anxiety",
+      "PTSD/Trauma",
+      "Grief/Loss",
+      "Self-Esteem",
+      "Life Transitions",
+      "Work Stress/Burnout"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Oxford",
+      "Empire BCBS",
+      "Oscar",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 14,
+    "bio_snippet": "Dr. Stein supports clients navigating mood, trauma, and major life stressors in New York City. She blends practical coping tools with deeper insight work. Her style is warm, collaborative, and culturally attentive.",
+    "approach": [
+      "CBT",
+      "Psychodynamic",
+      "ACT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t002",
+    "name": "Jordan Lee",
+    "credentials": "LCSW",
+    "photo_url": "placeholder-jordan-lee.jpg",
+    "specialties": [
+      "Anxiety",
+      "Depression",
+      "LGBTQ+ Issues",
+      "Relationship Issues",
+      "Family Conflict",
+      "Self-Esteem",
+      "Life Transitions"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oscar",
+      "Oxford",
+      "Healthfirst",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Non-Binary",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 9,
+    "bio_snippet": "Jordan works with clients exploring identity, relationships, and chronic anxiety. Sessions focus on building confidence, boundaries, and emotional regulation. They offer affirming care for LGBTQ+ communities.",
+    "approach": [
+      "DBT",
+      "ACT",
+      "IFS"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t003",
+    "name": "Carlos Mendez",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-carlos-mendez.jpg",
+    "specialties": [
+      "Depression",
+      "Anxiety",
+      "Substance Use",
+      "Anger Management",
+      "PTSD/Trauma",
+      "Work Stress/Burnout"
+    ],
+    "insurance_panels": [
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Fidelis",
+      "Medicaid",
+      "Medicare"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 11,
+    "bio_snippet": "Carlos specializes in co-occurring mood and substance concerns with a structured, goal-oriented style. He helps clients stabilize daily routines and reduce relapse risk. He is bilingual in English and Spanish.",
+    "approach": [
+      "CBT",
+      "Motivational Interviewing",
+      "Trauma-Informed Care"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t004",
+    "name": "Dr. Priya Narang",
+    "credentials": "PhD",
+    "photo_url": "placeholder-priya-narang.jpg",
+    "specialties": [
+      "OCD",
+      "Anxiety",
+      "Depression",
+      "ADHD",
+      "Teen/Adolescent Issues",
+      "Self-Esteem"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oxford",
+      "Blue Cross Blue Shield",
+      "Oscar"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "age_groups_served": [
+      "Child (5-12)",
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 12,
+    "bio_snippet": "Dr. Narang treats anxiety-spectrum presentations including OCD and attention challenges. She uses evidence-based treatment plans that are clear and measurable. Families appreciate her straightforward communication and follow-through.",
+    "approach": [
+      "CBT",
+      "ERP",
+      "ACT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t005",
+    "name": "Aisha Rahman",
+    "credentials": "LMFT",
+    "photo_url": "placeholder-aisha-rahman.jpg",
+    "specialties": [
+      "Relationship Issues",
+      "Family Conflict",
+      "Perinatal/Postpartum",
+      "Grief/Loss",
+      "Depression",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Healthfirst",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English",
+      "Arabic"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 8,
+    "bio_snippet": "Aisha helps adults and couples work through transitions in parenting, partnership, and loss. Her sessions focus on communication repair and emotional safety. She offers culturally responsive care and practical between-session tools.",
+    "approach": [
+      "Emotionally Focused Therapy",
+      "Systemic Therapy",
+      "ACT"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t006",
+    "name": "Ethan Park",
+    "credentials": "LMSW",
+    "photo_url": "placeholder-ethan-park.jpg",
+    "specialties": [
+      "ADHD",
+      "Teen/Adolescent Issues",
+      "Anger Management",
+      "Self-Esteem",
+      "Family Conflict",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "Medicaid",
+      "Fidelis",
+      "Healthfirst",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "age_groups_served": [
+      "Child (5-12)",
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 6,
+    "bio_snippet": "Ethan supports youth and young adults with attention, behavior, and confidence concerns. He collaborates closely with caregivers and schools when appropriate. Clients describe his style as calm, motivating, and direct.",
+    "approach": [
+      "CBT",
+      "DBT Skills",
+      "Parent Coaching"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t007",
+    "name": "Dr. Naomi Feldman",
+    "credentials": "PhD",
+    "photo_url": "placeholder-naomi-feldman.jpg",
+    "specialties": [
+      "Eating Disorders",
+      "Anxiety",
+      "Depression",
+      "Self-Esteem",
+      "PTSD/Trauma"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oxford",
+      "Blue Cross Blue Shield",
+      "Empire BCBS"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 15,
+    "bio_snippet": "Dr. Feldman provides integrative care for eating concerns, trauma history, and mood symptoms. She balances behavioral targets with identity and body-image work. Her approach is steady, nonjudgmental, and recovery-oriented.",
+    "approach": [
+      "CBT-E",
+      "DBT",
+      "Somatic"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t008",
+    "name": "Luis Ortega",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-luis-ortega.jpg",
+    "specialties": [
+      "PTSD/Trauma",
+      "Substance Use",
+      "Depression",
+      "Anxiety",
+      "Anger Management"
+    ],
+    "insurance_panels": [
+      "Medicaid",
+      "Medicare",
+      "Fidelis",
+      "Healthfirst",
+      "UnitedHealthcare"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 10,
+    "bio_snippet": "Luis is experienced in trauma recovery and harm-reduction-oriented substance use care. He emphasizes accountability with compassion and practical safety planning. He is currently maintaining a waitlist only.",
+    "approach": [
+      "EMDR",
+      "Motivational Interviewing",
+      "CBT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t009",
+    "name": "Simone Dubois",
+    "credentials": "MHC-LP",
+    "photo_url": "placeholder-simone-dubois.jpg",
+    "specialties": [
+      "Grief/Loss",
+      "Life Transitions",
+      "Depression",
+      "Anxiety",
+      "Relationship Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oscar",
+      "Oxford",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 3,
+    "bio_snippet": "Simone supports clients in periods of loss, identity change, and high emotional overwhelm. She blends reflective processing with concrete coping plans. Her work is especially suited to professionals balancing multiple stressors.",
+    "approach": [
+      "Psychodynamic",
+      "ACT",
+      "Mindfulness-Based Therapy"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t010",
+    "name": "Dr. Helen Cho",
+    "credentials": "PsyD",
+    "photo_url": "placeholder-helen-cho.jpg",
+    "specialties": [
+      "Bipolar",
+      "Depression",
+      "Anxiety",
+      "PTSD/Trauma",
+      "ADHD"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Oxford"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Mandarin"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 16,
+    "bio_snippet": "Dr. Cho treats complex mood presentations with an emphasis on stabilization and relapse prevention. She coordinates with psychiatry when medication support is part of the plan. Her care is structured, thoughtful, and culturally informed.",
+    "approach": [
+      "CBT",
+      "Interpersonal Therapy",
+      "Psychoeducation"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t011",
+    "name": "Malik Johnson",
+    "credentials": "LCSW",
+    "photo_url": "placeholder-malik-johnson.jpg",
+    "specialties": [
+      "Substance Use",
+      "PTSD/Trauma",
+      "Depression",
+      "Anxiety",
+      "Work Stress/Burnout",
+      "LGBTQ+ Issues"
+    ],
+    "insurance_panels": [
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Oscar",
+      "Medicaid"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 13,
+    "bio_snippet": "Malik provides trauma-informed therapy for professionals and creatives managing burnout, substance use, and mood symptoms. He is direct, strengths-based, and focused on sustainable change. He offers evening-heavy availability.",
+    "approach": [
+      "DBT",
+      "Motivational Interviewing",
+      "ACT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t012",
+    "name": "Rebecca Kim",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-rebecca-kim.jpg",
+    "specialties": [
+      "Perinatal/Postpartum",
+      "Depression",
+      "Anxiety",
+      "Grief/Loss",
+      "Relationship Issues",
+      "Self-Esteem"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oscar",
+      "Oxford",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 7,
+    "bio_snippet": "Rebecca works with adults navigating postpartum changes, relationship strain, and depressive episodes. She integrates validation with practical planning for sleep, support, and identity shifts. Her style is gentle and structured.",
+    "approach": [
+      "CBT",
+      "Interpersonal Therapy",
+      "Attachment-Focused"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t013",
+    "name": "Omar Haddad",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-omar-haddad.jpg",
+    "specialties": [
+      "OCD",
+      "Anxiety",
+      "Depression",
+      "PTSD/Trauma",
+      "Work Stress/Burnout"
+    ],
+    "insurance_panels": [
+      "Cigna",
+      "UnitedHealthcare",
+      "Oxford",
+      "Blue Cross Blue Shield",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Arabic"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 10,
+    "bio_snippet": "Omar helps clients reduce obsessive cycles and panic-driven avoidance while improving daily functioning. He combines exposure-based work with meaning-centered processing. He offers bilingual care in English and Arabic.",
+    "approach": [
+      "ERP",
+      "CBT",
+      "ACT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t014",
+    "name": "Talia Greenberg",
+    "credentials": "LCSW",
+    "photo_url": "placeholder-talia-greenberg.jpg",
+    "specialties": [
+      "Teen/Adolescent Issues",
+      "Anxiety",
+      "ADHD",
+      "Family Conflict",
+      "Self-Esteem",
+      "Anger Management"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Healthfirst",
+      "Fidelis",
+      "Medicaid"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "age_groups_served": [
+      "Child (5-12)",
+      "Teen (13-17)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 9,
+    "bio_snippet": "Talia supports children, teens, and families with emotional regulation and school-related stress. She includes caregivers in treatment planning while preserving youth autonomy. Sessions are active, skills-based, and developmentally tailored.",
+    "approach": [
+      "CBT",
+      "Play-Informed Therapy",
+      "Family Systems"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t015",
+    "name": "Devon Blake",
+    "credentials": "LMFT",
+    "photo_url": "placeholder-devon-blake.jpg",
+    "specialties": [
+      "Relationship Issues",
+      "LGBTQ+ Issues",
+      "Family Conflict",
+      "Anger Management",
+      "Life Transitions",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Oscar",
+      "Oxford",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Non-Binary",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 8,
+    "bio_snippet": "Devon works with individuals and couples around identity, communication, and conflict recovery. Their approach centers consent, values, and practical relational repair. They provide affirming care for queer and trans clients.",
+    "approach": [
+      "Systemic Therapy",
+      "DBT",
+      "ACT"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t016",
+    "name": "Grace Wu",
+    "credentials": "LMSW",
+    "photo_url": "placeholder-grace-wu.jpg",
+    "specialties": [
+      "Grief/Loss",
+      "Depression",
+      "Anxiety",
+      "Life Transitions",
+      "Family Conflict"
+    ],
+    "insurance_panels": [
+      "Medicare",
+      "Medicaid",
+      "UnitedHealthcare",
+      "Empire BCBS",
+      "Blue Cross Blue Shield"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English",
+      "Cantonese",
+      "Mandarin"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 5,
+    "bio_snippet": "Grace supports adults and older adults through bereavement, caregiving strain, and isolation. She prioritizes pacing and practical routines that restore stability. She offers language support in Cantonese and Mandarin.",
+    "approach": [
+      "Supportive Therapy",
+      "CBT",
+      "Narrative Therapy"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t017",
+    "name": "Dr. Victor Alvarez",
+    "credentials": "PsyD",
+    "photo_url": "placeholder-victor-alvarez.jpg",
+    "specialties": [
+      "PTSD/Trauma",
+      "Depression",
+      "Anxiety",
+      "Substance Use",
+      "Anger Management"
+    ],
+    "insurance_panels": [
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Medicare"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 18,
+    "bio_snippet": "Dr. Alvarez works with trauma survivors and clients seeking high-accountability care around anger and substance use. He blends stabilization strategies with deeper trauma processing. His style is clear, compassionate, and outcomes-focused.",
+    "approach": [
+      "EMDR",
+      "CBT",
+      "Somatic"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t018",
+    "name": "Nia Thompson",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-nia-thompson.jpg",
+    "specialties": [
+      "Work Stress/Burnout",
+      "Anxiety",
+      "Depression",
+      "Self-Esteem",
+      "Life Transitions",
+      "ADHD"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Oscar",
+      "Oxford",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 6,
+    "bio_snippet": "Nia helps high-performing adults manage anxiety, executive overload, and burnout cycles. She translates insight into realistic habit shifts and boundary plans. Clients value her practical and nonjudgmental approach.",
+    "approach": [
+      "CBT",
+      "ACT",
+      "Solution-Focused Therapy"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t019",
+    "name": "Peter Rosen",
+    "credentials": "LCSW",
+    "photo_url": "placeholder-peter-rosen.jpg",
+    "specialties": [
+      "OCD",
+      "Anxiety",
+      "Depression",
+      "Grief/Loss",
+      "Relationship Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oxford",
+      "Blue Cross Blue Shield",
+      "Empire BCBS"
+    ],
+    "modalities": "in-person",
+    "languages": [
+      "English",
+      "Russian"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 12,
+    "bio_snippet": "Peter treats anxiety and compulsive patterns with structured intervention and steady therapeutic rapport. He also supports grief processing and relationship transitions. He provides care in English and Russian.",
+    "approach": [
+      "ERP",
+      "Psychodynamic",
+      "CBT"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t020",
+    "name": "Mei Lin Chen",
+    "credentials": "MHC-LP",
+    "photo_url": "placeholder-mei-lin-chen.jpg",
+    "specialties": [
+      "Teen/Adolescent Issues",
+      "Eating Disorders",
+      "Self-Esteem",
+      "Anxiety",
+      "Depression",
+      "Family Conflict"
+    ],
+    "insurance_panels": [
+      "Healthfirst",
+      "Fidelis",
+      "Medicaid",
+      "Cigna"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Mandarin"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 4,
+    "bio_snippet": "Mei Lin works with teens and young adults around body image, academic pressure, and family conflict. She keeps sessions structured while preserving space for identity exploration. She provides bilingual support in Mandarin.",
+    "approach": [
+      "CBT",
+      "DBT Skills",
+      "Family Systems"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t021",
+    "name": "Javier Soto",
+    "credentials": "LMSW",
+    "photo_url": "placeholder-javier-soto.jpg",
+    "specialties": [
+      "Substance Use",
+      "Anger Management",
+      "Family Conflict",
+      "Depression",
+      "Anxiety",
+      "Teen/Adolescent Issues"
+    ],
+    "insurance_panels": [
+      "Medicaid",
+      "Fidelis",
+      "Healthfirst",
+      "UnitedHealthcare"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "age_groups_served": [
+      "Teen (13-17)",
+      "Adult (18-64)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 7,
+    "bio_snippet": "Javier supports teens and adults working on impulse control, family stress, and substance use recovery. He emphasizes consistency, accountability, and collaborative goal setting. He offers bilingual telehealth in English and Spanish.",
+    "approach": [
+      "Motivational Interviewing",
+      "CBT",
+      "DBT"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t022",
+    "name": "Dr. Eleanor Price",
+    "credentials": "PhD",
+    "photo_url": "placeholder-eleanor-price.jpg",
+    "specialties": [
+      "PTSD/Trauma",
+      "OCD",
+      "Bipolar",
+      "Depression",
+      "Anxiety"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Oxford",
+      "Medicare"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 20,
+    "bio_snippet": "Dr. Price treats complex presentations that involve trauma, mood instability, and obsessive symptoms. She uses measurement-informed care with clear treatment milestones. Her style is grounded, direct, and highly experienced.",
+    "approach": [
+      "CBT",
+      "EMDR",
+      "Psychodynamic"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t023",
+    "name": "Samir Patel",
+    "credentials": "LMHC",
+    "photo_url": "placeholder-samir-patel.jpg",
+    "specialties": [
+      "ADHD",
+      "Work Stress/Burnout",
+      "Depression",
+      "Anxiety",
+      "Life Transitions",
+      "Relationship Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oscar",
+      "Oxford",
+      "UnitedHealthcare",
+      "Emblem/GHI/HIP"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Afternoons",
+      "Weekday Evenings"
+    ],
+    "accepting_new_patients": false,
+    "years_experience": 9,
+    "bio_snippet": "Samir focuses on productivity-related stress, executive functioning, and relationship strain under pressure. He combines insight work with practical systems for follow-through. He is currently not taking new referrals.",
+    "approach": [
+      "CBT",
+      "ACT",
+      "Solution-Focused Therapy"
+    ],
+    "crisis_available": true
+  },
+  {
+    "id": "t024",
+    "name": "Chloe Bennett",
+    "credentials": "LMFT",
+    "photo_url": "placeholder-chloe-bennett.jpg",
+    "specialties": [
+      "Relationship Issues",
+      "Perinatal/Postpartum",
+      "Grief/Loss",
+      "Self-Esteem",
+      "Anxiety",
+      "Depression",
+      "LGBTQ+ Issues"
+    ],
+    "insurance_panels": [
+      "Aetna",
+      "Cigna",
+      "Oscar",
+      "Oxford",
+      "Emblem/GHI/HIP",
+      "Healthfirst"
+    ],
+    "modalities": "telehealth",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)"
+    ],
+    "gender": "Female",
+    "availability_slots": [
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 8,
+    "bio_snippet": "Chloe works with adults and couples facing grief, postpartum identity shifts, and relational disconnection. She combines attachment-based interventions with practical communication skills. Sessions are validating, focused, and inclusive.",
+    "approach": [
+      "Attachment-Focused",
+      "Systemic Therapy",
+      "ACT"
+    ],
+    "crisis_available": false
+  },
+  {
+    "id": "t025",
+    "name": "Andre Wallace",
+    "credentials": "LCSW",
+    "photo_url": "placeholder-andre-wallace.jpg",
+    "specialties": [
+      "Depression",
+      "Anxiety",
+      "PTSD/Trauma",
+      "Substance Use",
+      "Work Stress/Burnout",
+      "Anger Management"
+    ],
+    "insurance_panels": [
+      "UnitedHealthcare",
+      "Blue Cross Blue Shield",
+      "Empire BCBS",
+      "Medicaid",
+      "Medicare"
+    ],
+    "modalities": "both",
+    "languages": [
+      "English",
+      "Creole"
+    ],
+    "age_groups_served": [
+      "Adult (18-64)",
+      "Older Adult (65+)"
+    ],
+    "gender": "Male",
+    "availability_slots": [
+      "Weekday Mornings",
+      "Weekday Afternoons",
+      "Weekday Evenings",
+      "Weekends"
+    ],
+    "accepting_new_patients": true,
+    "years_experience": 11,
+    "bio_snippet": "Andre treats anxiety, trauma, and high-stress life patterns with practical and culturally responsive care. He is experienced in relapse prevention and emotional regulation skills. He offers services in English and Haitian Creole.",
+    "approach": [
+      "CBT",
+      "DBT",
+      "Trauma-Informed Care"
+    ],
+    "crisis_available": true
+  }
+]

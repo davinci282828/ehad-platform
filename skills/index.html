@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Heatmap — ehad.ai</title>
+<style>
+  :root {
+    --bg: #0f1115; --surface: #171a21; --border: #2a2d35;
+    --text: #e6edf3; --text-dim: #8b949e; --text-bright: #f0f6fc;
+    --green: #3fb950; --yellow: #d29922; --red: #f85149;
+    --gray: #484f58; --blue: #58a6ff; --purple: #bc8cff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; padding:20px; min-height:100vh; }
+  .loading { text-align:center; padding:80px 20px; color:var(--text-dim); font-size:1.1em; }
+  .loading .spinner { display:inline-block; width:24px; height:24px; border:3px solid var(--border); border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:12px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  h1 { font-size:1.6em; font-weight:600; margin-bottom:4px; }
+  .subtitle { color:var(--text-dim); font-size:0.85em; margin-bottom:24px; }
+  .updated-badge { display:inline-block; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:4px 12px; font-size:0.75em; color:var(--text-dim); margin-left:8px; vertical-align:middle; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-bottom:28px; }
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
+  .stat-num { font-size:2em; font-weight:700; line-height:1.1; }
+  .stat-label { font-size:0.72em; color:var(--text-dim); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+  .c-green { color:var(--green); } .c-yellow { color:var(--yellow); }
+  .c-red { color:var(--red); } .c-gray { color:var(--gray); } .c-blue { color:var(--blue); }
+
+  .section-title { font-size:1.1em; font-weight:600; margin:28px 0 12px; display:flex; align-items:center; gap:8px; }
+  .section-title span { font-size:1.2em; }
+
+  .heatmap { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:8px; margin-bottom:28px; }
+  .cell { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px; transition:transform 0.15s,border-color 0.15s; position:relative; overflow:hidden; }
+  .cell:hover { transform:translateY(-2px); border-color:var(--text-dim); }
+  .cell::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .cell.green::before { background:var(--green); }
+  .cell.yellow::before { background:var(--yellow); }
+  .cell.red::before { background:var(--red); }
+  .cell.gray::before { background:var(--gray); }
+  .cell-name { font-size:0.78em; font-weight:600; margin-bottom:6px; word-break:break-word; line-height:1.3; }
+  .cell-count { font-size:1.5em; font-weight:700; }
+  .cell.green .cell-count { color:var(--green); }
+  .cell.yellow .cell-count { color:var(--yellow); }
+  .cell.red .cell-count { color:var(--red); }
+  .cell.gray .cell-count { color:var(--gray); }
+  .cell-meta { font-size:0.68em; color:var(--text-dim); margin-top:4px; }
+
+  .top-list { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:28px; }
+  .top-item { display:flex; align-items:center; padding:12px 16px; border-bottom:1px solid var(--border); }
+  .top-item:last-child { border-bottom:none; }
+  .top-rank { font-size:1.2em; font-weight:700; color:var(--text-dim); width:32px; text-align:center; }
+  .top-info { flex:1; margin-left:12px; }
+  .top-name { font-weight:600; font-size:0.9em; }
+  .top-detail { font-size:0.75em; color:var(--text-dim); }
+  .top-bar-wrap { width:120px; height:8px; background:var(--border); border-radius:4px; overflow:hidden; margin-left:12px; }
+  .top-bar { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--green),var(--blue)); }
+
+  .legend { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:0.8em; color:var(--text-dim); }
+  .legend-dot { width:12px; height:12px; border-radius:3px; }
+  .legend-dot.green { background:var(--green); }
+  .legend-dot.yellow { background:var(--yellow); }
+  .legend-dot.red { background:var(--red); }
+  .legend-dot.gray { background:var(--gray); }
+
+  .roi-card { background:linear-gradient(135deg,#171a21,#1c2333); border:1px solid var(--border); border-radius:10px; padding:24px; margin-bottom:28px; }
+  .roi-big { font-size:2.5em; font-weight:700; color:var(--blue); }
+  .roi-sub { color:var(--text-dim); font-size:0.85em; margin-top:4px; }
+
+  .footer { text-align:center; color:var(--text-dim); font-size:0.75em; padding:20px 0; border-top:1px solid var(--border); margin-top:20px; }
+
+  @media(max-width:600px) {
+    body { padding:12px; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .heatmap { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:6px; }
+    .cell { padding:8px; }
+    .cell-name { font-size:0.7em; }
+    .top-bar-wrap { width:70px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="loading"><div class="spinner"></div><br>Loading skill data…</div>
+</div>
+
+<script>
+function friendlyName(n) {
+  return n.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function daysSince(dateStr, now) {
+  if (!dateStr) return Infinity;
+  return Math.floor((now - new Date(dateStr)) / 86400000);
+}
+
+function getZone(skill, now) {
+  if (!skill.lastUsed || skill.count === 0) return 'gray';
+  const d = daysSince(skill.lastUsed, now);
+  if (d <= 7) return 'green';
+  if (d <= 14) return 'yellow';
+  return 'red';
+}
+
+function zoneName(z) {
+  return {green:'Active',yellow:'Stale',red:'Dormant',gray:'Never Used'}[z];
+}
+
+async function init() {
+  try {
+    const resp = await fetch('/api/skills');
+    const data = await resp.json();
+    if (!data.skills || data.skills.length === 0) {
+      document.getElementById('app').innerHTML = '<div class="loading">No skill data yet. Waiting for first cron run…</div>';
+      return;
+    }
+    render(data);
+  } catch (e) {
+    document.getElementById('app').innerHTML = `<div class="loading">Error loading data: ${e.message}</div>`;
+  }
+}
+
+function render(data) {
+  const skills = data.skills;
+  const now = new Date();
+  const updatedStr = data.updated ? new Date(data.updated).toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'unknown';
+
+  const zones = {green:0,yellow:0,red:0,gray:0};
+  skills.forEach(s => zones[getZone(s, now)]++);
+  const totalInvocations = skills.reduce((a,s)=>a+s.count,0);
+
+  const top10 = [...skills].sort((a,b)=>b.count-a.count).slice(0,10);
+  const maxCount = top10[0]?.count || 1;
+
+  const zoneOrder = {green:0,yellow:1,red:2,gray:3};
+  const sorted = [...skills].sort((a,b) => {
+    const za = zoneOrder[getZone(a,now)], zb = zoneOrder[getZone(b,now)];
+    if (za !== zb) return za - zb;
+    return b.count - a.count;
+  });
+
+  const totalMinutes = totalInvocations * 15;
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+
+  document.getElementById('app').innerHTML = `
+    <h1>🔥 Skill Utilization Heatmap <span class="updated-badge">Updated ${updatedStr}</span></h1>
+    <div class="subtitle">${skills.length} installed skills · Auto-refreshed weekly from session logs</div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-num c-blue">${skills.length}</div><div class="stat-label">Total Skills</div></div>
+      <div class="stat-card"><div class="stat-num c-green">${zones.green}</div><div class="stat-label">Active (7d)</div></div>
+      <div class="stat-card"><div class="stat-num c-yellow">${zones.yellow}</div><div class="stat-label">Stale (14d)</div></div>
+      <div class="stat-card"><div class="stat-num c-red">${zones.red}</div><div class="stat-label">Dormant</div></div>
+      <div class="stat-card"><div class="stat-num c-gray">${zones.gray}</div><div class="stat-label">Never Used</div></div>
+      <div class="stat-card"><div class="stat-num c-blue">${totalInvocations}</div><div class="stat-label">Invocations</div></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot green"></div> Active (7 days)</div>
+      <div class="legend-item"><div class="legend-dot yellow"></div> Stale (7–14 days)</div>
+      <div class="legend-item"><div class="legend-dot red"></div> Dormant (14+ days)</div>
+      <div class="legend-item"><div class="legend-dot gray"></div> Never used</div>
+    </div>
+
+    <div class="section-title"><span>🏆</span> Top 10 Most Used</div>
+    <div class="top-list">
+      ${top10.map((s,i) => `
+        <div class="top-item">
+          <div class="top-rank">${i+1}</div>
+          <div class="top-info">
+            <div class="top-name">${friendlyName(s.name)}</div>
+            <div class="top-detail">${s.count} invocations · Last: ${s.lastUsed||'never'}</div>
+          </div>
+          <div class="top-bar-wrap"><div class="top-bar" style="width:${(s.count/maxCount*100).toFixed(0)}%"></div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-title"><span>📊</span> All Skills</div>
+    <div class="heatmap">
+      ${sorted.map(s => {
+        const z = getZone(s, now);
+        const days = s.lastUsed ? daysSince(s.lastUsed, now) + 'd ago' : 'never';
+        return `<div class="cell ${z}">
+          <div class="cell-name">${friendlyName(s.name)}</div>
+          <div class="cell-count">${s.count}</div>
+          <div class="cell-meta">${days} · ${zoneName(z)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="section-title"><span>⏱️</span> Estimated Time Saved</div>
+    <div class="roi-card">
+      <div class="roi-big">${hours}h ${mins}m</div>
+      <div class="roi-sub">Estimated across ${totalInvocations} skill invocations (@ 15 min each)</div>
+      <div class="roi-sub" style="margin-top:12px;color:var(--text);">Top savers: ${top10.slice(0,5).map(s=>`${friendlyName(s.name)} (${Math.floor(s.count*15/60)}h)`).join(' · ')}</div>
+    </div>
+
+    <div class="footer">skills.ehad.ai · Auto-updated weekly · Built by Da Vinci</div>
+  `;
+}
+
+init();
+</script>
+</body>
+</html>

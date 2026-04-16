@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehad.ai — System Status</title>
+  <style>
+    :root { --bg: #0f1115; --panel: #171a21; --border: #2a3240; --text: #e5e9f0; --muted: #9ba6b6; --good: #2ebd85; --bad: #ef4444; --warn: #f5a623; --accent: #7aa2ff; --radius: 12px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 20% 0%, #1b2030 0%, var(--bg) 36%); color: var(--text); min-height: 100vh; }
+    .app { max-width: 900px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2 { font-size: 0.95rem; margin: 0 0 10px; color: var(--accent); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 0.85rem; }
+    .row .label { color: var(--muted); }
+    .row .value { font-weight: 600; }
+    .ok { color: var(--good); }
+    .err { color: var(--bad); }
+    .warn { color: var(--warn); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .badge-ok { background: rgba(46,189,133,0.15); color: #8af0c9; }
+    .badge-err { background: rgba(239,68,68,0.15); color: #ffb0b0; }
+    .badge-warn { background: rgba(245,166,35,0.15); color: #ffd080; }
+    .log { background: #0d0f13; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.75rem; white-space: pre-wrap; word-break: break-all; color: var(--muted); max-height: 200px; overflow: auto; margin-top: 8px; }
+    .refresh { background: #2d3646; border: none; color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .refresh:hover { background: #3a4555; }
+    .ts { color: var(--muted); font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:12px;-webkit-tap-highlight-color:transparent"><span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span><span style="font-size:12px;font-weight:600;color:#71717a;letter-spacing:0.3px">ehad.ai</span></a>
+    <h1>ehad.ai — System Status</h1>
+    <div class="subtitle" id="timestamp">Loading...</div>
+    <button class="refresh" onclick="load()">Refresh</button>
+    <div class="grid" id="grid"></div>
+  </div>
+  <script>
+    function badge(ok, label) {
+      const cls = ok === true ? 'badge-ok' : ok === false ? 'badge-err' : 'badge-warn';
+      return `<span class="badge ${cls}">${label || (ok ? 'OK' : 'DOWN')}</span>`;
+    }
+    function row(label, value) { return `<div class="row"><span class="label">${label}</span><span class="value">${value}</span></div>`; }
+    function svcBadge(code) {
+      const c = parseInt(code);
+      if (c >= 200 && c < 400) return badge(true, c);
+      if (c === 401) return badge(true, 'AUTH');
+      return badge(false, c || 'DOWN');
+    }
+
+    async function load() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        document.getElementById('timestamp').textContent = 'Last updated: ' + new Date(d.timestamp).toLocaleString();
+
+        let html = '';
+
+        // OpenClaw
+        html += `<div class="card"><h2>OpenClaw</h2>${row('Version', d.openclaw.version)}${row('Gateway PID', d.gateway.pid)}</div>`;
+
+        // Services
+        html += `<div class="card"><h2>Services</h2>${row('MC (8902)', svcBadge(d.services.mc))}${row('Content (8903)', svcBadge(d.services.content))}${row('Mission Control (3333)', svcBadge(d.services.missionControl))}${row('CF Tunnel', badge(d.tunnel.running))}${row('Local MLX', badge(d.localModel.status === 'online'))}</div>`;
+
+        // Crons
+        html += `<div class="card"><h2>Cron Fleet</h2>${row('Enabled', d.crons.enabled)}${row('Errors', d.crons.errors > 0 ? `<span class="warn">${d.crons.errors}</span>` : '0')}</div>`;
+
+        // System
+        html += `<div class="card"><h2>System</h2>${row('Uptime', d.system.uptime)}${row('Disk', d.system.disk)}</div>`;
+
+        // Gateway Log
+        html += `<div class="card" style="grid-column: 1 / -1"><h2>Gateway Log (last 5 lines)</h2><div class="log">${d.gateway.recentLog || 'No log data'}</div></div>`;
+
+        document.getElementById('grid').innerHTML = html;
+      } catch(e) {
+        document.getElementById('grid').innerHTML = `<div class="card"><h2>Error</h2><p class="err">${e.message}</p></div>`;
+      }
+    }
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>

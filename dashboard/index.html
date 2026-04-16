@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Status Dashboard</title>
+    <style>
+      :root {
+        --bg-1: #0b1020;
+        --bg-2: #111834;
+        --glass: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --text: #eef3ff;
+        --muted: #a9b4d0;
+        --healthy: #2bd576;
+        --degraded: #f7b731;
+        --down: #ff5d73;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        min-height: 100vh;
+        background:
+          radial-gradient(1200px 700px at -10% -20%, #374a9d55, transparent 55%),
+          radial-gradient(900px 600px at 110% 0%, #2f8eff44, transparent 55%),
+          linear-gradient(180deg, var(--bg-2), var(--bg-1));
+        overflow-x: hidden;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+      }
+
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .title {
+        margin: 0;
+        font-size: clamp(1.4rem, 1.6vw + 1rem, 2.1rem);
+        letter-spacing: 0.2px;
+      }
+
+      .pill {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(10px);
+        border-radius: 999px;
+        padding: 8px 14px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .glass {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(14px);
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+      }
+
+      .overview {
+        padding: 18px;
+        margin-bottom: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stat {
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .stat-value {
+        margin-top: 6px;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        position: relative;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        animation: fadeUp 450ms ease both;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      }
+
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .service-name {
+        font-size: 1rem;
+        font-weight: 650;
+        margin: 0;
+      }
+
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.04);
+      }
+
+      .status {
+        margin: 0;
+        text-transform: capitalize;
+        font-weight: 600;
+      }
+
+      .meta {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .meta b {
+        display: block;
+        color: var(--text);
+        font-size: 1rem;
+        margin-top: 2px;
+      }
+
+      .incidents {
+        margin-top: 18px;
+        padding: 14px;
+      }
+
+      .incidents h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+      }
+
+      .incident-list {
+        margin: 0;
+        padding-left: 16px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .incident-empty {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .overview {
+          grid-template-columns: 1fr;
+        }
+
+        .top-bar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:12px;grid-column:1/-1;-webkit-tap-highlight-color:transparent">
+        <span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span>
+        <span style="font-size:12px;font-weight:600;color:#71717a;letter-spacing:0.3px">ehad.ai</span>
+      </a>
+      <div class="top-bar">
+        <h1 class="title">System Status Dashboard</h1>
+        <div class="pill" id="lastUpdated">Last updated: never</div>
+      </div>
+
+      <section class="overview glass">
+        <div class="stat">
+          <div class="stat-label">Overall status</div>
+          <div class="stat-value" id="overallStatus">Loading…</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Healthy services</div>
+          <div class="stat-value" id="healthyCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Last API fetch</div>
+          <div class="stat-value" id="lastFetch">Pending</div>
+        </div>
+      </section>
+
+      <section class="grid" id="serviceGrid"></section>
+
+      <section class="incidents glass">
+        <h2>Recent Incidents</h2>
+        <p class="incident-empty" id="incidentEmpty">Loading incidents…</p>
+        <ol class="incident-list" id="incidentList" hidden></ol>
+      </section>
+    </div>
+
+    <script>
+      const serviceOrder = [
+        'gateway',
+        'cronFleet',
+        'localModel',
+        'tunnel',
+        'missionControl',
+        'slack',
+        'telegram',
+        'memory',
+        'embeddings',
+      ];
+
+      const mockServices = serviceOrder.map((name, index) => ({
+        name,
+        status: index % 5 === 0 ? 'degraded' : 'healthy',
+        latency: `${20 + index * 7}ms`,
+        uptime: index % 5 === 0 ? '99.4%' : '99.9%',
+      }));
+
+      const state = {
+        services: mockServices,
+        lastUpdatedTs: null,
+        fetching: false,
+      };
+
+      const serviceGrid = document.getElementById('serviceGrid');
+      const lastUpdatedEl = document.getElementById('lastUpdated');
+      const overallStatusEl = document.getElementById('overallStatus');
+      const healthyCountEl = document.getElementById('healthyCount');
+      const lastFetchEl = document.getElementById('lastFetch');
+      const incidentListEl = document.getElementById('incidentList');
+      const incidentEmptyEl = document.getElementById('incidentEmpty');
+
+      function statusColor(status) {
+        if (status === 'healthy') return 'var(--healthy)';
+        if (status === 'degraded') return 'var(--degraded)';
+        return 'var(--down)';
+      }
+
+      function computeOverall(services) {
+        if (!services.length) return 'down';
+        if (services.some((s) => s.status === 'down')) return 'down';
+        if (services.some((s) => s.status === 'degraded')) return 'degraded';
+        return 'healthy';
+      }
+
+      function renderServices() {
+        const ordered = serviceOrder
+          .map((name) => state.services.find((s) => s.name === name))
+          .filter(Boolean);
+
+        serviceGrid.innerHTML = ordered
+          .map(
+            (svc, idx) => `
+              <article class="card" style="animation-delay:${idx * 35}ms">
+                <div class="card-head">
+                  <h3 class="service-name">${svc.name}</h3>
+                  <span class="dot" style="background:${statusColor(svc.status)}"></span>
+                </div>
+                <p class="status" style="color:${statusColor(svc.status)}">${svc.status}</p>
+                <div class="meta">
+                  <div>Latency<b>${svc.latency}</b></div>
+                  <div>Uptime<b>${svc.uptime}</b></div>
+                </div>
+              </article>
+            `
+          )
+          .join('');
+
+        const healthy = ordered.filter((s) => s.status === 'healthy').length;
+        const overall = computeOverall(ordered);
+
+        healthyCountEl.textContent = `${healthy}/${ordered.length}`;
+        overallStatusEl.textContent = overall[0].toUpperCase() + overall.slice(1);
+        overallStatusEl.style.color = statusColor(overall);
+      }
+
+      function renderIncidents(lines) {
+        if (!Array.isArray(lines) || lines.length === 0) {
+          incidentListEl.hidden = true;
+          incidentEmptyEl.hidden = false;
+          incidentEmptyEl.textContent = 'No recent incidents.';
+          return;
+        }
+
+        incidentListEl.hidden = false;
+        incidentEmptyEl.hidden = true;
+        incidentListEl.innerHTML = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#039;');
+      }
+
+      function updateLastUpdatedLabel() {
+        if (!state.lastUpdatedTs) {
+          lastUpdatedEl.textContent = 'Last updated: never';
+          return;
+        }
+
+        const sec = Math.max(0, Math.floor((Date.now() - state.lastUpdatedTs) / 1000));
+        lastUpdatedEl.textContent = `Last updated: ${sec} seconds ago`;
+      }
+
+      async function refreshStatus() {
+        if (state.fetching) return;
+        state.fetching = true;
+
+        try {
+          const response = await fetch('/api/status', { cache: 'no-store' });
+          if (!response.ok) throw new Error(`status ${response.status}`);
+          const data = await response.json();
+
+          if (Array.isArray(data.services)) {
+            state.services = data.services;
+          }
+
+          state.lastUpdatedTs = Date.now();
+          lastFetchEl.textContent = new Date().toLocaleTimeString();
+          renderServices();
+          updateLastUpdatedLabel();
+        } catch (err) {
+          lastFetchEl.textContent = 'Failed';
+          state.lastUpdatedTs = Date.now();
+          updateLastUpdatedLabel();
+        } finally {
+          state.fetching = false;
+        }
+      }
+
+      async function refreshIncidents() {
+        try {
+          const response = await fetch('/api/incidents', { cache: 'no-store' });
+          if (!response.ok) throw new Error(`status ${response.status}`);
+          const data = await response.json();
+          renderIncidents(data.lines || []);
+        } catch {
+          renderIncidents([]);
+        }
+      }
+
+      async function refreshAll() {
+        await refreshStatus();
+        await refreshIncidents();
+      }
+
+      renderServices();
+      updateLastUpdatedLabel();
+      refreshAll();
+      setInterval(refreshAll, 30_000);
+      setInterval(updateLastUpdatedLabel, 1_000);
+    </script>
+  </body>
+</html>

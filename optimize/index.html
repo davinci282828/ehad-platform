@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMHC Insurance Page Optimizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&family=Bitter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b16;
+      --bg-soft: #0e1426;
+      --panel: rgba(19, 29, 53, 0.62);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --text: #edf2ff;
+      --muted: #a7b3d4;
+      --red: #ff5d7a;
+      --blue: #4fa0ff;
+      --purple: #b787ff;
+      --green: #46e19b;
+      --pass: #4fe0a0;
+      --fail: #ff6b86;
+      --shadow: 0 24px 55px rgba(0, 0, 0, 0.42);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% -5%, rgba(69, 145, 255, 0.25), transparent 32%),
+        radial-gradient(circle at 92% 2%, rgba(179, 122, 255, 0.19), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(48, 209, 150, 0.11), transparent 36%),
+        var(--bg);
+      padding: 24px;
+    }
+
+    .container { max-width: 1360px; margin: 0 auto; display: grid; gap: 16px; }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(32, 47, 83, 0.72), rgba(11, 18, 35, 0.78));
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(10px);
+    }
+
+    .title { font-size: clamp(1.2rem, 2.3vw, 1.9rem); margin: 0; letter-spacing: 0.02em; }
+    .subtitle { color: var(--muted); margin: 8px 0 0; font-size: 0.95rem; line-height: 1.35; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+    }
+
+    .panel h2 { margin: 0 0 12px; font-size: 1.05rem; letter-spacing: 0.01em; }
+
+    .page-tabs, .view-tabs, .section-tabs, .winner-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .tab-btn, .view-btn, .section-btn, .vote-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn:hover:not(:disabled), .view-btn:hover, .section-btn:hover, .vote-btn:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active, .view-btn.active, .section-btn.active {
+      background: rgba(80, 156, 255, 0.2);
+      border-color: rgba(109, 182, 255, 0.82);
+      box-shadow: inset 0 0 0 1px rgba(109, 182, 255, 0.24);
+    }
+
+    .tab-btn:disabled { cursor: not-allowed; opacity: 0.38; color: #9099b2; border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03); }
+
+    .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .score-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .score-label { margin: 0; font-weight: 600; font-size: 0.92rem; }
+    .score-angle { margin: 4px 0 8px; font-size: 0.82rem; color: var(--muted); }
+
+    .score-value { display: flex; align-items: center; gap: 8px; }
+    .score-value span:first-child { font-size: 1.5rem; font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge.pass { background: rgba(79, 224, 160, 0.15); color: var(--pass); }
+    .badge.fail { background: rgba(255, 107, 134, 0.15); color: var(--fail); }
+
+    .gate-legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .gate-note { font-size: 0.78rem; color: var(--muted); padding: 4px 0; }
+
+    .gate-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .gate-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .gate-row-title { font-size: 0.86rem; }
+
+    .gate-pills { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+
+    .gate-pill {
+      text-align: center;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .gate-pill.pass { background: rgba(79, 224, 160, 0.14); color: var(--pass); }
+    .gate-pill.fail { background: rgba(255, 107, 134, 0.14); color: var(--fail); }
+
+    .compare-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+    .copy-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px;
+      border-top: 3px solid;
+    }
+    .copy-card .variant { margin: 0 0 2px; font-weight: 600; font-size: 0.88rem; }
+    .copy-card .angle { margin: 0 0 10px; font-size: 0.78rem; color: var(--muted); }
+    .copy-card .text { margin: 0; font-size: 0.84rem; line-height: 1.55; color: #c8d6f0; white-space: pre-wrap; }
+
+    .winner-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .winner-wrap strong { font-size: 0.88rem; display: block; margin-bottom: 8px; }
+    .vote-msg { margin-top: 8px; font-size: 0.82rem; color: var(--pass); }
+    .vote-btn.selected { background: rgba(79, 224, 160, 0.2); border-color: var(--pass); }
+
+    .changelog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+    .changelog-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .changelog-head {
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .changelog-card table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .changelog-card th { text-align: left; padding: 8px 10px; color: var(--muted); font-weight: 500; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .changelog-card td { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #c5d0e8; }
+    .changelog-card .status { font-weight: 600; }
+    .changelog-card .status.keep { color: var(--pass); }
+    .changelog-card .status.revert { color: var(--fail); }
+
+    .preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+    .preview-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .preview-head {
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e7efff;
+      font-weight: 600;
+    }
+
+    iframe { width: 100%; height: 520px; border: 0; display: block; background: #fff; }
+
+    /* Sticky vote on mobile */
+    @media (max-width: 768px) {
+      .winner-wrap {
+        position: sticky;
+        bottom: 0;
+        background: rgba(14, 20, 38, 0.95);
+        backdrop-filter: blur(12px);
+        margin: 0 -16px;
+        padding: 12px 16px;
+        border-top: 1px solid rgba(255,255,255,0.12);
+        z-index: 10;
+      }
+    }
+
+    .view-panels > section { display: none; }
+    .view-panels > section.active { display: block; }
+
+    /* Design System Panel */
+    .design-system {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .design-system summary {
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .design-system summary:hover { color: var(--text); }
+    .design-body { padding: 0 16px 16px; }
+
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .swatch { display: flex; gap: 10px; align-items: center; }
+    .swatch-color { width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
+    .swatch-meta { display: flex; flex-direction: column; }
+    .swatch-meta strong { font-size: 0.78rem; }
+    .swatch-meta span { font-size: 0.72rem; color: var(--muted); }
+
+    .font-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .font-sample { padding: 14px; background: rgba(255,255,255,0.04); border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
+    .font-sample .archivo { font-family: "Archivo", sans-serif; font-size: 1.3rem; margin-bottom: 6px; color: var(--text); }
+    .font-sample .bitter { font-family: "Bitter", serif; font-size: 1rem; line-height: 1.5; color: var(--muted); }
+    .button-ref {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 40px; background: #a1e681; color: #1e4129;
+      padding: 10px 18px; font-family: "Archivo", sans-serif; font-size: 14.4px; font-weight: 500;
+      cursor: default;
+    }
+
+    @media (max-width: 1080px) {
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .changelog-grid { grid-template-columns: 1fr; }
+      .preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gate-row { grid-template-columns: 1fr; }
+      .swatches { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 14px; }
+      .score-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .preview-grid { grid-template-columns: 1fr; }
+      .gate-legend { grid-template-columns: repeat(2, 1fr); }
+      .gate-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .vote-btn { flex: 1; min-width: 0; }
+      .font-samples { grid-template-columns: 1fr; }
+      .swatches { grid-template-columns: 1fr; }
+      iframe { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1 class="title">MMHC Insurance Page Optimizer</h1>
+      <p class="subtitle">Visual QA for Original vs 3 optimized variants. 8-gate scoring with MMHC Design System enforcement. Side-by-side section comparison, mutation changelog, and brand-compliant full-page previews.</p>
+      <div class="page-tabs" id="pageSelector" aria-label="MMHC page selector"></div>
+    </header>
+
+    <section class="panel">
+      <h2>Score Overview</h2>
+      <div class="score-grid" id="scoreGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Gate Scorecard (8-gate model)</h2>
+      <div class="gate-legend" id="gateLegend"></div>
+      <div class="gate-rows" id="gateRows"></div>
+    </section>
+
+    <section class="panel">
+      <div class="view-tabs" id="viewTabs">
+        <button class="view-btn active" data-view="compare">Section Compare</button>
+        <button class="view-btn" data-view="changelog">Changelog</button>
+        <button class="view-btn" data-view="preview">Full Page Preview</button>
+      </div>
+
+      <div class="view-panels">
+        <section id="view-compare" class="active" aria-label="Section compare panel">
+          <div class="section-tabs" id="sectionTabs"></div>
+          <div class="compare-grid" id="compareGrid"></div>
+          <div class="winner-wrap">
+            <strong>Pick Winner (Steven)</strong>
+            <div class="winner-buttons" id="winnerButtons">
+              <button class="vote-btn" data-vote="A">Vote Variant A</button>
+              <button class="vote-btn" data-vote="B">Vote Variant B</button>
+              <button class="vote-btn" data-vote="C">Vote Variant C</button>
+            </div>
+            <div class="vote-msg" id="voteMessage"></div>
+          </div>
+        </section>
+
+        <section id="view-changelog" aria-label="Changelog panel">
+          <div class="changelog-grid" id="changelogGrid"></div>
+        </section>
+
+        <section id="view-preview" aria-label="Full preview panel">
+          <div class="preview-grid" id="previewGrid"></div>
+        </section>
+      </div>
+    </section>
+
+    <details class="design-system">
+      <summary>Design System Constraints (from MMHC Brand Guide)</summary>
+      <div class="design-body">
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:#1e4129"></div><div class="swatch-meta"><strong>Primary Dark Green</strong><span>#1e4129</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#a1e681"></div><div class="swatch-meta"><strong>CTA Green</strong><span>#a1e681</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#effaf3"></div><div class="swatch-meta"><strong>Light Tint BG</strong><span>#effaf3</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#d9f5cd"></div><div class="swatch-meta"><strong>Card Green</strong><span>#d9f5cd</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#2b2b2b"></div><div class="swatch-meta"><strong>Text Primary</strong><span>#2b2b2b</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#4d4d4d"></div><div class="swatch-meta"><strong>Text Secondary</strong><span>#4d4d4d</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#fcd503"></div><div class="swatch-meta"><strong>Gold Stars</strong><span>#fcd503</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#ffffff; border: 1px solid #ccc"></div><div class="swatch-meta"><strong>Background</strong><span>#ffffff</span></div></div>
+        </div>
+        <div class="font-samples">
+          <div class="font-sample">
+            <div class="archivo">Archivo — Headings · 56/24px scale</div>
+            <div class="bitter">Bitter — Body text. The MMHC serif body style for readable insurance page copy at 18px/30.6px line height.</div>
+          </div>
+          <div class="font-sample">
+            <div style="margin-bottom:8px; font-size:0.86rem; color:#cfe2ff;">Button style reference</div>
+            <button type="button" class="button-ref">Book a Free Insurance Check</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    const DATA = {
+      pages: [
+        {
+          id: "aetna",
+          name: "Aetna",
+          status: "active",
+          enabled: true,
+          data: {
+            gates: [
+              "Headline includes specific number or result",
+              "First paragraph speaks directly to visitor (2nd person)",
+              "CTA uses specific action verb phrase",
+              "Free of unexplained jargon",
+              "Each section under 150 words",
+              "SEO keyword density maintained",
+              "Brand typography — Archivo headings, Bitter body per MMHC design system",
+              "Brand colors — #1e4129 primary, #a1e681 CTA, no off-brand colors"
+            ],
+            variants: {
+              original: {
+                label: "Original",
+                angle: "Current live copy",
+                accent: "var(--red)",
+                sections: {
+                  headline: "Aetna therapists.",
+                  opening: "Looking for an Aetna therapist near you? At Manhattan Mental Health Counseling, we have a team of experienced mental health counselors, all of whom are Aetna covered therapists. We are committed to providing accessible, affordable and effective online therapy. We strongly believe in the transformative power of therapy and are committed to serving our community by improving the well-being and relationships of all.",
+                  coverage: "Yes, mental health care is covered as part of Aetna standard health plans. All Aetna members are eligible for behavioral health treatment (which includes psychotherapy and counseling services). All health insurance companies must provide behavioral health care as part of their basic health benefits. Primary Aetna members as well as dependent on their health plans may work through their mental health challenges with a licensed professional that takes Aetna. Most Aetna insurance plans have a co-pay and/or deductible to pay. Usually, Aetna mental health benefits include a waiver of the deductible for therapy sessions.",
+                  cta: "Please call our office at 212-960-8626 or fill out the contact form below. Our Therapy Coordinator will call you to setup the first therapy session."
+                },
+                gates: [false, false, false, false, false, true, false, false]
+              },
+              A: {
+                label: "Variant A",
+                angle: "Direct & Practical",
+                accent: "var(--blue)",
+                sections: {
+                  headline: "Aetna Therapists — Most Members Pay $10–$60 Per Session",
+                  opening: "You have Aetna and you're ready to start therapy — but you're not sure what you'll pay or how to find an in-network therapist. Our Aetna therapists in NYC see clients online, most members pay $10–$60 per session, and you don't need a referral. We verify your exact Aetna therapy copay on the first call.",
+                  coverage: "Yes. Therapy and counseling are covered under all standard Aetna plans as part of Aetna mental health benefits. You don't need a referral or pre-authorization. Just choose an Aetna in-network therapist (all of ours are) and schedule your first session. Aetna therapy covers anxiety, depression, OCD, PTSD, anger management, relationship issues, and more. Most plans have a copay of $10–$60 per session. Many Aetna plans waive the deductible for therapy, so your copay may be all you owe.",
+                  cta: "Book a free 5-minute insurance check — call 212-960-8626 or submit the form below and our coordinator calls you within 24 hours to confirm your Aetna therapy copay."
+                },
+                gates: [true, true, true, true, true, true, true, true]
+              },
+              B: {
+                label: "Variant B",
+                angle: "Empathy-First",
+                accent: "var(--purple)",
+                sections: {
+                  headline: "Aetna Therapists — 50+ Licensed Counselors, Online Sessions Available Now",
+                  opening: "Something's been off for a while — maybe it's the anxiety that follows you into every meeting, or the relationship tension you keep pushing aside. You've thought about therapy. You have Aetna. You just haven't taken the step yet. Our Aetna therapists in NYC make that step simple: online sessions, no referral needed, and we check your Aetna benefits before your first appointment so there are no surprises.",
+                  coverage: "Yes — therapy is covered under every standard Aetna plan. All Aetna members have access to mental health benefits that include counseling and psychotherapy. You don't need your doctor's permission or a pre-authorization. Aetna therapy covers anxiety, depression, OCD, PTSD, relationship issues, anger management, and more. Most Aetna plans include a copay of $10–$60 per session, and many waive the deductible entirely for therapy visits.",
+                  cta: "Schedule your first Aetna therapy session — call 212-960-8626 or fill out the form below. Our coordinator verifies your coverage and confirms your exact copay before you meet your therapist."
+                },
+                gates: [true, true, true, true, true, true, true, true]
+              },
+              C: {
+                label: "Variant C",
+                angle: "Action-Oriented",
+                accent: "var(--green)",
+                sections: {
+                  headline: "Aetna Therapists in NYC — Start Therapy This Week for $10–$60",
+                  opening: "Getting started with an Aetna therapist doesn't take weeks of research. Here's what you need to know: Aetna covers therapy, no referral required. Our Aetna therapists are all in-network. Most members pay $10–$60 per session. Sessions are online. Call us, we verify your benefits in 5 minutes, and you can see a therapist as early as this week.",
+                  coverage: "Yes. All standard Aetna plans cover therapy as part of their mental health benefits. No referral, no pre-authorization, no hoops. Pick an Aetna in-network therapist (every therapist at our practice qualifies), book a session, and your insurance handles the rest minus your copay. Aetna therapy covers anxiety, depression, PTSD, OCD, ADHD, relationship issues, and more. Copays typically range from $10–$60. Deductibles are usually waived for therapy.",
+                  cta: "Start this week — call 212-960-8626 or submit the form. Our coordinator confirms your Aetna copay within 24 hours and books your first session."
+                },
+                gates: [true, true, true, true, true, true, true, true]
+              }
+            },
+            changelog: {
+              A: [
+                { round: 1, change: "Rewrote headline to include concrete cost range ($10–$60).", gate: 1, status: "Keep" },
+                { round: 2, change: "Shifted opening to second-person language and immediate friction points.", gate: 2, status: "Keep" },
+                { round: 3, change: "Replaced generic close with action verb CTA: Book a free insurance check.", gate: 3, status: "Keep" },
+                { round: 4, change: "Removed insurance jargon and clarified referral/pre-auth in plain language.", gate: 4, status: "Keep" },
+                { round: 5, change: "Trimmed sections under 150 words; enforced Archivo/Bitter + MMHC palette.", gate: "5–8", status: "Keep" }
+              ],
+              B: [
+                { round: 1, change: "Added quantified credibility (50+ counselors) to headline.", gate: 1, status: "Keep" },
+                { round: 2, change: "Inserted emotional recognition opener in second person voice.", gate: 2, status: "Keep" },
+                { round: 3, change: "Changed CTA to Schedule your first session with explicit next step.", gate: 3, status: "Keep" },
+                { round: 4, change: "Tested denser clinical terminology, then simplified wording for clarity.", gate: 4, status: "Revert" },
+                { round: 5, change: "Final pass tightened paragraph length; applied MMHC brand typography + colors.", gate: "4–8", status: "Keep" }
+              ],
+              C: [
+                { round: 1, change: "Headline rebuilt around speed + specific cost range + location intent.", gate: 1, status: "Keep" },
+                { round: 2, change: "Opening reorganized into direct visitor-focused steps and outcomes.", gate: 2, status: "Keep" },
+                { round: 3, change: "CTA changed to Start this week with immediate action language.", gate: 3, status: "Keep" },
+                { round: 4, change: "Removed ambiguous wording and replaced with plain operational language.", gate: 4, status: "Keep" },
+                { round: 5, change: "Compressed copy under word limits; locked in MMHC Design System colors/fonts.", gate: "5–8", status: "Keep" }
+              ]
+            }
+          }
+        },
+        { id: "cigna", name: "Cigna", status: "coming soon", enabled: false },
+        { id: "uhc", name: "UnitedHealthcare", status: "coming soon", enabled: false },
+        { id: "bcbs", name: "BlueCross BlueShield", status: "coming soon", enabled: false },
+        { id: "fidelis", name: "Fidelis", status: "coming soon", enabled: false },
+        { id: "oscar", name: "Oscar", status: "coming soon", enabled: false }
+      ]
+    };
+
+    const SECTION_ORDER = [
+      ["headline", "Headline"],
+      ["opening", "Opening"],
+      ["coverage", "Coverage FAQ"],
+      ["cta", "CTA"]
+    ];
+
+    let currentPage = "aetna";
+    let currentSection = "headline";
+    let selectedVote = null;
+
+    const pageSelector = document.getElementById("pageSelector");
+    const scoreGrid = document.getElementById("scoreGrid");
+    const gateLegend = document.getElementById("gateLegend");
+    const gateRows = document.getElementById("gateRows");
+    const sectionTabs = document.getElementById("sectionTabs");
+    const compareGrid = document.getElementById("compareGrid");
+    const changelogGrid = document.getElementById("changelogGrid");
+    const previewGrid = document.getElementById("previewGrid");
+    const voteMessage = document.getElementById("voteMessage");
+
+    function getActivePageData() {
+      const page = DATA.pages.find(p => p.id === currentPage);
+      return page?.data || null;
+    }
+
+    function countPasses(gates) { return gates.filter(Boolean).length; }
+
+    function renderPageSelector() {
+      pageSelector.innerHTML = "";
+      DATA.pages.forEach(page => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (page.id === currentPage ? " active" : "");
+        btn.textContent = page.enabled ? page.name : `${page.name} (${page.status})`;
+        btn.disabled = !page.enabled;
+        btn.addEventListener("click", () => { currentPage = page.id; selectedVote = null; renderAll(); });
+        pageSelector.appendChild(btn);
+      });
+    }
+
+    function renderScoreOverview() {
+      const data = getActivePageData();
+      if (!data) return;
+      const items = [
+        { key: "original", ...data.variants.original },
+        { key: "A", ...data.variants.A },
+        { key: "B", ...data.variants.B },
+        { key: "C", ...data.variants.C }
+      ];
+      scoreGrid.innerHTML = "";
+      items.forEach(item => {
+        const passCount = countPasses(item.gates);
+        const total = data.gates.length;
+        const card = document.createElement("article");
+        card.className = "score-card";
+        card.style.setProperty("--accent", item.accent);
+        card.innerHTML = `
+          <p class="score-label">${item.label}</p>
+          <p class="score-angle">${item.angle}</p>
+          <div class="score-value">
+            <span>${passCount}/${total}</span>
+            <span class="badge ${passCount === total ? "pass" : "fail"}">${passCount === total ? "Pass" : "Needs Fix"}</span>
+          </div>`;
+        scoreGrid.appendChild(card);
+      });
+    }
+
+    function renderGateScorecard() {
+      const data = getActivePageData();
+      if (!data) return;
+      gateLegend.innerHTML = "";
+      data.gates.forEach((gate, idx) => {
+        const div = document.createElement("div");
+        div.className = "gate-note";
+        div.textContent = `${idx + 1}. ${gate}`;
+        gateLegend.appendChild(div);
+      });
+      gateRows.innerHTML = "";
+      const rows = [
+        ["Original", data.variants.original, "var(--red)"],
+        ["Variant A", data.variants.A, "var(--blue)"],
+        ["Variant B", data.variants.B, "var(--purple)"],
+        ["Variant C", data.variants.C, "var(--green)"]
+      ];
+      rows.forEach(([name, variant, accent]) => {
+        const row = document.createElement("div");
+        row.className = "gate-row";
+        const score = countPasses(variant.gates);
+        row.innerHTML = `
+          <div class="gate-row-title"><strong style="color:${accent}">${name}</strong> · ${score}/${data.gates.length}</div>
+          <div class="gate-pills"></div>`;
+        const pills = row.querySelector(".gate-pills");
+        variant.gates.forEach((result, i) => {
+          const pill = document.createElement("div");
+          pill.className = `gate-pill ${result ? "pass" : "fail"}`;
+          pill.textContent = `${result ? "✓" : "✕"} G${i + 1}`;
+          pill.title = data.gates[i];
+          pills.appendChild(pill);
+        });
+        gateRows.appendChild(row);
+      });
+    }
+
+    function renderSectionTabs() {
+      sectionTabs.innerHTML = "";
+      SECTION_ORDER.forEach(([key, name]) => {
+        const btn = document.createElement("button");
+        btn.className = "section-btn" + (key === currentSection ? " active" : "");
+        btn.textContent = name;
+        btn.addEventListener("click", () => { currentSection = key; renderSectionTabs(); renderCompareGrid(); });
+        sectionTabs.appendChild(btn);
+      });
+    }
+
+    function renderCompareGrid() {
+      const data = getActivePageData();
+      if (!data) return;
+      const items = [data.variants.original, data.variants.A, data.variants.B, data.variants.C];
+      compareGrid.innerHTML = "";
+      items.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "copy-card";
+        card.style.borderColor = item.accent;
+        card.innerHTML = `
+          <p class="variant">${item.label}</p>
+          <p class="angle">${item.angle}</p>
+          <p class="text">${escapeHtml(item.sections[currentSection])}</p>`;
+        compareGrid.appendChild(card);
+      });
+    }
+
+    function renderVoteState() {
+      document.querySelectorAll(".vote-btn[data-vote]").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.vote === selectedVote);
+      });
+      if (!selectedVote) {
+        voteMessage.textContent = "";
+      } else {
+        const label = getActivePageData().variants[selectedVote].label;
+        voteMessage.textContent = `Winner selected: ${label}. This selection is saved for the current session.`;
+      }
+    }
+
+    function setupVoteHandlers() {
+      document.querySelectorAll(".vote-btn[data-vote]").forEach(btn => {
+        btn.addEventListener("click", () => { selectedVote = btn.dataset.vote; renderVoteState(); });
+      });
+    }
+
+    function renderChangelog() {
+      const data = getActivePageData();
+      if (!data) return;
+      changelogGrid.innerHTML = "";
+      ["A", "B", "C"].forEach(key => {
+        const card = document.createElement("article");
+        card.className = "changelog-card";
+        const variant = data.variants[key];
+        const logs = data.changelog[key];
+        const tableRows = logs.map(item => `
+          <tr>
+            <td>R${item.round}</td>
+            <td>${escapeHtml(item.change)}</td>
+            <td>Gate ${item.gate}</td>
+            <td class="status ${item.status.toLowerCase()}">${item.status}</td>
+          </tr>`).join("");
+        card.innerHTML = `
+          <div class="changelog-head" style="border-left:3px solid ${variant.accent};">${variant.label} — Mutation Log (5 rounds)</div>
+          <table>
+            <thead><tr><th>Round</th><th>What changed</th><th>Gate fixed</th><th>Decision</th></tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>`;
+        changelogGrid.appendChild(card);
+      });
+    }
+
+    function renderPreviews() {
+      const data = getActivePageData();
+      if (!data) return;
+      previewGrid.innerHTML = "";
+      ["original", "A", "B", "C"].forEach(key => {
+        const variant = data.variants[key];
+        const wrapper = document.createElement("article");
+        wrapper.className = "preview-card";
+        wrapper.innerHTML = `
+          <div class="preview-head" style="border-left:3px solid ${variant.accent};">${variant.label} Preview</div>
+          <iframe loading="lazy" title="${variant.label} full page preview"></iframe>`;
+        const iframe = wrapper.querySelector("iframe");
+        iframe.srcdoc = buildPreviewDocument(variant);
+        previewGrid.appendChild(wrapper);
+      });
+    }
+
+    function buildPreviewDocument(variant) {
+      return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&family=Bitter:wght@400;500&display=swap');
+    :root {
+      --primary: #1e4129;
+      --cta-bg: #a1e681;
+      --gold: #fcd503;
+      --bg: #ffffff;
+      --text: #2b2b2b;
+      --text-sec: #4d4d4d;
+      --tint: #effaf3;
+      --card-bg: #d9f5cd;
+      --dark-green-alt: #2f5a3d;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Bitter", Georgia, serif;
+      font-size: 18px;
+      line-height: 30.6px;
+    }
+    /* Nav bar */
+    .nav {
+      background: var(--primary);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      color: #fff;
+      font-family: "Archivo", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+    .nav-cta {
+      display: inline-block;
+      background: var(--cta-bg);
+      color: var(--primary);
+      font-family: "Bitter", serif;
+      font-size: 14.4px;
+      font-weight: 400;
+      padding: 8px 20px;
+      border-radius: 28.8px;
+      text-decoration: none;
+      border: 0;
+    }
+    /* Hero */
+    .hero-section {
+      padding: 80px 24px 60px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: "Archivo", sans-serif;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--primary);
+      margin-bottom: 18px;
+    }
+    .hero-body {
+      color: var(--text-sec);
+      font-size: 18px;
+      line-height: 30.6px;
+      margin-bottom: 24px;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: var(--cta-bg);
+      color: var(--primary);
+      font-family: "Archivo", sans-serif;
+      font-size: 14.4px;
+      font-weight: 500;
+      padding: 12px 28px;
+      border-radius: 40px;
+      border: 0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    /* Coverage section */
+    .coverage-section {
+      background: var(--tint);
+      padding: 80px 24px;
+    }
+    .coverage-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h2 {
+      font-family: "Archivo", sans-serif;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 33.6px;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    .coverage-body {
+      color: var(--text-sec);
+      font-size: 18px;
+      line-height: 30.6px;
+    }
+    /* Stars */
+    .stars {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    /* CTA section */
+    .cta-section {
+      padding: 80px 24px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .cta-card {
+      background: var(--card-bg);
+      border-radius: 5px;
+      box-shadow: rgba(0,0,0,0.15) 0px 3px 25px 0px;
+      padding: 40px;
+    }
+    .cta-text {
+      color: var(--text-sec);
+      font-size: 18px;
+      line-height: 30.6px;
+      margin-bottom: 18px;
+    }
+    /* Footer */
+    .footer {
+      background: var(--primary);
+      color: #effaf3;
+      padding: 20px 24px;
+      font-family: "Archivo", sans-serif;
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 28px; }
+      .hero-section, .cta-section { padding: 48px 16px; }
+      .coverage-section { padding: 48px 16px; }
+      .cta-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <span class="nav-brand">Manhattan Mental Health Counseling</span>
+    <a href="#" class="nav-cta">Start Therapy Now</a>
+  </div>
+  <section class="hero-section">
+    <div class="stars">★★★★★</div>
+    <h1>${escapeHtml(variant.sections.headline)}</h1>
+    <p class="hero-body">${escapeHtml(variant.sections.opening)}</p>
+    <a href="#" class="cta-btn">Contact Therapy Coordinator</a>
+  </section>
+  <section class="coverage-section">
+    <div class="coverage-inner">
+      <h2>Is Aetna Therapy Covered?</h2>
+      <p class="coverage-body">${escapeHtml(variant.sections.coverage)}</p>
+    </div>
+  </section>
+  <section class="cta-section">
+    <div class="cta-card">
+      <h2>Next Step</h2>
+      <p class="cta-text">${escapeHtml(variant.sections.cta)}</p>
+      <a href="#" class="cta-btn">Contact Therapy Coordinator</a>
+    </div>
+  </section>
+  <div class="footer">Manhattan Mental Health Counseling · 212-960-8626</div>
+</body>
+</html>`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setupViewTabs() {
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const selected = btn.dataset.view;
+          document.querySelectorAll(".view-panels > section").forEach(section => {
+            section.classList.toggle("active", section.id === `view-${selected}`);
+          });
+        });
+      });
+    }
+
+    function renderAll() {
+      renderPageSelector();
+      renderScoreOverview();
+      renderGateScorecard();
+      renderSectionTabs();
+      renderCompareGrid();
+      renderVoteState();
+      renderChangelog();
+      renderPreviews();
+    }
+
+    setupViewTabs();
+    setupVoteHandlers();
+    renderAll();
+  </script>
+</body>
+</html>

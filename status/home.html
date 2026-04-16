@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehad.ai — Dashboard Hub</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e232d;
+      --border: #2a3240;
+      --text: #e5e9f0;
+      --muted: #9ba6b6;
+      --good: #2ebd85;
+      --bad: #ef4444;
+      --accent: #7aa2ff;
+      --shadow: 0 10px 24px rgba(0,0,0,0.35);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1b2030 0%, var(--bg) 36%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      font-size: 1.8rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .header .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      width: min(900px, 100%);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.up { background: var(--good); box-shadow: 0 0 6px rgba(46,189,133,0.5); }
+    .dot.down { background: var(--bad); box-shadow: 0 0 6px rgba(239,68,68,0.5); }
+    .card-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+    .card-url { color: var(--accent); font-size: 0.78rem; opacity: 0.7; }
+    .footer {
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    .footer span { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ehad.ai</h1>
+    <div class="sub">Dashboard Hub</div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="footer" id="footer">Checking services...</div>
+
+  <script>
+    const DASHBOARDS = [
+      { name: 'Mission Control', desc: 'Task board — priorities, status, blockers.', url: 'https://mc.ehad.ai', health: 'https://mc.ehad.ai/api/tasks?limit=1' },
+      { name: 'Content Factory', desc: 'MMHC Instagram content: review, approve, send to Aaron.', url: 'https://content.ehad.ai', health: 'https://content.ehad.ai/health' },
+      { name: 'System Status', desc: 'Gateway, crons, services, tunnel, local model.', url: 'https://status.ehad.ai', health: 'https://status.ehad.ai/health' },
+      { name: 'Bio Pipeline', desc: 'Therapist bios: intake → drafting → review → delivered.', url: 'https://bio.ehad.ai', health: 'https://bio.ehad.ai/health' },
+      { name: 'Video Knowledge Graph', desc: '42-item video registry explorer.', url: 'https://vkg.ehad.ai', health: 'https://vkg.ehad.ai/health' },
+      { name: 'Skills Library', desc: 'Installed agent skills and capabilities.', url: 'https://skills.ehad.ai', health: 'https://skills.ehad.ai/health' },
+    ];
+
+    const grid = document.getElementById('grid');
+    const footer = document.getElementById('footer');
+
+    function renderCards(statuses) {
+      grid.innerHTML = DASHBOARDS.map((d, i) => {
+        const status = statuses[i];
+        const dotClass = status === null ? '' : status ? 'up' : 'down';
+        return `
+          <a class="card" href="${d.url}" target="_blank" rel="noopener">
+            <div class="card-top">
+              <span class="card-title">${d.name}</span>
+              <span class="dot ${dotClass}"></span>
+            </div>
+            <div class="card-desc">${d.desc}</div>
+            <div class="card-url">${d.url.replace('https://', '')}</div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    async function checkHealth(url) {
+      try {
+        const resp = await fetch(url, { mode: 'cors', cache: 'no-store', signal: AbortSignal.timeout(5000) });
+        return resp.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function init() {
+      // Render cards immediately with unknown status
+      renderCards(DASHBOARDS.map(() => null));
+
+      // Check health in parallel
+      const statuses = await Promise.all(DASHBOARDS.map((d) => checkHealth(d.health)));
+      renderCards(statuses);
+
+      const up = statuses.filter(Boolean).length;
+      const total = statuses.length;
+      const now = new Date().toLocaleString();
+      footer.innerHTML = `<span>${up}/${total}</span> services up · checked ${now}`;
+    }
+
+    init();
+    // Refresh every 60s
+    setInterval(init, 60000);
+  </script>
+</body>
+</html>

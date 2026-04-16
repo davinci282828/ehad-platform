@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ehad.ai — Therapist Bio Pipeline</title>
+  <style>
+    :root{--bg:#0f1115;--panel:#171a21;--border:#2a3240;--text:#e5e9f0;--muted:#9ba6b6;--good:#2ebd85;--bad:#ef4444;--warn:#f5a623;--accent:#7aa2ff;--radius:12px}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 20% 0%,#1b2030 0%,var(--bg) 36%);color:var(--text);min-height:100vh}
+    .app{max-width:900px;margin:0 auto;padding:16px}h1{font-size:1.3rem;margin:0 0 4px}.sub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+    .stages{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px}
+    .stage{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+    .stage h2{font-size:.85rem;color:var(--accent);margin:0 0 10px;text-transform:uppercase;letter-spacing:.5px}
+    .bio-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;font-size:.85rem}
+    .bio-card .name{font-weight:700;margin-bottom:4px}.bio-card .creds{color:var(--muted);font-size:.78rem}
+    .bio-card .meta{display:flex;gap:8px;margin-top:6px;font-size:.75rem;color:var(--muted)}
+    .bio-card select{background:#2d3646;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:.78rem;margin-top:6px}
+    .add-form{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+    .add-form input,.add-form textarea{background:#0d0f13;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-size:.85rem;width:100%;margin-bottom:8px}
+    .add-form button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+    .empty{color:var(--muted);font-size:.8rem;font-style:italic}
+  </style>
+</head><body>
+  <div class="app">
+    <a href="https://ehad.ai" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-bottom:12px;-webkit-tap-highlight-color:transparent"><span style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">E</span><span style="font-size:12px;font-weight:600;color:#71717a;letter-spacing:0.3px">ehad.ai</span></a>
+    <h1>Therapist Bio Pipeline</h1>
+    <div class="sub">Track bios from intake through delivery to Sal</div>
+    <div class="add-form" id="addForm">
+      <input id="nameInput" placeholder="Therapist name (e.g. Florence Checa)" />
+      <input id="credsInput" placeholder="Credentials (e.g. MHC-LP)" />
+      <input id="docInput" placeholder="Google Doc URL (optional)" />
+      <textarea id="notesInput" rows="2" placeholder="Notes (optional)"></textarea>
+      <button onclick="addBio()">Add Bio to Pipeline</button>
+    </div>
+    <div class="stages" id="stages"></div>
+  </div>
+  <script>
+    const STAGES = ['intake','drafting','review','approved','delivered'];
+    const LABELS = {intake:'Intake',drafting:'Drafting',review:'Steven Review',approved:'Approved',delivered:'Delivered to Sal'};
+    let bios = [];
+
+    function render() {
+      const stageMap = {};
+      STAGES.forEach(s => stageMap[s] = []);
+      bios.forEach(b => { const s = STAGES.includes(b.status) ? b.status : 'intake'; stageMap[s].push(b); });
+
+      document.getElementById('stages').innerHTML = STAGES.map(s => `
+        <div class="stage">
+          <h2>${LABELS[s]} (${stageMap[s].length})</h2>
+          ${stageMap[s].length ? stageMap[s].map(b => `
+            <div class="bio-card">
+              <div class="name">${b.name}</div>
+              <div class="creds">${b.credentials || 'No credentials'}</div>
+              ${b.docUrl ? `<div class="meta"><a href="${b.docUrl}" target="_blank" style="color:var(--accent)">Google Doc</a></div>` : ''}
+              ${b.notes ? `<div class="meta">${b.notes}</div>` : ''}
+              <select onchange="updateStatus('${b.id}', this.value)">
+                ${STAGES.map(st => `<option value="${st}" ${st===b.status?'selected':''}>${LABELS[st]}</option>`).join('')}
+              </select>
+            </div>
+          `).join('') : '<div class="empty">No bios in this stage</div>'}
+        </div>
+      `).join('');
+    }
+
+    async function load() {
+      const r = await fetch('/api/bios');
+      const d = await r.json();
+      bios = d.bios || [];
+      render();
+    }
+
+    async function addBio() {
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return;
+      await fetch('/api/bios', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          name,
+          credentials: document.getElementById('credsInput').value.trim(),
+          docUrl: document.getElementById('docInput').value.trim(),
+          notes: document.getElementById('notesInput').value.trim()
+        })
+      });
+      document.getElementById('nameInput').value = '';
+      document.getElementById('credsInput').value = '';
+      document.getElementById('docInput').value = '';
+      document.getElementById('notesInput').value = '';
+      load();
+    }
+
+    async function updateStatus(id, status) {
+      await fetch('/api/bios/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ status })
+      });
+      load();
+    }
+
+    load();
+  </script>
+</body></html>
